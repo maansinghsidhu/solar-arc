@@ -3,10 +3,16 @@ package io.appfactory.solararc
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import io.appfactory.solararc.platform.AppTier
 import io.appfactory.solararc.ui.AppRoot
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,6 +22,13 @@ import org.robolectric.RobolectricTestRunner
 class AppRootUiTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    @After
+    fun resetTierToFree() {
+        val app = ApplicationProvider.getApplicationContext<SolarArcApplication>()
+        runBlocking { app.container.entitlementRepository.setPreviewTier(AppTier.FREE) }
+    }
 
     @Test
     fun appRoot_navigatesAcrossAllFourTabsAndTogglesProPreview() {
@@ -37,6 +50,8 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("tab_settings").performClick()
         composeRule.onNodeWithTag("switch_pro_preview").assertIsDisplayed()
         composeRule.onNodeWithTag("switch_pro_preview").performClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("PRO PREVIEW ACTIVE", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }

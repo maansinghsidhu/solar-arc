@@ -40,7 +40,13 @@ class LocalPreviewEntitlementRepository(
     override val isBillingLive: Boolean = BuildConfig.BILLING_ENABLED
 
     init {
-        scope.launch { refreshEntitlements() }
+        scope.launch {
+            dataStore.data.collect { prefs ->
+                val saved = prefs[tierKey]
+                val parsed = runCatching { AppTier.valueOf(saved ?: AppTier.FREE.name) }.getOrDefault(AppTier.FREE)
+                applyTier(parsed)
+            }
+        }
     }
 
     override suspend fun setPreviewTier(tier: AppTier) {

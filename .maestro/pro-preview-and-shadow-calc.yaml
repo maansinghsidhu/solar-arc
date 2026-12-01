@@ -1,0 +1,45 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "tab_settings"
+    timeout: 15000
+- tapOn:
+    id: "tab_settings"
+- extendedWaitUntil:
+    visible:
+      id: "switch_pro_preview"
+    timeout: 10000
+- takeScreenshot: "05-settings-free-tier"
+- tapOn:
+    id: "switch_pro_preview"
+- extendedWaitUntil:
+    visible: ".*PRO PREVIEW ACTIVE.*"
+    timeout: 10000
+- takeScreenshot: "06-settings-pro-preview"
+- tapOn:
+    id: "tab_tools"
+- extendedWaitUntil:
+    visible:
+      id: "input_object_height"
+    timeout: 10000
+- takeScreenshot: "07-tools-shadow-and-panel-pro"
+- tapOn:
+    id: "subtab_alignment"
+- extendedWaitUntil:
+    visible:
+      id: "btn_find_alignments"
+    timeout: 10000
+- tapOn:
+    id: "btn_find_alignments"
+- takeScreenshot: "08-tools-alignment-planner-pro"
+- tapOn:
+    id: "tab_compass"
+- tapOn:
+    id: "btn_mode_ar"
+- extendedWaitUntil:
+    visible: "STARFIELD SKY SIMULATOR"
+    timeout: 10000
+- takeScreenshot: "09-compass-ar-sky-overlay-pro"
