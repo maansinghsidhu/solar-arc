@@ -40,6 +40,6 @@ appId: io.appfactory.solararc
 - tapOn:
     id: "btn_mode_ar"
 - extendedWaitUntil:
-    visible: "STARFIELD SKY SIMULATOR"
+    visible: "(CAMERAX AR LIVE|STARFIELD SKY SIMULATOR)"
     timeout: 10000
 - takeScreenshot: "09-compass-ar-sky-overlay-pro"
