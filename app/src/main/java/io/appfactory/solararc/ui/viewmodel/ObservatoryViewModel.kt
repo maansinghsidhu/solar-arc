@@ -75,6 +75,8 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
             val (query, compass, tier) = qct
             val (prefs, banner) = pb
             val cities = container.worldCityCatalog.search(query, limit = 25)
+            val hasHardwareCompass = container.compassSensorDataSource.hasHardwareCompass
+            val simActive = compass.isSimulated || prefs.simulatedCompassEnabled || !hasHardwareCompass
             ObservatoryUiState(
                 snapshot = snapshot,
                 selectedDate = sel.date,
@@ -84,8 +86,7 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
                 citySearchQuery = query,
                 citySearchResults = cities,
                 compassReading = compass,
-                isCompassSimulated = compass.isSimulated || prefs.simulatedCompassEnabled ||
-                    !container.compassSensorDataSource.hasHardwareCompass,
+                isCompassSimulated = simActive,
                 arOverlayUnlocked = ProFeatureGate.isUnlocked(tier, ProFeature.AR_SKY_OVERLAY),
                 preferences = prefs,
                 statusBanner = banner,
