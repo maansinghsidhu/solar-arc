@@ -1,0 +1,354 @@
+package io.appfactory.solararc.ui.screens.today
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddLocationAlt
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.data.model.SavedLocation
+import io.appfactory.solararc.data.model.WorldCity
+import io.appfactory.solararc.ui.components.Formatters
+import java.time.ZoneId
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LocationPickerSheet(
+    locations: List<SavedLocation>,
+    searchQuery: String,
+    searchResults: List<WorldCity>,
+    onQueryChange: (String) -> Unit,
+    onSelectSaved: (String) -> Unit,
+    onDeleteSaved: (String) -> Unit,
+    onPinCity: (WorldCity) -> Unit,
+    onRequestGps: () -> Unit,
+    onAddCustomPin: (String, Double, Double, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var showCustomDialog by remember { mutableStateOf(false) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        LocationSheetBody(
+            locations = locations,
+            searchQuery = searchQuery,
+            searchResults = searchResults,
+            onQueryChange = onQueryChange,
+            onSelectSaved = onSelectSaved,
+            onDeleteSaved = onDeleteSaved,
+            onPinCity = onPinCity,
+            onRequestGps = onRequestGps,
+            onOpenCustomDialog = { showCustomDialog = true },
+            onDismiss = onDismiss,
+        )
+    }
+
+    if (showCustomDialog) {
+        CustomPinDialog(
+            onConfirm = { name, lat, lon, tz ->
+                onAddCustomPin(name, lat, lon, tz)
+                showCustomDialog = false
+                onDismiss()
+            },
+            onDismiss = { showCustomDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun LocationSheetBody(
+    locations: List<SavedLocation>,
+    searchQuery: String,
+    searchResults: List<WorldCity>,
+    onQueryChange: (String) -> Unit,
+    onSelectSaved: (String) -> Unit,
+    onDeleteSaved: (String) -> Unit,
+    onPinCity: (WorldCity) -> Unit,
+    onRequestGps: () -> Unit,
+    onOpenCustomDialog: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Column(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(text = "Observatory Locations", style = MaterialTheme.typography.headlineMedium)
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onQueryChange,
+            modifier = Modifier.fillMaxWidth().testTag("input_city_search"),
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search cities") },
+            placeholder = { Text("Search 570+ world cities...") },
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = onRequestGps,
+                modifier = Modifier.weight(1f).testTag("btn_use_gps"),
+            ) {
+                Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Device GPS")
+            }
+            OutlinedButton(
+                onClick = onOpenCustomDialog,
+                modifier = Modifier.weight(1f).testTag("btn_add_custom_pin"),
+            ) {
+                Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Custom Pin")
+            }
+        }
+        LocationListPanel(
+            locations = locations,
+            searchQuery = searchQuery,
+            searchResults = searchResults,
+            onSelectSaved = onSelectSaved,
+            onDeleteSaved = onDeleteSaved,
+            onPinCity = onPinCity,
+            onDismiss = onDismiss,
+        )
+    }
+}
+
+@Composable
+private fun LocationListPanel(
+    locations: List<SavedLocation>,
+    searchQuery: String,
+    searchResults: List<WorldCity>,
+    onSelectSaved: (String) -> Unit,
+    onDeleteSaved: (String) -> Unit,
+    onPinCity: (WorldCity) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (searchQuery.isBlank()) {
+            item {
+                Text(
+                    text = "SAVED PINS (${locations.size})",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            items(locations, key = { it.id }) { loc ->
+                SavedPinRow(
+                    location = loc,
+                    canDelete = locations.size > 1,
+                    onSelect = {
+                        onSelectSaved(loc.id)
+                        onDismiss()
+                    },
+                    onDelete = { onDeleteSaved(loc.id) },
+                )
+            }
+            item { HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp)) }
+        }
+        item {
+            Text(
+                text = if (searchQuery.isBlank()) "WORLD CITY CATALOG" else "MATCHES (${searchResults.size})",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+        items(searchResults, key = { it.id }) { city ->
+            WorldCityRow(
+                city = city,
+                onClick = {
+                    onPinCity(city)
+                    onDismiss()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SavedPinRow(location: SavedLocation, canDelete: Boolean, onSelect: () -> Unit, onDelete: () -> Unit) {
+    val coords = Formatters.formatCoordinatePair(location.latitudeDeg, location.longitudeDeg)
+    Surface(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .testTag("saved_loc_${location.id}")
+            .clickable(onClick = onSelect),
+        shape = MaterialTheme.shapes.small,
+        color =
+        if (location.isActive) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(location.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "${location.subtitle} · $coords",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (location.isActive) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = "Active location",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            } else if (canDelete) {
+                IconButton(onClick = onDelete) {
+                    Icon(imageVector = Icons.Rounded.DeleteOutline, contentDescription = "Delete pin")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorldCityRow(city: WorldCity, onClick: () -> Unit) {
+    Surface(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .testTag("city_row_${city.id}")
+            .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Public,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text("${city.name}, ${city.countryCode}", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "${city.region} · ${Formatters.formatCoordinatePair(city.latitude, city.longitude)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = "PIN",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var latText by remember { mutableStateOf("45.5152") }
+    var lonText by remember { mutableStateOf("-122.6784") }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add Coordinate Pin") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Location Name") },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = latText,
+                    onValueChange = { latText = it },
+                    label = { Text("Latitude (-90 to 90)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = lonText,
+                    onValueChange = { lonText = it },
+                    label = { Text("Longitude (-180 to 180)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                )
+                errorMsg?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val lat = latText.toDoubleOrNull()
+                    val lon = lonText.toDoubleOrNull()
+                    if (!isValidCoordinate(lat, lon)) {
+                        errorMsg = "Enter valid lat (-90..90) and lon (-180..180)."
+                    } else {
+                        onConfirm(name.ifBlank { "Custom Pin" }, lat!!, lon!!, ZoneId.systemDefault().id)
+                    }
+                },
+            ) { Text("Save Pin") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+private fun isValidCoordinate(lat: Double?, lon: Double?): Boolean =
+    lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0

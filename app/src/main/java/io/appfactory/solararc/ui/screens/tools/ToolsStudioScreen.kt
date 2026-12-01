@@ -1,0 +1,568 @@
+package io.appfactory.solararc.ui.screens.tools
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SolarPower
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import io.appfactory.solararc.data.model.ShootPlan
+import io.appfactory.solararc.data.repository.ScheduledAlertPreview
+import io.appfactory.solararc.domain.math.CelestialBodyFilter
+import io.appfactory.solararc.domain.math.SeasonalShadowComparison
+import io.appfactory.solararc.domain.math.SolarPanelRecommendation
+import io.appfactory.solararc.domain.model.SolarEventType
+import io.appfactory.solararc.platform.AppTier
+import io.appfactory.solararc.platform.ProFeature
+import io.appfactory.solararc.ui.components.Formatters
+import io.appfactory.solararc.ui.components.ShadowVectorCanvas
+import io.appfactory.solararc.ui.theme.TabularMetricStyle
+import io.appfactory.solararc.ui.viewmodel.ToolsSubTab
+import io.appfactory.solararc.ui.viewmodel.ToolsUiState
+import kotlin.math.roundToInt
+
+@Composable
+fun ToolsStudioScreen(
+    state: ToolsUiState,
+    onSelectSubTab: (ToolsSubTab) -> Unit,
+    onUpdateShadow: (Double?, Int?) -> Unit,
+    onUpdateAlignment: (String?, String?, CelestialBodyFilter?) -> Unit,
+    onRunAlignmentSearch: (Boolean) -> Unit,
+    onExportIcs: (ShootPlan?) -> Unit,
+    onDeletePlan: (String) -> Unit,
+    onConfigureAlert: (SolarEventType?, Int?) -> Unit,
+    onSaveAlert: () -> Unit,
+    onToggleOrDeleteAlert: (String, Boolean?) -> Unit,
+    onEnableProPreview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isPro = state.tier == AppTier.PRO
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { ToolsSubTabRow(activeTab = state.activeSubTab, onSelect = onSelectSubTab) }
+        if (!isPro) {
+            item { ProStudioBanner(subTab = state.activeSubTab, onEnablePro = onEnableProPreview) }
+        }
+        when (state.activeSubTab) {
+            ToolsSubTab.SHADOW_PANEL ->
+                item { ShadowAndPanelSection(state = state, isPro = isPro, onUpdateShadow = onUpdateShadow) }
+            ToolsSubTab.ALIGNMENT -> {
+                item {
+                    AlignmentPlannerSection(
+                        state = state,
+                        isPro = isPro,
+                        onUpdateAlignment = onUpdateAlignment,
+                        onSearch = onRunAlignmentSearch,
+                        onExportIcs = { onExportIcs(null) },
+                    )
+                }
+                if (isPro && state.savedPlans.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "SAVED SHOOT PLANS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    items(state.savedPlans, key = { it.id }) { plan ->
+                        SavedPlanRow(
+                            plan = plan,
+                            onExport = { onExportIcs(plan) },
+                            onDelete = { onDeletePlan(plan.id) },
+                        )
+                    }
+                }
+            }
+            ToolsSubTab.ALERTS ->
+                item {
+                    AlertsSection(
+                        state = state,
+                        isPro = isPro,
+                        onConfigureAlert = onConfigureAlert,
+                        onSaveAlert = onSaveAlert,
+                        onToggleOrDeleteAlert = onToggleOrDeleteAlert,
+                    )
+                }
+        }
+    }
+}
+
+@Composable
+private fun ToolsSubTabRow(activeTab: ToolsSubTab, onSelect: (ToolsSubTab) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ToolsSubTab.entries.forEach { tab ->
+            val tag =
+                when (tab) {
+                    ToolsSubTab.SHADOW_PANEL -> "subtab_shadow_panel"
+                    ToolsSubTab.ALIGNMENT -> "subtab_alignment"
+                    ToolsSubTab.ALERTS -> "subtab_alerts"
+                }
+            FilterChip(
+                selected = activeTab == tab,
+                onClick = { onSelect(tab) },
+                label = { Text(tab.label, maxLines = 1) },
+                modifier = Modifier.weight(1f).testTag(tag),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SavedPlanRow(plan: ShootPlan, onExport: () -> Unit, onDelete: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(plan.title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "${plan.locationName} · ${plan.targetAzimuthDeg.roundToInt()}° · ${plan.nextMatchSummary}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onExport) {
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = "Export .ICS")
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete plan")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProStudioBanner(subTab: ToolsSubTab, onEnablePro: () -> Unit) {
+    val feature =
+        when (subTab) {
+            ToolsSubTab.SHADOW_PANEL -> ProFeature.SHADOW_OPTIMIZER
+            ToolsSubTab.ALIGNMENT -> ProFeature.ALIGNMENT_PLANNER
+            ToolsSubTab.ALERTS -> ProFeature.CUSTOM_ALERTS
+        }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(feature.title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = feature.summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onEnablePro, modifier = Modifier.testTag("btn_tools_enable_pro")) {
+                Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Unlock Pro Preview")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShadowAndPanelSection(state: ToolsUiState, isPro: Boolean, onUpdateShadow: (Double?, Int?) -> Unit) {
+    val useMetric = state.preferences.useMetricUnits
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ShadowSimulatorCard(state = state, isPro = isPro, useMetric = useMetric, onUpdateShadow = onUpdateShadow)
+        val panel = state.panelRecommendation
+        if (isPro && panel != null) {
+            PanelOptimizerCard(panel = panel)
+        }
+        if (isPro && state.seasonalComparisons.isNotEmpty()) {
+            SeasonalShadowCard(rows = state.seasonalComparisons, useMetric = useMetric)
+        }
+    }
+}
+
+@Composable
+private fun ShadowSimulatorCard(
+    state: ToolsUiState,
+    isPro: Boolean,
+    useMetric: Boolean,
+    onUpdateShadow: (Double?, Int?) -> Unit,
+) {
+    var heightText by remember(state.objectHeightMeters) { mutableStateOf("%.1f".format(state.objectHeightMeters)) }
+    val evalTime = Formatters.formatMinuteOfDay(state.shadowMinuteOfDay, state.preferences.use24HourTime)
+    val shadow = state.shadowResult
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Object Shadow Simulator", style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(
+                value = heightText,
+                onValueChange = { raw ->
+                    heightText = raw
+                    raw.toDoubleOrNull()?.let { onUpdateShadow(if (useMetric) it else it / 3.28084, null) }
+                },
+                label = { Text(if (useMetric) "Object Height (meters)" else "Object Height (feet)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                enabled = isPro,
+                modifier = Modifier.fillMaxWidth().testTag("input_object_height"),
+            )
+            Text(text = "Evaluation Time: $evalTime", style = MaterialTheme.typography.labelLarge)
+            Slider(
+                value = state.shadowMinuteOfDay.toFloat(),
+                onValueChange = { if (isPro) onUpdateShadow(null, it.roundToInt()) },
+                valueRange = 0f..1439f,
+                enabled = isPro,
+                modifier = Modifier.fillMaxWidth().testTag("slider_shadow_time"),
+            )
+            if (shadow != null) {
+                ShadowVectorCanvas(
+                    objectHeightMeters = shadow.objectHeightMeters,
+                    shadowLengthMeters = shadow.shadowLengthMeters,
+                    shadowBearingDeg = shadow.shadowBearingDeg,
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Text(
+                            text = "SHADOW LENGTH",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        val shadowVal =
+                            if (isPro) {
+                                Formatters.formatLength(shadow.shadowLengthMeters, useMetric)
+                            } else {
+                                "Pro Preview"
+                            }
+                        Text(text = shadowVal, style = TabularMetricStyle)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "SHADOW BEARING",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = Formatters.formatAzimuth(shadow.shadowBearingDeg),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanelOptimizerCard(panel: SolarPanelRecommendation) {
+    val seasonalStr = "${panel.optimalSummerTiltDeg.roundToInt()}° / ${panel.optimalWinterTiltDeg.roundToInt()}°"
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.SolarPower, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                Text("Solar-Panel Tilt Optimizer", style = MaterialTheme.typography.titleMedium)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ToolKeyValue("Recommended Facing", panel.cardinalDirectionLabel)
+            ToolKeyValue("Annual Fixed Tilt", "${panel.optimalAnnualTiltDeg.roundToInt()}°")
+            ToolKeyValue("Today Noon Tilt", "${panel.optimalTodayNoonTiltDeg.roundToInt()}°")
+            ToolKeyValue("Summer / Winter", seasonalStr)
+            ToolKeyValue("Clear-Sky Yield Est.", "${"%.1f".format(panel.estimatedDailyClearSkyKwhPerSqM)} kWh/m²")
+        }
+    }
+}
+
+@Composable
+private fun SeasonalShadowCard(rows: List<SeasonalShadowComparison>, useMetric: Boolean) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Seasonal Noon Shadow Comparison", style = MaterialTheme.typography.titleMedium)
+            rows.forEach { row ->
+                ToolKeyValue(
+                    label = "${row.seasonLabel} (${Formatters.formatShortDate(row.date)})",
+                    value = Formatters.formatLength(row.solarNoonShadowMeters, useMetric),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlignmentPlannerSection(
+    state: ToolsUiState,
+    isPro: Boolean,
+    onUpdateAlignment: (String?, String?, CelestialBodyFilter?) -> Unit,
+    onSearch: (Boolean) -> Unit,
+    onExportIcs: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Sun & Moon Alignment Planner", style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(
+                value = state.targetTitleInput,
+                onValueChange = { onUpdateAlignment(null, it, null) },
+                label = { Text("Shoot Name") },
+                singleLine = true,
+                enabled = isPro,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = state.targetAzimuthInput,
+                onValueChange = { onUpdateAlignment(it, null, null) },
+                label = { Text("Target Azimuth (0–359°)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                enabled = isPro,
+                modifier = Modifier.fillMaxWidth().testTag("input_target_azimuth"),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("East 90°" to "90", "West 270°" to "270", "NYC 299°" to "299").forEach { (label, az) ->
+                    FilterChip(
+                        selected = state.targetAzimuthInput == az,
+                        onClick = { if (isPro) onUpdateAlignment(az, null, null) },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CelestialBodyFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = state.bodyFilter == filter,
+                        onClick = { if (isPro) onUpdateAlignment(null, null, filter) },
+                        label = { Text(filter.name) },
+                    )
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { onSearch(isPro) },
+                    enabled = isPro,
+                    modifier = Modifier.weight(1f).testTag("btn_find_alignments"),
+                ) {
+                    Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Find & Save")
+                }
+                OutlinedButton(
+                    onClick = onExportIcs,
+                    enabled = isPro && state.alignmentResults.isNotEmpty(),
+                    modifier = Modifier.testTag("btn_export_ics"),
+                ) {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(".ICS")
+                }
+            }
+            state.alignmentResults.take(8).forEach { match ->
+                val tStr = Formatters.formatTime(match.exactTime, state.preferences.use24HourTime)
+                ToolKeyValue(
+                    label = "${match.body.name} · ${Formatters.formatShortDate(match.date)}",
+                    value = "$tStr (${match.azimuthDeg.roundToInt()}°)",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlertsSection(
+    state: ToolsUiState,
+    isPro: Boolean,
+    onConfigureAlert: (SolarEventType?, Int?) -> Unit,
+    onSaveAlert: () -> Unit,
+    onToggleOrDeleteAlert: (String, Boolean?) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        AlertConfiguratorCard(
+            state = state,
+            isPro = isPro,
+            onConfigureAlert = onConfigureAlert,
+            onSaveAlert = onSaveAlert,
+        )
+        state.alertPreviews.forEach { preview ->
+            AlertRuleRow(
+                preview = preview,
+                use24h = state.preferences.use24HourTime,
+                onToggle = { onToggleOrDeleteAlert(preview.rule.id, it) },
+                onDelete = { onToggleOrDeleteAlert(preview.rule.id, null) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AlertConfiguratorCard(
+    state: ToolsUiState,
+    isPro: Boolean,
+    onConfigureAlert: (SolarEventType?, Int?) -> Unit,
+    onSaveAlert: () -> Unit,
+) {
+    val context = LocalContext.current
+    val notifLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+            onSaveAlert()
+        }
+    val alertEvents =
+        listOf(
+            SolarEventType.GOLDEN_HOUR_EVENING_START,
+            SolarEventType.GOLDEN_HOUR_MORNING_START,
+            SolarEventType.BLUE_HOUR_EVENING_START,
+            SolarEventType.SUNRISE,
+            SolarEventType.SUNSET,
+            SolarEventType.MOONRISE,
+        )
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Custom Golden Hour & Moonrise Alerts", style = MaterialTheme.typography.titleLarge)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                alertEvents.take(3).forEach { ev ->
+                    FilterChip(
+                        selected = state.selectedAlertEvent == ev,
+                        onClick = { if (isPro) onConfigureAlert(ev, null) },
+                        label = { Text(ev.label.substringBefore(" "), maxLines = 1) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                alertEvents.drop(3).forEach { ev ->
+                    FilterChip(
+                        selected = state.selectedAlertEvent == ev,
+                        onClick = { if (isPro) onConfigureAlert(ev, null) },
+                        label = { Text(ev.label, maxLines = 1) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(10, 20, 30, 45).forEach { mins ->
+                    FilterChip(
+                        selected = state.selectedLeadMinutes == mins,
+                        onClick = { if (isPro) onConfigureAlert(null, mins) },
+                        label = { Text("${mins}m lead") },
+                    )
+                }
+            }
+            Button(
+                onClick = {
+                    val needsPerm =
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED
+                    if (needsPerm) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) else onSaveAlert()
+                },
+                enabled = isPro,
+                modifier = Modifier.fillMaxWidth().testTag("btn_save_alert"),
+            ) {
+                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Schedule Rule for ${state.activeLocation?.name ?: "Location"}")
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlertRuleRow(
+    preview: ScheduledAlertPreview,
+    use24h: Boolean,
+    onToggle: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+) {
+    val nextStr = Formatters.formatTime(preview.nextFireTime, use24h)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${preview.rule.eventType.label} (${preview.rule.leadMinutes}m before)",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "${preview.rule.locationName} · Next: $nextStr",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = preview.rule.enabled, onCheckedChange = onToggle)
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete alert")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolKeyValue(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.labelLarge)
+    }
+}

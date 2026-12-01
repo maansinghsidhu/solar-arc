@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SolarArc</string>
+    <string name="widget_description">Live countdown to the next Golden or Blue Hour with daily sunrise and sunset times.</string>
+    <string name="shortcut_today_short">Golden Hour</string>
+    <string name="shortcut_today_long">Golden Hour Today</string>
+    <string name="shortcut_compass_short">Sun Compass</string>
+    <string name="shortcut_compass_long">Open Sun &amp; Moon Compass</string>
+    <string name="shortcut_tools_short">Shadow Calc</string>
+    <string name="shortcut_tools_long">Shadow &amp; Tilt Calculator</string>
 </resources>

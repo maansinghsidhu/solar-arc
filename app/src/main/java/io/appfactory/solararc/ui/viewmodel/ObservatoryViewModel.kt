@@ -1,0 +1,233 @@
+package io.appfactory.solararc.ui.viewmodel
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import io.appfactory.solararc.AppContainer
+import io.appfactory.solararc.data.model.SavedLocation
+import io.appfactory.solararc.data.model.UserPreferences
+import io.appfactory.solararc.data.model.WorldCity
+import io.appfactory.solararc.data.repository.EphemerisSnapshot
+import io.appfactory.solararc.domain.math.CompassReading
+import io.appfactory.solararc.domain.model.GeoCoordinate
+import io.appfactory.solararc.platform.GpsLocationHelper
+import io.appfactory.solararc.platform.ProFeature
+import io.appfactory.solararc.platform.ProFeatureGate
+import io.appfactory.solararc.platform.widget.SolarArcWidgetUpdater
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+data class ObservatoryUiState(
+    val snapshot: EphemerisSnapshot? = null,
+    val selectedDate: LocalDate = LocalDate.now(),
+    val scrubMinuteOfDay: Int = ZonedDateTime.now().let { it.hour * 60 + it.minute },
+    val isLiveNow: Boolean = true,
+    val locations: List<SavedLocation> = emptyList(),
+    val citySearchQuery: String = "",
+    val citySearchResults: List<WorldCity> = emptyList(),
+    val compassReading: CompassReading? = null,
+    val isCompassSimulated: Boolean = false,
+    val arOverlayUnlocked: Boolean = false,
+    val preferences: UserPreferences = UserPreferences(),
+    val statusBanner: String? = null,
+)
+
+class ObservatoryViewModel(private val container: AppContainer, private val appContext: Context) : ViewModel() {
+    private val selectedDate = MutableStateFlow(LocalDate.now())
+    private val scrubMinute = MutableStateFlow(currentMinuteOfDay())
+    private val isLiveNow = MutableStateFlow(true)
+    private val cityQuery = MutableStateFlow("")
+    private val statusBanner = MutableStateFlow<String?>(null)
+    private val snapshotState = MutableStateFlow<EphemerisSnapshot?>(null)
+
+    private val coreSelection =
+        combine(
+            container.locationRepository.activeLocation,
+            selectedDate,
+            scrubMinute,
+            isLiveNow,
+        ) { activeLoc, date, minute, live ->
+            SelectionArgs(activeLoc, date, minute, live)
+        }
+
+    val uiState: StateFlow<ObservatoryUiState> =
+        combine(
+            snapshotState,
+            coreSelection,
+            container.locationRepository.locations,
+            combine(cityQuery, container.compassSensorDataSource.readings, container.entitlementRepository.tier) {
+                    q,
+                    c,
+                    t,
+                ->
+                Triple(q, c, t)
+            },
+            combine(container.userPreferences.preferences, statusBanner) { prefs, banner -> prefs to banner },
+        ) { snapshot, sel, locations, qct, pb ->
+            val (query, compass, tier) = qct
+            val (prefs, banner) = pb
+            val cities = container.worldCityCatalog.search(query, limit = 25)
+            ObservatoryUiState(
+                snapshot = snapshot,
+                selectedDate = sel.date,
+                scrubMinuteOfDay = sel.minute,
+                isLiveNow = sel.live,
+                locations = locations,
+                citySearchQuery = query,
+                citySearchResults = cities,
+                compassReading = compass,
+                isCompassSimulated = compass.isSimulated || prefs.simulatedCompassEnabled ||
+                    !container.compassSensorDataSource.hasHardwareCompass,
+                arOverlayUnlocked = ProFeatureGate.isUnlocked(tier, ProFeature.AR_SKY_OVERLAY),
+                preferences = prefs,
+                statusBanner = banner,
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = ObservatoryUiState(),
+        )
+
+    init {
+        viewModelScope.launch {
+            container.locationRepository.ensureSeeded()
+            coreSelection.collect { sel ->
+                val loc = sel.activeLocation
+                if (loc != null) {
+                    val zone = loc.resolveZoneId()
+                    val minute =
+                        if (sel.live) {
+                            val nowZdt = ZonedDateTime.now(zone)
+                            nowZdt.hour * 60 + nowZdt.minute
+                        } else {
+                            sel.minute
+                        }
+                    val instant = sel.date.atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant()
+                    snapshotState.value =
+                        container.ephemerisRepository.loadDaySnapshot(
+                            location = loc,
+                            date = sel.date,
+                            activeInstant = instant,
+                        )
+                    container.compassSensorDataSource.updateCoordinates(loc.latitudeDeg, loc.longitudeDeg)
+                }
+            }
+        }
+    }
+
+    fun updateTimeline(date: LocalDate? = null, minuteOfDay: Int? = null, jumpToNow: Boolean = false) {
+        if (jumpToNow) {
+            val zone = snapshotState.value?.location?.resolveZoneId() ?: ZoneId.systemDefault()
+            val now = ZonedDateTime.now(zone)
+            selectedDate.value = now.toLocalDate()
+            scrubMinute.value = now.hour * 60 + now.minute
+            isLiveNow.value = true
+        } else {
+            date?.let {
+                selectedDate.value = it
+                isLiveNow.value = false
+            }
+            minuteOfDay?.let {
+                scrubMinute.value = it.coerceIn(0, 1439)
+                isLiveNow.value = false
+            }
+        }
+    }
+
+    fun updateCitySearch(query: String) {
+        cityQuery.value = query
+    }
+
+    fun pinAndActivateCity(city: WorldCity) {
+        viewModelScope.launch {
+            container.locationRepository.pinWorldCity(city, makeActive = true)
+            SolarArcWidgetUpdater.requestUpdate(appContext)
+            statusBanner.value = "Active location set to ${city.name}"
+        }
+    }
+
+    fun manageSavedLocation(locationId: String, delete: Boolean = false) {
+        viewModelScope.launch {
+            if (delete) {
+                container.locationRepository.deleteLocation(locationId)
+            } else {
+                container.locationRepository.setActiveLocation(locationId)
+            }
+            SolarArcWidgetUpdater.requestUpdate(appContext)
+        }
+    }
+
+    fun addCustomPin(name: String, latDeg: Double, lonDeg: Double, timezoneId: String) {
+        viewModelScope.launch {
+            container.locationRepository.addCustomLocation(
+                name = name,
+                coordinate = GeoCoordinate(latDeg.coerceIn(-90.0, 90.0), lonDeg.coerceIn(-180.0, 180.0)),
+                timezoneId = timezoneId,
+                makeActive = true,
+            )
+            SolarArcWidgetUpdater.requestUpdate(appContext)
+            statusBanner.value = "Pinned custom coordinates"
+        }
+    }
+
+    fun captureDeviceGpsLocation() {
+        viewModelScope.launch {
+            val coord = GpsLocationHelper.readBestLastKnownLocation(appContext)
+            if (coord == null) {
+                statusBanner.value = "No cached GPS fix available yet. Try moving outdoors or picking a city."
+            } else {
+                val nearest = container.worldCityCatalog.findNearest(coord.latitudeDeg, coord.longitudeDeg, limit = 1)
+                val tz = nearest.firstOrNull()?.timezoneId ?: ZoneId.systemDefault().id
+                val nearestName = nearest.firstOrNull()?.name ?: "GPS Position"
+                container.locationRepository.addCustomLocation(
+                    name = "GPS ($nearestName)",
+                    coordinate = coord,
+                    timezoneId = tz,
+                    makeActive = true,
+                )
+                SolarArcWidgetUpdater.requestUpdate(appContext)
+                statusBanner.value = "Updated coordinates from device GPS"
+            }
+        }
+    }
+
+    fun updateCompass(sensorsActive: Boolean? = null, simHeadingDeg: Double? = null, simPitchDeg: Double = 25.0) {
+        sensorsActive?.let { active ->
+            if (active) container.compassSensorDataSource.start() else container.compassSensorDataSource.stop()
+        }
+        simHeadingDeg?.let { container.compassSensorDataSource.setSimulatedPose(it, simPitchDeg) }
+    }
+
+    fun clearStatusBanner() {
+        statusBanner.value = null
+    }
+
+    private data class SelectionArgs(
+        val activeLocation: SavedLocation?,
+        val date: LocalDate,
+        val minute: Int,
+        val live: Boolean,
+    )
+
+    companion object {
+        private fun currentMinuteOfDay(): Int {
+            val now = ZonedDateTime.now()
+            return now.hour * 60 + now.minute
+        }
+
+        fun factory(container: AppContainer, context: Context): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    ObservatoryViewModel(container, context.applicationContext) as T
+            }
+    }
+}
