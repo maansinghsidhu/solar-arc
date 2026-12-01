@@ -1,0 +1,30 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "btn_open_locations"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "San Francisco"
+    timeout: 15000
+- takeScreenshot: "01-today-observatory"
+- tapOn:
+    id: "btn_next_day"
+- scrollUntilVisible:
+    element:
+      id: "btn_jump_now"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_jump_now"
+- scrollUntilVisible:
+    element:
+      text: "Photographic Light & Twilights"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: "02-today-twilights"

@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,8 +88,8 @@ fun CompassAndArScreen(
     onEnableProPreview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var arModeSelected by remember { mutableStateOf(false) }
-    var manualPitchDeg by remember { mutableFloatStateOf(20f) }
+    var arModeSelected by rememberSaveable { mutableStateOf(false) }
+    var manualPitchDeg by rememberSaveable { mutableFloatStateOf(20f) }
 
     DisposableEffect(Unit) {
         onUpdateCompass(true, null, manualPitchDeg.toDouble())

@@ -40,7 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +62,7 @@ import io.appfactory.solararc.ui.components.ShadowVectorCanvas
 import io.appfactory.solararc.ui.theme.TabularMetricStyle
 import io.appfactory.solararc.ui.viewmodel.ToolsSubTab
 import io.appfactory.solararc.ui.viewmodel.ToolsUiState
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -230,7 +231,11 @@ private fun ShadowSimulatorCard(
     useMetric: Boolean,
     onUpdateShadow: (Double?, Int?) -> Unit,
 ) {
-    var heightText by remember(state.objectHeightMeters) { mutableStateOf("%.1f".format(state.objectHeightMeters)) }
+    val displayHeight = if (useMetric) state.objectHeightMeters else state.objectHeightMeters * 3.28084
+    var heightText by rememberSaveable(useMetric) {
+        mutableStateOf(String.format(Locale.US, "%.1f", displayHeight))
+    }
+    val isHeightInvalid = heightText.toDoubleOrNull()?.let { it <= 0.0 || it > 5000.0 } ?: true
     val evalTime = Formatters.formatMinuteOfDay(state.shadowMinuteOfDay, state.preferences.use24HourTime)
     val shadow = state.shadowResult
 
@@ -245,9 +250,18 @@ private fun ShadowSimulatorCard(
                 value = heightText,
                 onValueChange = { raw ->
                     heightText = raw
-                    raw.toDoubleOrNull()?.let { onUpdateShadow(if (useMetric) it else it / 3.28084, null) }
+                    raw.toDoubleOrNull()?.takeIf { it > 0.0 && it <= 5000.0 }?.let {
+                        onUpdateShadow(if (useMetric) it else it / 3.28084, null)
+                    }
                 },
                 label = { Text(if (useMetric) "Object Height (meters)" else "Object Height (feet)") },
+                isError = isPro && isHeightInvalid,
+                supportingText =
+                if (isPro && isHeightInvalid) {
+                    { Text("Enter a positive height (e.g. 2.0)") }
+                } else {
+                    null
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 enabled = isPro,
@@ -267,34 +281,41 @@ private fun ShadowSimulatorCard(
                     shadowLengthMeters = shadow.shadowLengthMeters,
                     shadowBearingDeg = shadow.shadowBearingDeg,
                 )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(
-                            text = "SHADOW LENGTH",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        val shadowVal =
-                            if (isPro) {
-                                Formatters.formatLength(shadow.shadowLengthMeters, useMetric)
-                            } else {
-                                "Pro Preview"
-                            }
-                        Text(text = shadowVal, style = TabularMetricStyle)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = "SHADOW BEARING",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = Formatters.formatAzimuth(shadow.shadowBearingDeg),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                }
+                ShadowMetricsFooter(
+                    shadowLengthMeters = shadow.shadowLengthMeters,
+                    shadowBearingDeg = shadow.shadowBearingDeg,
+                    isPro = isPro,
+                    useMetric = useMetric,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun ShadowMetricsFooter(
+    shadowLengthMeters: Double?,
+    shadowBearingDeg: Double,
+    isPro: Boolean,
+    useMetric: Boolean,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Column {
+            Text(
+                text = "SHADOW LENGTH",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val shadowVal = if (isPro) Formatters.formatLength(shadowLengthMeters, useMetric) else "Pro Preview"
+            Text(text = shadowVal, style = TabularMetricStyle)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "SHADOW BEARING",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(text = Formatters.formatAzimuth(shadowBearingDeg), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

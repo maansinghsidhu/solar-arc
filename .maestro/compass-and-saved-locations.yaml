@@ -1,0 +1,36 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "btn_open_locations"
+    timeout: 15000
+- tapOn:
+    id: "btn_open_locations"
+- extendedWaitUntil:
+    visible:
+      id: "input_city_search"
+    timeout: 10000
+- tapOn:
+    id: "input_city_search"
+- inputText: "Tokyo"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Tokyo, JP"
+    timeout: 10000
+- takeScreenshot: "03-location-search-tokyo"
+- tapOn: "Tokyo, JP"
+- extendedWaitUntil:
+    visible: "Tokyo"
+    timeout: 10000
+- tapOn:
+    id: "tab_compass"
+- extendedWaitUntil:
+    visible:
+      id: "btn_mode_dial"
+    timeout: 10000
+- takeScreenshot: "04-compass-astrolabe-dial"
