@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer astrolabe ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,54m-31,0a31,31 0,1 1,62 0a31,31 0,1 1,-62 0"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="1.8" />
+    <!-- Golden solar horizon arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M23,66 Q54,20 85,66"
+        android:strokeColor="#F59E0B"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.6" />
+    <!-- Horizon baseline -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M22,66 L86,66"
+        android:strokeColor="#60A5FA"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+    <!-- Glowing sun orb -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M54,41m-7.5,0a7.5,7.5 0,1 1,15 0a7.5,7.5 0,1 1,-15 0" />
+    <!-- Crescent moon marker -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M71,44a4.5,4.5 0,1 0,0 7a3.6,3.6 0,1 1,0 -7z" />
+</vector>

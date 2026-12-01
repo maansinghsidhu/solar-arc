@@ -1,0 +1,545 @@
+package io.appfactory.solararc.ui.screens.today
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.data.repository.EphemerisSnapshot
+import io.appfactory.solararc.domain.math.SolarEphemerisEngine
+import io.appfactory.solararc.domain.model.LunarDaySummary
+import io.appfactory.solararc.domain.model.SolarDaySummary
+import io.appfactory.solararc.domain.model.TimeWindow
+import io.appfactory.solararc.ui.components.Formatters
+import io.appfactory.solararc.ui.components.MoonPhaseDiskCanvas
+import io.appfactory.solararc.ui.components.SolarArcOrbitCanvas
+import io.appfactory.solararc.ui.theme.LocalSolarArcExtras
+import io.appfactory.solararc.ui.theme.TabularMetricStyle
+import io.appfactory.solararc.ui.viewmodel.ObservatoryUiState
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.math.roundToInt
+
+@Composable
+fun TodayObservatoryScreen(
+    state: ObservatoryUiState,
+    onSelectDate: (LocalDate) -> Unit,
+    onScrubMinute: (Int) -> Unit,
+    onJumpNow: () -> Unit,
+    onOpenLocationPicker: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    val snapshot = state.snapshot
+    val use24h = state.preferences.use24HourTime
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            ObservatoryHeader(
+                snapshot = snapshot,
+                selectedDate = state.selectedDate,
+                onOpenLocations = onOpenLocationPicker,
+                onPrevDay = { onSelectDate(state.selectedDate.minusDays(1)) },
+                onNextDay = { onSelectDate(state.selectedDate.plusDays(1)) },
+                onOpenDatePicker = { showDatePicker = true },
+            )
+        }
+        if (snapshot == null) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surface,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        Text("Computing solar & lunar ephemeris...", style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        } else {
+            item {
+                NextWindowHeroCard(snapshot = snapshot, use24h = use24h)
+            }
+            item {
+                OrbitAndScrubCard(
+                    snapshot = snapshot,
+                    scrubMinuteOfDay = state.scrubMinuteOfDay,
+                    isLiveNow = state.isLiveNow,
+                    use24h = use24h,
+                    onScrubMinute = onScrubMinute,
+                    onJumpNow = onJumpNow,
+                )
+            }
+            item {
+                SolarTimelineCard(solarDay = snapshot.solarDay, use24h = use24h)
+            }
+            item {
+                LunarObservatoryCard(lunarDay = snapshot.lunarDay, use24h = use24h)
+            }
+        }
+    }
+
+    if (showDatePicker) {
+        SolarDatePickerDialog(
+            initialDate = state.selectedDate,
+            onDateSelected = {
+                onSelectDate(it)
+                showDatePicker = false
+            },
+            onDismiss = { showDatePicker = false },
+        )
+    }
+}
+
+@Composable
+private fun ObservatoryHeader(
+    snapshot: EphemerisSnapshot?,
+    selectedDate: LocalDate,
+    onOpenLocations: () -> Unit,
+    onPrevDay: () -> Unit,
+    onNextDay: () -> Unit,
+    onOpenDatePicker: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Surface(
+                onClick = onOpenLocations,
+                modifier = Modifier.testTag("btn_open_locations"),
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.LocationOn,
+                        contentDescription = "Select location",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = snapshot?.location?.name ?: "Loading...",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            }
+            snapshot?.location?.let { loc ->
+                Text(
+                    text = Formatters.formatCoordinatePair(loc.latitudeDeg, loc.longitudeDeg),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            IconButton(onClick = onPrevDay, modifier = Modifier.testTag("btn_prev_day")) {
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous day")
+            }
+            AssistChip(
+                onClick = onOpenDatePicker,
+                label = { Text(Formatters.formatDate(selectedDate), style = MaterialTheme.typography.labelLarge) },
+            )
+            IconButton(onClick = onNextDay, modifier = Modifier.testTag("btn_next_day")) {
+                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next day")
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
+    val extras = LocalSolarArcExtras.current
+    val next = snapshot.nextPhotographicEvent
+    val phase = SolarEphemerisEngine.classifyPhase(snapshot.activeSolarPosition.trueElevationDeg)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.WbTwilight,
+                        contentDescription = null,
+                        tint = extras.solarGold,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = next?.label ?: "Solar Polar Cycle",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = extras.solarGold,
+                    )
+                }
+                Surface(
+                    shape = MaterialTheme.shapes.extraSmall,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = phase.displayLabel.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                AnimatedContent(targetState = next?.countdownSeconds ?: 0L, label = "countdown") { secs ->
+                    Text(
+                        text = if (next != null) "in ${Formatters.formatCountdown(secs)}" else "No Horizon Cross",
+                        style = MaterialTheme.typography.headlineLarge,
+                    )
+                }
+                Text(
+                    text = if (next != null) Formatters.formatTime(next.time, use24h) else "—",
+                    style = TabularMetricStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OrbitAndScrubCard(
+    snapshot: EphemerisSnapshot,
+    scrubMinuteOfDay: Int,
+    isLiveNow: Boolean,
+    use24h: Boolean,
+    onScrubMinute: (Int) -> Unit,
+    onJumpNow: () -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    var lastHapticQuarter by remember { mutableIntStateOf(scrubMinuteOfDay / 15) }
+    val sun = snapshot.activeSolarPosition
+    val moon = snapshot.activeLunarPosition
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = Formatters.formatMinuteOfDay(scrubMinuteOfDay, use24h),
+                        style = TabularMetricStyle,
+                        modifier = Modifier.testTag("txt_scrub_time"),
+                    )
+                }
+                TextButton(onClick = onJumpNow, modifier = Modifier.testTag("btn_jump_now")) {
+                    Text(if (isLiveNow) "LIVE" else "Jump to Now")
+                }
+            }
+
+            SolarArcOrbitCanvas(
+                solarPath = snapshot.solarDay.hourlyPath,
+                lunarPath = snapshot.lunarDay.hourlyPath,
+                scrubMinuteOfDay = scrubMinuteOfDay,
+                solarElevationDeg = sun.elevationDeg,
+                lunarElevationDeg = moon.elevationDeg,
+            )
+
+            Slider(
+                value = scrubMinuteOfDay.toFloat(),
+                onValueChange = { raw ->
+                    val min = raw.roundToInt().coerceIn(0, 1439)
+                    val quarter = min / 15
+                    if (quarter != lastHapticQuarter) {
+                        lastHapticQuarter = quarter
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    onScrubMinute(min)
+                },
+                valueRange = 0f..1439f,
+                modifier = Modifier.fillMaxWidth().testTag("slider_time_scrub"),
+                colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                MetricCell(
+                    label = "SUN AZIMUTH",
+                    value = Formatters.formatAzimuth(sun.azimuthDeg),
+                    tag = "txt_solar_azimuth",
+                )
+                MetricCell(
+                    label = "SUN ALTITUDE",
+                    value = Formatters.formatElevation(sun.elevationDeg),
+                    tag = "txt_solar_elevation",
+                )
+                MetricCell(
+                    label = "DAYLIGHT",
+                    value = Formatters.formatDurationMinutes(snapshot.solarDay.dayLengthMinutes),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricCell(label: String, value: String, tag: String? = null) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = if (tag != null) Modifier.testTag(tag) else Modifier,
+        )
+    }
+}
+
+@Composable
+private fun SolarTimelineCard(solarDay: SolarDaySummary, use24h: Boolean) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.WbSunny,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Photographic Light & Twilights", style = MaterialTheme.typography.titleMedium)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            TimelineRow("Astronomical Dawn", Formatters.formatTime(solarDay.astronomicalDawn, use24h))
+            TimelineRow("Nautical Dawn", Formatters.formatTime(solarDay.nauticalDawn, use24h))
+            TimelineRow("Morning Blue Hour", formatWindow(solarDay.blueHourMorning, use24h))
+            TimelineRow(
+                "Morning Golden Hour",
+                formatWindow(solarDay.goldenHourMorning, use24h),
+                highlight = true,
+            )
+            TimelineRow(
+                "Sunrise",
+                formatTimeWithAzimuth(solarDay.sunrise, solarDay.sunriseAzimuthDeg, use24h),
+            )
+            val noonSummary =
+                "${Formatters.formatTime(solarDay.solarNoon, use24h)} " +
+                    "(${Formatters.formatElevation(solarDay.solarNoonElevationDeg)})"
+            TimelineRow("Solar Noon", noonSummary)
+            TimelineRow(
+                "Evening Golden Hour",
+                formatWindow(solarDay.goldenHourEvening, use24h),
+                highlight = true,
+            )
+            TimelineRow(
+                "Sunset",
+                formatTimeWithAzimuth(solarDay.sunset, solarDay.sunsetAzimuthDeg, use24h),
+            )
+            TimelineRow("Evening Blue Hour", formatWindow(solarDay.blueHourEvening, use24h))
+            TimelineRow("Nautical Dusk", Formatters.formatTime(solarDay.nauticalDusk, use24h))
+            TimelineRow("Astronomical Dusk", Formatters.formatTime(solarDay.astronomicalDusk, use24h))
+        }
+    }
+}
+
+@Composable
+private fun LunarObservatoryCard(lunarDay: LunarDaySummary, use24h: Boolean) {
+    val moon = lunarDay.currentPosition
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                MoonPhaseDiskCanvas(
+                    illuminationFraction = moon.illuminationFraction,
+                    elongationDeg = moon.elongationDeg,
+                    modifier = Modifier.size(48.dp),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(moon.phaseType.displayLabel, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        text = "${moon.illuminationPercent}% illuminated · Day ${"%.1f".format(moon.lunarAgeDays)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (moon.isSupermoon) {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Text(
+                            text = "SUPERMOON",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            TimelineRow("Moonrise", formatTimeWithAzimuth(lunarDay.moonrise, lunarDay.moonriseAzimuthDeg, use24h))
+            TimelineRow("Moonset", formatTimeWithAzimuth(lunarDay.moonset, lunarDay.moonsetAzimuthDeg, use24h))
+            val moonPosStr =
+                "${Formatters.formatAzimuth(moon.azimuthDeg)} · ${Formatters.formatElevation(moon.elevationDeg)}"
+            TimelineRow("Moon Azimuth / Alt", moonPosStr)
+        }
+    }
+}
+
+@Composable
+private fun TimelineRow(label: String, value: String, highlight: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+private fun formatWindow(window: TimeWindow?, use24h: Boolean): String = if (window == null) {
+    "—"
+} else {
+    "${Formatters.formatTime(window.start, use24h)} – ${Formatters.formatTime(window.end, use24h)}"
+}
+
+private fun formatTimeWithAzimuth(time: java.time.ZonedDateTime?, azimuthDeg: Double?, use24h: Boolean): String =
+    if (time == null) {
+        "—"
+    } else {
+        val tStr = Formatters.formatTime(time, use24h)
+        val azStr = azimuthDeg?.let { " · ${it.roundToInt()}°" } ?: ""
+        "$tStr$azStr"
+    }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SolarDatePickerDialog(initialDate: LocalDate, onDateSelected: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    val initialMillis = initialDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val state = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val millis = state.selectedDateMillis ?: initialMillis
+                    val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                    onDateSelected(picked)
+                },
+            ) { Text("Select") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    ) {
+        DatePicker(state = state)
+    }
+}
