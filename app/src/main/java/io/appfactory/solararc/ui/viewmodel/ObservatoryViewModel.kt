@@ -77,10 +77,17 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
             val cities = container.worldCityCatalog.search(query, limit = 25)
             val hasHardwareCompass = container.compassSensorDataSource.hasHardwareCompass
             val simActive = compass.isSimulated || prefs.simulatedCompassEnabled || !hasHardwareCompass
+            val effectiveMinute =
+                if (sel.live && sel.activeLocation != null) {
+                    val nowZdt = ZonedDateTime.now(sel.activeLocation.resolveZoneId())
+                    nowZdt.hour * 60 + nowZdt.minute
+                } else {
+                    sel.minute
+                }
             ObservatoryUiState(
                 snapshot = snapshot,
                 selectedDate = sel.date,
-                scrubMinuteOfDay = sel.minute,
+                scrubMinuteOfDay = effectiveMinute,
                 isLiveNow = sel.live,
                 locations = locations,
                 citySearchQuery = query,

@@ -17,11 +17,25 @@ adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
 
 MAESTRO_EXIT=0
-if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \))" ]; then
-  MAESTRO_NO_ANALYTICS=1 maestro test .maestro/ \
-    --format junit \
-    --output maestro-artifacts/maestro-report.xml \
-    --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+FLOWS=$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) 2>/dev/null | sort || true)
+if [ -n "$FLOWS" ]; then
+  for flow in $FLOWS; do
+    flow_name=$(basename "$flow" .yaml)
+    echo "=== Running Maestro flow: $flow_name ==="
+    adb wait-for-device
+    FLOW_EXIT=0
+    MAESTRO_NO_ANALYTICS=1 maestro test "$flow" \
+      --format junit \
+      --output "maestro-artifacts/report-${flow_name}.xml" \
+      --debug-output "maestro-artifacts/debug/${flow_name}" || FLOW_EXIT=$?
+    if [ "$FLOW_EXIT" -ne 0 ]; then
+      echo "Flow FAILED: $flow_name (exit $FLOW_EXIT)"
+      MAESTRO_EXIT=1
+    else
+      echo "Flow PASSED: $flow_name"
+    fi
+    sleep 2
+  done
 else
   echo "No .maestro/*.yaml flows found; capturing launch screenshot only."
   adb shell monkey -p io.appfactory.solararc -c android.intent.category.LAUNCHER 1
@@ -29,6 +43,7 @@ else
 fi
 
 find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/ \; 2>/dev/null || true
+find maestro-artifacts/debug -name '*.png' -exec cp -f {} maestro-artifacts/ \; 2>/dev/null || true
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -2 screenrecord || true
 wait "$REC_PID" || true
