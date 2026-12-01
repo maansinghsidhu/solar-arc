@@ -12,6 +12,10 @@ APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
 echo "Installing $APK..."
 adb install -r "$APK"
 
+# Dismiss any cold-boot System UI ANR dialogs before running flows
+adb shell settings put secure anr_show_background 0 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+
 # Start background screen recording (max 180s) for PR visual review
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!

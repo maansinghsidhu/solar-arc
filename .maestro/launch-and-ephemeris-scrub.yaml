@@ -2,6 +2,9 @@ appId: io.appfactory.solararc
 ---
 - launchApp:
     clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
 - extendedWaitUntil:
     visible:
       id: "btn_open_locations"
