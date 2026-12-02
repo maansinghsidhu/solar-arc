@@ -81,114 +81,42 @@ fun AuthScreen(
     onContinueOffline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activity = LocalContext.current as? Activity
     var isCreateAccount by rememberSaveable { mutableStateOf(false) }
     var displayName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
-        topBar = {
-            AuthTopBar(onBack = onContinueOffline)
-        },
+        topBar = { AuthTopBar(onBack = onContinueOffline) },
     ) { innerPadding ->
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .imePadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            AuthHeroSection(isCreateAccount = isCreateAccount)
-
-            if (!state.isFirebaseConfigured) {
-                PreviewModeNoticeCard()
-            }
-
-            state.errorMessage?.let { err ->
-                AuthErrorBanner(message = err)
-            }
-
-            Button(
-                onClick = { onGoogleSignIn(activity) },
-                enabled = !state.isBusy,
-                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("btn_google_signin"),
-            ) {
-                if (state.isBusy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                } else {
-                    Icon(Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(20.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = "Continue with Google",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            OrEmailDivider()
-
-            AuthModeToggleRow(
-                isCreateAccount = isCreateAccount,
-                onSelectMode = { create ->
-                    isCreateAccount = create
-                    onClearError()
-                },
-            )
-
-            EmailAuthFormCard(
-                isCreateAccount = isCreateAccount,
-                isBusy = state.isBusy,
-                displayName = displayName,
-                email = email,
-                password = password,
-                passwordVisible = passwordVisible,
-                onNameChange = { displayName = it },
-                onEmailChange = {
-                    email = it
-                    onClearError()
-                },
-                onPasswordChange = {
-                    password = it
-                    onClearError()
-                },
-                onTogglePasswordVisible = { passwordVisible = !passwordVisible },
-                onForgotPassword = { showResetDialog = true },
-                onSubmit = {
-                    if (isCreateAccount) {
-                        onEmailSignUp(displayName, email, password)
-                    } else {
-                        onEmailSignIn(email, password)
-                    }
-                },
-            )
-
-            OutlinedButton(
-                onClick = onContinueOffline,
-                modifier = Modifier.fillMaxWidth().testTag("btn_continue_offline"),
-            ) {
-                Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "Continue Offline (No Account Needed)",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        AuthScreenBody(
+            state = state,
+            isCreateAccount = isCreateAccount,
+            displayName = displayName,
+            email = email,
+            password = password,
+            onToggleMode = { create ->
+                isCreateAccount = create
+                onClearError()
+            },
+            onNameChange = { displayName = it },
+            onEmailChange = {
+                email = it
+                onClearError()
+            },
+            onPasswordChange = {
+                password = it
+                onClearError()
+            },
+            onGoogleSignIn = onGoogleSignIn,
+            onEmailSignIn = onEmailSignIn,
+            onEmailSignUp = onEmailSignUp,
+            onForgotPassword = { showResetDialog = true },
+            onContinueOffline = onContinueOffline,
+            modifier = Modifier.padding(innerPadding),
+        )
     }
 
     if (showResetDialog) {
@@ -199,6 +127,97 @@ fun AuthScreen(
                 showResetDialog = false
             },
             onDismiss = { showResetDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun AuthScreenBody(
+    state: AuthUiState,
+    isCreateAccount: Boolean,
+    displayName: String,
+    email: String,
+    password: String,
+    onToggleMode: (Boolean) -> Unit,
+    onNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onGoogleSignIn: (Activity?) -> Unit,
+    onEmailSignIn: (String, String) -> Unit,
+    onEmailSignUp: (String, String, String) -> Unit,
+    onForgotPassword: () -> Unit,
+    onContinueOffline: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val activity = LocalContext.current as? Activity
+    Column(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .imePadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        AuthHeroSection(isCreateAccount = isCreateAccount)
+        if (!state.isFirebaseConfigured) PreviewModeNoticeCard()
+        state.errorMessage?.let { AuthErrorBanner(message = it) }
+        GoogleSignInCtaButton(isBusy = state.isBusy, onClick = { onGoogleSignIn(activity) })
+        OrEmailDivider()
+        AuthModeToggleRow(isCreateAccount = isCreateAccount, onSelectMode = onToggleMode)
+        EmailAuthFormCard(
+            isCreateAccount = isCreateAccount,
+            isBusy = state.isBusy,
+            displayName = displayName,
+            email = email,
+            password = password,
+            onNameChange = onNameChange,
+            onEmailChange = onEmailChange,
+            onPasswordChange = onPasswordChange,
+            onForgotPassword = onForgotPassword,
+            onSubmit = {
+                if (isCreateAccount) onEmailSignUp(displayName, email, password) else onEmailSignIn(email, password)
+            },
+        )
+        ContinueOfflineButton(onClick = onContinueOffline)
+    }
+}
+
+@Composable
+private fun GoogleSignInCtaButton(isBusy: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = !isBusy,
+        modifier = Modifier.fillMaxWidth().height(50.dp).testTag("btn_google_signin"),
+    ) {
+        if (isBusy) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        } else {
+            Icon(Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(text = "Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun ContinueOfflineButton(onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().testTag("btn_continue_offline"),
+    ) {
+        Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = "Continue Offline (No Account Needed)",
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -374,18 +393,15 @@ private fun EmailAuthFormCard(
     displayName: String,
     email: String,
     password: String,
-    passwordVisible: Boolean,
     onNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
-    onTogglePasswordVisible: () -> Unit,
     onForgotPassword: () -> Unit,
     onSubmit: () -> Unit,
 ) {
     val cleanEmail = email.trim()
     val emailValid = cleanEmail.contains("@") && cleanEmail.contains(".")
     val passwordValid = password.length >= 6
-    val canSubmit = !isBusy && emailValid && passwordValid
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -404,67 +420,24 @@ private fun EmailAuthFormCard(
                     modifier = Modifier.fillMaxWidth().testTag("input_auth_name"),
                 )
             }
-
-            OutlinedTextField(
-                value = email,
-                onValueChange = onEmailChange,
-                label = { Text("Email Address") },
-                leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
-                isError = email.isNotBlank() && !emailValid,
-                supportingText =
-                if (email.isNotBlank() && !emailValid) {
-                    { Text("Enter a valid email address") }
-                } else {
-                    null
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth().testTag("input_auth_email"),
+            AuthEmailField(email = email, emailValid = emailValid, onEmailChange = onEmailChange)
+            AuthPasswordField(
+                password = password,
+                passwordValid = passwordValid,
+                onPasswordChange = onPasswordChange,
             )
-
-            OutlinedTextField(
-                value = password,
-                onValueChange = onPasswordChange,
-                label = { Text("Password") },
-                leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
-                trailingIcon = {
-                    IconButton(onClick = onTogglePasswordVisible, modifier = Modifier.testTag("btn_toggle_password")) {
-                        Icon(
-                            imageVector =
-                            if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
-                        )
-                    }
-                },
-                visualTransformation =
-                if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                isError = password.isNotBlank() && !passwordValid,
-                supportingText =
-                if (password.isNotBlank() && !passwordValid) {
-                    { Text("Minimum 6 characters required") }
-                } else {
-                    null
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                modifier = Modifier.fillMaxWidth().testTag("input_auth_password"),
-            )
-
             if (!isCreateAccount) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(
                         onClick = onForgotPassword,
                         enabled = !isBusy,
                         modifier = Modifier.testTag("btn_forgot_password"),
-                    ) {
-                        Text("Forgot password?")
-                    }
+                    ) { Text("Forgot password?") }
                 }
             }
-
             Button(
                 onClick = onSubmit,
-                enabled = canSubmit,
+                enabled = !isBusy && emailValid && passwordValid,
                 modifier = Modifier.fillMaxWidth().testTag("btn_email_auth_submit"),
             ) {
                 Text(
@@ -475,6 +448,59 @@ private fun EmailAuthFormCard(
             }
         }
     }
+}
+
+@Composable
+private fun AuthEmailField(email: String, emailValid: Boolean, onEmailChange: (String) -> Unit) {
+    val showError = email.isNotBlank() && !emailValid
+    OutlinedTextField(
+        value = email,
+        onValueChange = onEmailChange,
+        label = { Text("Email Address") },
+        leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
+        isError = showError,
+        supportingText = if (showError) {
+            { Text("Enter a valid email address") }
+        } else {
+            null
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+        modifier = Modifier.fillMaxWidth().testTag("input_auth_email"),
+    )
+}
+
+@Composable
+private fun AuthPasswordField(password: String, passwordValid: Boolean, onPasswordChange: (String) -> Unit) {
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val showError = password.isNotBlank() && !passwordValid
+    val toggleIcon = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility
+    val toggleLabel = if (passwordVisible) "Hide password" else "Show password"
+
+    OutlinedTextField(
+        value = password,
+        onValueChange = onPasswordChange,
+        label = { Text("Password") },
+        leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+        trailingIcon = {
+            IconButton(
+                onClick = { passwordVisible = !passwordVisible },
+                modifier = Modifier.testTag("btn_toggle_password"),
+            ) {
+                Icon(imageVector = toggleIcon, contentDescription = toggleLabel)
+            }
+        },
+        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        isError = showError,
+        supportingText = if (showError) {
+            { Text("Minimum 6 characters required") }
+        } else {
+            null
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        modifier = Modifier.fillMaxWidth().testTag("input_auth_password"),
+    )
 }
 
 @Composable

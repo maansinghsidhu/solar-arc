@@ -282,7 +282,6 @@ private fun CompassHeadingReadoutCard(compass: CompassReading, isSimulated: Bool
 @Composable
 private fun ArSkyViewportCard(state: ObservatoryUiState, compass: CompassReading, manualPitchDeg: Float) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPerm by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -291,19 +290,9 @@ private fun ArSkyViewportCard(state: ObservatoryUiState, compass: CompassReading
     }
     var useLiveCamera by rememberSaveable { mutableStateOf(hasCameraPerm) }
 
-    DisposableEffect(lifecycleOwner, context) {
-        val observer =
-            LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) {
-                    val grantedNow =
-                        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                            PackageManager.PERMISSION_GRANTED
-                    hasCameraPerm = grantedNow
-                    if (!grantedNow) useLiveCamera = false
-                }
-            }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    CameraPermissionResumeEffect { grantedNow ->
+        hasCameraPerm = grantedNow
+        if (!grantedNow) useLiveCamera = false
     }
 
     val permLauncher =
@@ -329,38 +318,70 @@ private fun ArSkyViewportCard(state: ObservatoryUiState, compass: CompassReading
                 pose = ArCameraPose(compass.trueAzimuthDeg, effectivePitch, compass.rollDeg),
                 liveCameraActive = useLiveCamera && hasCameraPerm,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = sunSummary,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                OutlinedButton(
-                    onClick = {
-                        if (!hasCameraPerm) {
-                            permLauncher.launch(Manifest.permission.CAMERA)
-                        } else {
-                            useLiveCamera = !useLiveCamera
-                        }
-                    },
-                ) {
-                    Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    val btnText =
-                        when {
-                            !hasCameraPerm -> "Enable Camera"
-                            useLiveCamera -> "Starfield"
-                            else -> "Live Cam"
-                        }
-                    Text(btnText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ArViewportControlsRow(
+                sunSummary = sunSummary,
+                hasCameraPerm = hasCameraPerm,
+                useLiveCamera = useLiveCamera,
+                onToggleClick = {
+                    if (!hasCameraPerm) {
+                        permLauncher.launch(Manifest.permission.CAMERA)
+                    } else {
+                        useLiveCamera = !useLiveCamera
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CameraPermissionResumeEffect(onResult: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    val grantedNow =
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                            PackageManager.PERMISSION_GRANTED
+                    onResult(grantedNow)
                 }
             }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+}
+
+@Composable
+private fun ArViewportControlsRow(
+    sunSummary: String,
+    hasCameraPerm: Boolean,
+    useLiveCamera: Boolean,
+    onToggleClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = sunSummary,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        OutlinedButton(onClick = onToggleClick) {
+            Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            val btnText =
+                when {
+                    !hasCameraPerm -> "Enable Camera"
+                    useLiveCamera -> "Starfield"
+                    else -> "Live Cam"
+                }
+            Text(btnText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

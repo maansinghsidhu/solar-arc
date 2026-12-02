@@ -24,6 +24,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+enum class SettingsDataAction {
+    EXPORT_DAILY_CSV,
+    EXPORT_JSON_BACKUP,
+    CLEAR_EXPORT_CACHE,
+    SHARE_APP,
+}
+
 data class SettingsUiState(
     val tier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
@@ -149,43 +156,16 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
         }
     }
 
-    fun exportDailyCsv() {
+    fun performDataAction(action: SettingsDataAction) {
         viewModelScope.launch {
-            val loc = container.locationRepository.activeLocation.firstOrNull()
-            if (loc == null) {
-                asyncFlags.value = asyncFlags.value.copy(status = "Select an active location first")
-            } else {
-                val zone = loc.resolveZoneId()
-                val summary = SolarEphemerisEngine.calculateDay(LocalDate.now(zone), loc.toGeoCoordinate(), zone)
-                val csv = container.backupRepository.exportDailyEphemerisCsv(summary)
-                val ok =
-                    ShareExportHelper.shareTextFile(
-                        context = appContext,
-                        fileName = "solararc_${loc.id}_${summary.date}.csv",
-                        mimeType = "text/csv",
-                        content = csv,
-                        chooserTitle = "Export Solar Ephemeris CSV",
-                    )
-                val msg =
-                    if (ok) "Exported ${loc.name} daily ephemeris CSV" else "Could not open share sheet for CSV export"
-                asyncFlags.value = asyncFlags.value.copy(status = msg)
-            }
-        }
-    }
-
-    fun exportJsonBackup() {
-        viewModelScope.launch {
-            val json = container.backupRepository.exportBackupJson()
-            val ok =
-                ShareExportHelper.shareTextFile(
-                    context = appContext,
-                    fileName = "solararc_backup.json",
-                    mimeType = "application/json",
-                    content = json,
-                    chooserTitle = "Export SolarArc JSON Backup",
-                )
-            val msg = if (ok) "Exported SolarArc JSON backup" else "Could not open share sheet for JSON backup"
-            asyncFlags.value = asyncFlags.value.copy(status = msg)
+            val msg =
+                when (action) {
+                    SettingsDataAction.EXPORT_DAILY_CSV -> runCsvExport(container, appContext)
+                    SettingsDataAction.EXPORT_JSON_BACKUP -> runJsonBackupExport(container, appContext)
+                    SettingsDataAction.CLEAR_EXPORT_CACHE -> runClearCache(appContext)
+                    SettingsDataAction.SHARE_APP -> runShareApp(appContext)
+                }
+            if (msg != null) asyncFlags.value = asyncFlags.value.copy(status = msg)
         }
     }
 
@@ -201,78 +181,15 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
         }
     }
 
-    fun clearExportCache() {
+    fun syncCloud(restore: Boolean = false) {
         viewModelScope.launch {
-            val removed = ShareExportHelper.clearExportCache(appContext)
+            asyncFlags.value = asyncFlags.value.copy(syncBusy = true)
             val msg =
-                if (removed > 0) {
-                    "Cleared $removed cached export file(s)"
+                if (restore) {
+                    performCloudRestore(container)
                 } else {
-                    "Export cache is already clean"
+                    performCloudPush(container, uiState.value.preferences)
                 }
-            asyncFlags.value = asyncFlags.value.copy(status = msg)
-        }
-    }
-
-    fun shareApp() {
-        val shareText =
-            "Check out SolarArc — 100% offline sun, moon & golden-hour ephemeris, astrolabe compass, " +
-                "and shadow planner for Android: https://github.com/maansinghsidhu/solar-arc"
-        val ok =
-            ShareExportHelper.sharePlainText(
-                context = appContext,
-                subject = "SolarArc — Golden Hour & Sun Compass",
-                text = shareText,
-                chooserTitle = "Share SolarArc",
-            )
-        if (!ok) {
-            asyncFlags.value = asyncFlags.value.copy(status = "Could not open share sheet")
-        }
-    }
-
-    fun syncCloudNow() {
-        viewModelScope.launch {
-            asyncFlags.value = asyncFlags.value.copy(syncBusy = true)
-            val payload = container.backupRepository.exportBackupPayload()
-            val prefsMap = buildSyncPreferencesMap(uiState.value.preferences)
-            val res = container.accountAuthRepository.syncCloudBackup(payload.json, payload.itemCount, prefsMap)
-            res.onSuccess { syncResult ->
-                container.userPreferences.setLastCloudSyncEpochMs(syncResult.syncedAtEpochMs)
-                val label =
-                    if (syncResult.isPreview) {
-                        "Preview sync saved (${syncResult.itemCount} items)"
-                    } else {
-                        "Cloud backup synced (${syncResult.itemCount} items)"
-                    }
-                asyncFlags.value = asyncFlags.value.copy(syncBusy = false, status = label)
-            }.onFailure { err ->
-                asyncFlags.value =
-                    asyncFlags.value.copy(
-                        syncBusy = false,
-                        status = err.message ?: "Cloud sync failed",
-                    )
-            }
-        }
-    }
-
-    fun restoreFromCloud() {
-        viewModelScope.launch {
-            asyncFlags.value = asyncFlags.value.copy(syncBusy = true)
-            val res = container.accountAuthRepository.restoreCloudBackup()
-            val msg =
-                res.fold(
-                    onSuccess = { json ->
-                        if (json.isNullOrBlank()) {
-                            "No cloud backup found yet for this account"
-                        } else {
-                            container.backupRepository.importBackupJson(json).fold(
-                                onSuccess = { count -> "Restored $count items from cloud backup" },
-                                onFailure = { "Cloud backup format could not be read" },
-                            )
-                        }
-                    },
-                    onFailure = { it.message ?: "Could not restore cloud backup" },
-                )
             asyncFlags.value = asyncFlags.value.copy(syncBusy = false, status = msg)
         }
     }
@@ -327,26 +244,14 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
         }
     }
 
-    fun dismissDeleteReauth() {
-        asyncFlags.value = asyncFlags.value.copy(pendingReauth = null, deleteError = null)
+    fun clearTransientState(clearStatus: Boolean = false, dismissReauth: Boolean = false) {
+        asyncFlags.value =
+            asyncFlags.value.copy(
+                status = if (clearStatus) null else asyncFlags.value.status,
+                pendingReauth = if (dismissReauth) null else asyncFlags.value.pendingReauth,
+                deleteError = if (dismissReauth) null else asyncFlags.value.deleteError,
+            )
     }
-
-    fun clearStatusMessage() {
-        asyncFlags.value = asyncFlags.value.copy(status = null)
-    }
-
-    private fun buildSyncPreferencesMap(prefs: UserPreferences): Map<String, Any> = mapOf(
-        "useMetricUnits" to prefs.useMetricUnits,
-        "use24HourTime" to prefs.use24HourTime,
-        "dynamicColorEnabled" to prefs.dynamicColorEnabled,
-        "themeMode" to prefs.themeMode.name,
-        "hapticsEnabled" to prefs.hapticsEnabled,
-        "defaultObjectHeightMeters" to prefs.defaultObjectHeightMeters,
-        "simulatedCompassEnabled" to prefs.simulatedCompassEnabled,
-        "autoDeclinationEnabled" to prefs.autoDeclinationEnabled,
-        "manualDeclinationDeg" to prefs.manualDeclinationDeg,
-        "arFovDegrees" to prefs.arFovDegrees,
-    )
 
     companion object {
         fun factory(container: AppContainer, context: Context): ViewModelProvider.Factory =
@@ -357,3 +262,99 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
             }
     }
 }
+
+private suspend fun runCsvExport(container: AppContainer, appContext: Context): String {
+    val loc = container.locationRepository.activeLocation.firstOrNull()
+        ?: return "Select an active location first"
+    val zone = loc.resolveZoneId()
+    val summary = SolarEphemerisEngine.calculateDay(LocalDate.now(zone), loc.toGeoCoordinate(), zone)
+    val csv = container.backupRepository.exportDailyEphemerisCsv(summary)
+    val ok =
+        ShareExportHelper.shareTextFile(
+            context = appContext,
+            fileName = "solararc_${loc.id}_${summary.date}.csv",
+            mimeType = "text/csv",
+            content = csv,
+            chooserTitle = "Export Solar Ephemeris CSV",
+        )
+    return if (ok) "Exported ${loc.name} daily ephemeris CSV" else "Could not open share sheet for CSV export"
+}
+
+private suspend fun runJsonBackupExport(container: AppContainer, appContext: Context): String {
+    val json = container.backupRepository.exportBackupJson()
+    val ok =
+        ShareExportHelper.shareTextFile(
+            context = appContext,
+            fileName = "solararc_backup.json",
+            mimeType = "application/json",
+            content = json,
+            chooserTitle = "Export SolarArc JSON Backup",
+        )
+    return if (ok) "Exported SolarArc JSON backup" else "Could not open share sheet for JSON backup"
+}
+
+private fun runClearCache(appContext: Context): String {
+    val removed = ShareExportHelper.clearExportCache(appContext)
+    return if (removed > 0) "Cleared $removed cached export file(s)" else "Export cache is already clean"
+}
+
+private fun runShareApp(appContext: Context): String? {
+    val shareText =
+        "Check out SolarArc — 100% offline sun, moon & golden-hour ephemeris, astrolabe compass, " +
+            "and shadow planner for Android: https://github.com/maansinghsidhu/solar-arc"
+    val ok =
+        ShareExportHelper.sharePlainText(
+            context = appContext,
+            subject = "SolarArc — Golden Hour & Sun Compass",
+            text = shareText,
+            chooserTitle = "Share SolarArc",
+        )
+    return if (ok) null else "Could not open share sheet"
+}
+
+private suspend fun performCloudPush(container: AppContainer, prefs: UserPreferences): String {
+    val payload = container.backupRepository.exportBackupPayload()
+    val prefsMap = buildSyncPreferencesMap(prefs)
+    val res = container.accountAuthRepository.syncCloudBackup(payload.json, payload.itemCount, prefsMap)
+    return res.fold(
+        onSuccess = { syncResult ->
+            container.userPreferences.setLastCloudSyncEpochMs(syncResult.syncedAtEpochMs)
+            if (syncResult.isPreview) {
+                "Preview sync saved (${syncResult.itemCount} items)"
+            } else {
+                "Cloud backup synced (${syncResult.itemCount} items)"
+            }
+        },
+        onFailure = { it.message ?: "Cloud sync failed" },
+    )
+}
+
+private suspend fun performCloudRestore(container: AppContainer): String {
+    val res = container.accountAuthRepository.restoreCloudBackup()
+    return res.fold(
+        onSuccess = { json ->
+            if (json.isNullOrBlank()) {
+                "No cloud backup found yet for this account"
+            } else {
+                container.backupRepository.importBackupJson(json).fold(
+                    onSuccess = { count -> "Restored $count items from cloud backup" },
+                    onFailure = { "Cloud backup format could not be read" },
+                )
+            }
+        },
+        onFailure = { it.message ?: "Could not restore cloud backup" },
+    )
+}
+
+private fun buildSyncPreferencesMap(prefs: UserPreferences): Map<String, Any> = mapOf(
+    "useMetricUnits" to prefs.useMetricUnits,
+    "use24HourTime" to prefs.use24HourTime,
+    "dynamicColorEnabled" to prefs.dynamicColorEnabled,
+    "themeMode" to prefs.themeMode.name,
+    "hapticsEnabled" to prefs.hapticsEnabled,
+    "defaultObjectHeightMeters" to prefs.defaultObjectHeightMeters,
+    "simulatedCompassEnabled" to prefs.simulatedCompassEnabled,
+    "autoDeclinationEnabled" to prefs.autoDeclinationEnabled,
+    "manualDeclinationDeg" to prefs.manualDeclinationDeg,
+    "arFovDegrees" to prefs.arFovDegrees,
+)

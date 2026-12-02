@@ -104,7 +104,7 @@ class AuthAndAccountFlowTest {
         val collectJob = backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
 
         fakeAuth.signInWithEmail("astro@solararc.io", "secret123")
-        vm.syncCloudNow()
+        vm.syncCloud(restore = false)
         assertNotNull(fakeAuth.cloudBackupStored)
         assertNotNull(vm.uiState.value.preferences.lastCloudSyncEpochMs)
 

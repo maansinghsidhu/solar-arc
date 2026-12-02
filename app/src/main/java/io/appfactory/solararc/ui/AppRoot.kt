@@ -50,9 +50,11 @@ import io.appfactory.solararc.ui.screens.today.LocationPickerSheet
 import io.appfactory.solararc.ui.screens.today.TodayObservatoryScreen
 import io.appfactory.solararc.ui.screens.tools.ToolsStudioScreen
 import io.appfactory.solararc.ui.theme.SolarArcTheme
+import io.appfactory.solararc.ui.viewmodel.AuthUiState
 import io.appfactory.solararc.ui.viewmodel.AuthViewModel
 import io.appfactory.solararc.ui.viewmodel.ObservatoryUiState
 import io.appfactory.solararc.ui.viewmodel.ObservatoryViewModel
+import io.appfactory.solararc.ui.viewmodel.SettingsDataAction
 import io.appfactory.solararc.ui.viewmodel.SettingsUiState
 import io.appfactory.solararc.ui.viewmodel.SettingsViewModel
 import io.appfactory.solararc.ui.viewmodel.ToolsUiState
@@ -77,13 +79,52 @@ fun AppRoot(
     val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
     val authState by authVm.uiState.collectAsStateWithLifecycle()
 
-    val darkTheme =
-        when (settingsState.preferences.themeMode) {
-            ThemeMode.SYSTEM -> isSystemInDarkTheme()
-            ThemeMode.DARK -> true
-            ThemeMode.LIGHT -> false
-        }
+    val darkTheme = resolveDarkTheme(settingsState.preferences.themeMode)
+    SystemBarThemeEffect(darkTheme = darkTheme)
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarBannerEffect(
+        snackbarHostState = snackbarHostState,
+        observatoryVm = observatoryVm,
+        toolsVm = toolsVm,
+        settingsVm = settingsVm,
+        authVm = authVm,
+        observatoryState = observatoryState,
+        toolsState = toolsState,
+        settingsState = settingsState,
+        authState = authState,
+    )
+
+    SolarArcTheme(
+        darkTheme = darkTheme,
+        dynamicColor = settingsState.preferences.dynamicColorEnabled,
+    ) {
+        AppRootScreenHost(
+            initialTab = initialTab,
+            observatoryVm = observatoryVm,
+            toolsVm = toolsVm,
+            settingsVm = settingsVm,
+            authVm = authVm,
+            observatoryState = observatoryState,
+            toolsState = toolsState,
+            settingsState = settingsState,
+            authState = authState,
+            snackbarHostState = snackbarHostState,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun resolveDarkTheme(themeMode: ThemeMode): Boolean = when (themeMode) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.DARK -> true
+    ThemeMode.LIGHT -> false
+}
+
+@Composable
+private fun SystemBarThemeEffect(darkTheme: Boolean) {
+    val context = LocalContext.current
     LaunchedEffect(darkTheme) {
         val activity = context as? ComponentActivity ?: return@LaunchedEffect
         runCatching {
@@ -96,101 +137,142 @@ fun AppRoot(
             activity.enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         }
     }
+}
 
+@Composable
+private fun SnackbarBannerEffect(
+    snackbarHostState: SnackbarHostState,
+    observatoryVm: ObservatoryViewModel,
+    toolsVm: ToolsViewModel,
+    settingsVm: SettingsViewModel,
+    authVm: AuthViewModel,
+    observatoryState: ObservatoryUiState,
+    toolsState: ToolsUiState,
+    settingsState: SettingsUiState,
+    authState: AuthUiState,
+) {
+    val activeEntry: Pair<String, () -> Unit>? =
+        observatoryState.statusBanner?.let { it to observatoryVm::clearStatusBanner }
+            ?: toolsState.statusMessage?.let { it to { toolsVm.setStatusMessage(null) } }
+            ?: settingsState.statusMessage?.let { it to { settingsVm.clearTransientState(clearStatus = true) } }
+            ?: authState.statusMessage?.let { it to authVm::clearStatusMessage }
+
+    LaunchedEffect(activeEntry?.first) {
+        if (activeEntry != null) {
+            snackbarHostState.showSnackbar(activeEntry.first)
+            activeEntry.second()
+        }
+    }
+}
+
+@Composable
+private fun AppRootScreenHost(
+    initialTab: SolarArcTab,
+    observatoryVm: ObservatoryViewModel,
+    toolsVm: ToolsViewModel,
+    settingsVm: SettingsViewModel,
+    authVm: AuthViewModel,
+    observatoryState: ObservatoryUiState,
+    toolsState: ToolsUiState,
+    settingsState: SettingsUiState,
+    authState: AuthUiState,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     var currentTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
     var showLocationSheet by rememberSaveable { mutableStateOf(false) }
     var showAuthScreen by rememberSaveable { mutableStateOf(false) }
     var showSubscriptionScreen by rememberSaveable { mutableStateOf(false) }
     var activeLegalDoc by rememberSaveable { mutableStateOf<LegalDocumentType?>(null) }
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    val activeMessageEntry: Pair<String, () -> Unit>? =
-        observatoryState.statusBanner?.let { it to observatoryVm::clearStatusBanner }
-            ?: toolsState.statusMessage?.let { it to toolsVm::clearStatusMessage }
-            ?: settingsState.statusMessage?.let { it to settingsVm::clearStatusMessage }
-            ?: authState.statusMessage?.let { it to authVm::clearStatusMessage }
-
-    LaunchedEffect(activeMessageEntry?.first) {
-        if (activeMessageEntry != null) {
-            snackbarHostState.showSnackbar(activeMessageEntry.first)
-            activeMessageEntry.second()
+    when {
+        showAuthScreen && settingsState.supportsCloudAccount && !settingsState.isFossBuild -> {
+            AuthScreen(
+                state = authState,
+                onGoogleSignIn = { act -> authVm.signInWithGoogle(act) { showAuthScreen = false } },
+                onEmailSignIn = { email, pass -> authVm.signInWithEmail(email, pass) { showAuthScreen = false } },
+                onEmailSignUp = { name, email, pass ->
+                    authVm.signUpWithEmail(name, email, pass) { showAuthScreen = false }
+                },
+                onSendPasswordReset = authVm::sendPasswordReset,
+                onClearError = authVm::clearError,
+                onContinueOffline = { showAuthScreen = false },
+                modifier = modifier,
+            )
+        }
+        showSubscriptionScreen -> {
+            SubscriptionScreen(
+                state = settingsState,
+                onToggleProPreview = settingsVm::toggleProPreview,
+                onRestorePurchases = settingsVm::restorePurchases,
+                onOpenLegalDoc = { activeLegalDoc = it },
+                onBack = { showSubscriptionScreen = false },
+                modifier = modifier,
+            )
+        }
+        else -> {
+            SolarArcMainScaffold(
+                currentTab = currentTab,
+                onSelectTab = { currentTab = it },
+                snackbarHostState = snackbarHostState,
+                observatoryVm = observatoryVm,
+                toolsVm = toolsVm,
+                settingsVm = settingsVm,
+                observatoryState = observatoryState,
+                toolsState = toolsState,
+                settingsState = settingsState,
+                onOpenLocationSheet = { showLocationSheet = true },
+                onOpenAuth = { showAuthScreen = true },
+                onOpenSubscription = { showSubscriptionScreen = true },
+                onOpenLegalDoc = { activeLegalDoc = it },
+                modifier = modifier,
+            )
         }
     }
 
-    SolarArcTheme(
-        darkTheme = darkTheme,
-        dynamicColor = settingsState.preferences.dynamicColorEnabled,
-    ) {
-        when {
-            showAuthScreen && settingsState.supportsCloudAccount && !settingsState.isFossBuild -> {
-                AuthScreen(
-                    state = authState,
-                    onGoogleSignIn = { act -> authVm.signInWithGoogle(act) { showAuthScreen = false } },
-                    onEmailSignIn = { email, pass ->
-                        authVm.signInWithEmail(email, pass) { showAuthScreen = false }
-                    },
-                    onEmailSignUp = { name, email, pass ->
-                        authVm.signUpWithEmail(name, email, pass) { showAuthScreen = false }
-                    },
-                    onSendPasswordReset = authVm::sendPasswordReset,
-                    onClearError = authVm::clearError,
-                    onContinueOffline = { showAuthScreen = false },
-                    modifier = modifier,
-                )
-            }
-            showSubscriptionScreen -> {
-                SubscriptionScreen(
-                    state = settingsState,
-                    onToggleProPreview = settingsVm::toggleProPreview,
-                    onRestorePurchases = settingsVm::restorePurchases,
-                    onOpenLegalDoc = { activeLegalDoc = it },
-                    onBack = { showSubscriptionScreen = false },
-                    modifier = modifier,
-                )
-            }
-            else -> {
-                SolarArcMainScaffold(
-                    currentTab = currentTab,
-                    onSelectTab = { currentTab = it },
-                    snackbarHostState = snackbarHostState,
-                    observatoryVm = observatoryVm,
-                    toolsVm = toolsVm,
-                    settingsVm = settingsVm,
-                    observatoryState = observatoryState,
-                    toolsState = toolsState,
-                    settingsState = settingsState,
-                    onOpenLocationSheet = { showLocationSheet = true },
-                    onOpenAuth = { showAuthScreen = true },
-                    onOpenSubscription = { showSubscriptionScreen = true },
-                    onOpenLegalDoc = { activeLegalDoc = it },
-                    modifier = modifier,
-                )
-            }
-        }
+    AppRootOverlays(
+        showLocationSheet = showLocationSheet,
+        activeLegalDoc = activeLegalDoc,
+        isFossBuild = settingsState.isFossBuild,
+        observatoryState = observatoryState,
+        observatoryVm = observatoryVm,
+        onDismissLocationSheet = { showLocationSheet = false },
+        onDismissLegalDoc = { activeLegalDoc = null },
+    )
+}
 
-        if (showLocationSheet) {
-            LocationPickerSheet(
-                locations = observatoryState.locations,
-                searchQuery = observatoryState.citySearchQuery,
-                searchResults = observatoryState.citySearchResults,
-                onQueryChange = observatoryVm::updateCitySearch,
-                onSelectSaved = { observatoryVm.manageSavedLocation(it, delete = false) },
-                onDeleteSaved = { observatoryVm.manageSavedLocation(it, delete = true) },
-                onPinCity = observatoryVm::pinAndActivateCity,
-                onRequestGps = observatoryVm::captureDeviceGpsLocation,
-                onGpsPermissionDenied = observatoryVm::reportLocationPermissionDenied,
-                onAddCustomPin = observatoryVm::addCustomPin,
-                onDismiss = { showLocationSheet = false },
-            )
-        }
+@Composable
+private fun AppRootOverlays(
+    showLocationSheet: Boolean,
+    activeLegalDoc: LegalDocumentType?,
+    isFossBuild: Boolean,
+    observatoryState: ObservatoryUiState,
+    observatoryVm: ObservatoryViewModel,
+    onDismissLocationSheet: () -> Unit,
+    onDismissLegalDoc: () -> Unit,
+) {
+    if (showLocationSheet) {
+        LocationPickerSheet(
+            locations = observatoryState.locations,
+            searchQuery = observatoryState.citySearchQuery,
+            searchResults = observatoryState.citySearchResults,
+            onQueryChange = observatoryVm::updateCitySearch,
+            onSelectSaved = { observatoryVm.manageSavedLocation(it, delete = false) },
+            onDeleteSaved = { observatoryVm.manageSavedLocation(it, delete = true) },
+            onPinCity = observatoryVm::pinAndActivateCity,
+            onRequestGps = observatoryVm::captureDeviceGpsLocation,
+            onGpsPermissionDenied = observatoryVm::reportLocationPermissionDenied,
+            onAddCustomPin = observatoryVm::addCustomPin,
+            onDismiss = onDismissLocationSheet,
+        )
+    }
 
-        activeLegalDoc?.let { doc ->
-            LegalDocumentDialog(
-                docType = doc,
-                isFossBuild = settingsState.isFossBuild,
-                onDismiss = { activeLegalDoc = null },
-            )
-        }
+    activeLegalDoc?.let { doc ->
+        LegalDocumentDialog(
+            docType = doc,
+            isFossBuild = isFossBuild,
+            onDismiss = onDismissLegalDoc,
+        )
     }
 }
 
@@ -234,67 +316,97 @@ private fun SolarArcMainScaffold(
             }
         },
     ) { innerPadding ->
-        val contentModifier = Modifier.fillMaxSize().padding(innerPadding)
-        when (currentTab) {
-            SolarArcTab.TODAY ->
-                TodayObservatoryScreen(
-                    state = observatoryState,
-                    onSelectDate = { observatoryVm.updateTimeline(date = it) },
-                    onScrubMinute = { observatoryVm.updateTimeline(minuteOfDay = it) },
-                    onJumpNow = { observatoryVm.updateTimeline(jumpToNow = true) },
-                    onOpenLocationPicker = onOpenLocationSheet,
-                    modifier = contentModifier,
-                )
-            SolarArcTab.COMPASS ->
-                CompassAndArScreen(
-                    state = observatoryState,
-                    onScrubMinute = { observatoryVm.updateTimeline(minuteOfDay = it) },
-                    onUpdateCompass = { active, heading, pitch ->
-                        observatoryVm.updateCompass(active, heading, pitch)
-                    },
-                    onEnableProPreview = { settingsVm.toggleProPreview(true) },
-                    modifier = contentModifier,
-                )
-            SolarArcTab.TOOLS ->
-                ToolsStudioScreen(
-                    state = toolsState,
-                    onSelectSubTab = toolsVm::selectSubTab,
-                    onUpdateShadow = toolsVm::updateShadowInputs,
-                    onUpdateAlignment = toolsVm::updateAlignmentInputs,
-                    onRunAlignmentSearch = toolsVm::runAlignmentSearch,
-                    onExportIcs = toolsVm::exportMatchesOrPlanToIcs,
-                    onDeletePlan = toolsVm::deleteShootPlan,
-                    onConfigureAlert = toolsVm::configureAlertDraft,
-                    onSaveAlert = toolsVm::saveAndScheduleAlert,
-                    onAlertPermissionDenied = {
-                        toolsVm.reportStatusMessage("Notification permission is required to schedule alerts.")
-                    },
-                    onToggleOrDeleteAlert = toolsVm::toggleOrDeleteAlert,
-                    onEnableProPreview = { toolsVm.unlockOrDismiss(unlockPro = true) },
-                    modifier = contentModifier,
-                )
-            SolarArcTab.SETTINGS ->
-                SettingsScreen(
-                    state = settingsState,
-                    onOpenAuth = onOpenAuth,
-                    onOpenSubscription = onOpenSubscription,
-                    onSyncCloudNow = settingsVm::syncCloudNow,
-                    onRestoreFromCloud = settingsVm::restoreFromCloud,
-                    onSignOut = settingsVm::signOut,
-                    onDeleteAccount = settingsVm::requestDeleteAccount,
-                    onDismissDeleteReauth = settingsVm::dismissDeleteReauth,
-                    onToggleProPreview = settingsVm::toggleProPreview,
-                    onUpdateDisplay = settingsVm::updateDisplaySettings,
-                    onUpdateSensors = settingsVm::updateSensorSettings,
-                    onExportCsv = settingsVm::exportDailyCsv,
-                    onExportJson = settingsVm::exportJsonBackup,
-                    onImportJson = settingsVm::importJsonBackup,
-                    onClearExportCache = settingsVm::clearExportCache,
-                    onShareApp = settingsVm::shareApp,
-                    onOpenLegalDoc = onOpenLegalDoc,
-                    modifier = contentModifier,
-                )
-        }
+        TabDestinationContent(
+            currentTab = currentTab,
+            observatoryVm = observatoryVm,
+            toolsVm = toolsVm,
+            settingsVm = settingsVm,
+            observatoryState = observatoryState,
+            toolsState = toolsState,
+            settingsState = settingsState,
+            onOpenLocationSheet = onOpenLocationSheet,
+            onOpenAuth = onOpenAuth,
+            onOpenSubscription = onOpenSubscription,
+            onOpenLegalDoc = onOpenLegalDoc,
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+        )
+    }
+}
+
+@Composable
+private fun TabDestinationContent(
+    currentTab: SolarArcTab,
+    observatoryVm: ObservatoryViewModel,
+    toolsVm: ToolsViewModel,
+    settingsVm: SettingsViewModel,
+    observatoryState: ObservatoryUiState,
+    toolsState: ToolsUiState,
+    settingsState: SettingsUiState,
+    onOpenLocationSheet: () -> Unit,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    onOpenLegalDoc: (LegalDocumentType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (currentTab) {
+        SolarArcTab.TODAY ->
+            TodayObservatoryScreen(
+                state = observatoryState,
+                onSelectDate = { observatoryVm.updateTimeline(date = it) },
+                onScrubMinute = { observatoryVm.updateTimeline(minuteOfDay = it) },
+                onJumpNow = { observatoryVm.updateTimeline(jumpToNow = true) },
+                onOpenLocationPicker = onOpenLocationSheet,
+                modifier = modifier,
+            )
+        SolarArcTab.COMPASS ->
+            CompassAndArScreen(
+                state = observatoryState,
+                onScrubMinute = { observatoryVm.updateTimeline(minuteOfDay = it) },
+                onUpdateCompass = { active, heading, pitch ->
+                    observatoryVm.updateCompass(active, heading, pitch)
+                },
+                onEnableProPreview = { settingsVm.toggleProPreview(true) },
+                modifier = modifier,
+            )
+        SolarArcTab.TOOLS ->
+            ToolsStudioScreen(
+                state = toolsState,
+                onSelectSubTab = toolsVm::selectSubTab,
+                onUpdateShadow = toolsVm::updateShadowInputs,
+                onUpdateAlignment = toolsVm::updateAlignmentInputs,
+                onRunAlignmentSearch = toolsVm::runAlignmentSearch,
+                onExportIcs = toolsVm::exportMatchesOrPlanToIcs,
+                onDeletePlan = toolsVm::deleteShootPlan,
+                onConfigureAlert = toolsVm::configureAlertDraft,
+                onSaveAlert = toolsVm::saveAndScheduleAlert,
+                onAlertPermissionDenied = {
+                    toolsVm.setStatusMessage("Notification permission is required to schedule alerts.")
+                },
+                onToggleOrDeleteAlert = toolsVm::toggleOrDeleteAlert,
+                onEnableProPreview = toolsVm::unlockPro,
+                modifier = modifier,
+            )
+        SolarArcTab.SETTINGS ->
+            SettingsScreen(
+                state = settingsState,
+                onOpenAuth = onOpenAuth,
+                onOpenSubscription = onOpenSubscription,
+                onSyncCloudNow = { settingsVm.syncCloud(restore = false) },
+                onRestoreFromCloud = { settingsVm.syncCloud(restore = true) },
+                onSignOut = settingsVm::signOut,
+                onDeleteAccount = settingsVm::requestDeleteAccount,
+                onDismissDeleteReauth = { settingsVm.clearTransientState(dismissReauth = true) },
+                onToggleProPreview = settingsVm::toggleProPreview,
+                onUpdateDisplay = settingsVm::updateDisplaySettings,
+                onUpdateSensors = settingsVm::updateSensorSettings,
+                onExportCsv = { settingsVm.performDataAction(SettingsDataAction.EXPORT_DAILY_CSV) },
+                onExportJson = { settingsVm.performDataAction(SettingsDataAction.EXPORT_JSON_BACKUP) },
+                onImportJson = settingsVm::importJsonBackup,
+                onClearExportCache = { settingsVm.performDataAction(SettingsDataAction.CLEAR_EXPORT_CACHE) },
+                onShareApp = { settingsVm.performDataAction(SettingsDataAction.SHARE_APP) },
+                onOpenLegalDoc = onOpenLegalDoc,
+                modifier = modifier,
+            )
     }
 }
 

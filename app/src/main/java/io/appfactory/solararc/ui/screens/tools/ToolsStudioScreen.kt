@@ -378,7 +378,6 @@ private fun SeasonalShadowCard(rows: List<SeasonalShadowComparison>, useMetric: 
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AlignmentPlannerSection(
     state: ToolsUiState,
@@ -421,52 +420,14 @@ private fun AlignmentPlannerSection(
                 enabled = isPro,
                 modifier = Modifier.fillMaxWidth().testTag("input_target_azimuth"),
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                listOf("East 90°" to "90", "West 270°" to "270", "NYC 299°" to "299").forEach { (label, az) ->
-                    FilterChip(
-                        selected = state.targetAzimuthInput == az,
-                        onClick = { onUpdateAlignment(az, null, null) },
-                        enabled = isPro,
-                        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    )
-                }
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                CelestialBodyFilter.entries.forEach { filter ->
-                    FilterChip(
-                        selected = state.bodyFilter == filter,
-                        onClick = { onUpdateAlignment(null, null, filter) },
-                        enabled = isPro,
-                        label = { Text(filter.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    )
-                }
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = { onSearch(isPro) },
-                    enabled = isPro && !azimuthInvalid,
-                    modifier = Modifier.weight(1f).testTag("btn_find_alignments"),
-                ) {
-                    Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Find & Save", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                OutlinedButton(
-                    onClick = onExportIcs,
-                    enabled = isPro && state.alignmentResults.isNotEmpty(),
-                    modifier = Modifier.testTag("btn_export_ics"),
-                ) {
-                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(".ICS")
-                }
-            }
+            AlignmentChipsGroup(state = state, isPro = isPro, onUpdateAlignment = onUpdateAlignment)
+            AlignmentActionsRow(
+                isPro = isPro,
+                azimuthInvalid = azimuthInvalid,
+                hasResults = state.alignmentResults.isNotEmpty(),
+                onSearch = { onSearch(isPro) },
+                onExportIcs = onExportIcs,
+            )
             state.alignmentResults.take(8).forEach { match ->
                 val tStr = Formatters.formatTime(match.exactTime, state.preferences.use24HourTime)
                 ToolKeyValue(
@@ -474,6 +435,71 @@ private fun AlignmentPlannerSection(
                     value = "$tStr (${match.azimuthDeg.roundToInt()}°)",
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AlignmentChipsGroup(
+    state: ToolsUiState,
+    isPro: Boolean,
+    onUpdateAlignment: (String?, String?, CelestialBodyFilter?) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf("East 90°" to "90", "West 270°" to "270", "NYC 299°" to "299").forEach { (label, az) ->
+            FilterChip(
+                selected = state.targetAzimuthInput == az,
+                onClick = { onUpdateAlignment(az, null, null) },
+                enabled = isPro,
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+        }
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        CelestialBodyFilter.entries.forEach { filter ->
+            FilterChip(
+                selected = state.bodyFilter == filter,
+                onClick = { onUpdateAlignment(null, null, filter) },
+                enabled = isPro,
+                label = { Text(filter.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AlignmentActionsRow(
+    isPro: Boolean,
+    azimuthInvalid: Boolean,
+    hasResults: Boolean,
+    onSearch: () -> Unit,
+    onExportIcs: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = onSearch,
+            enabled = isPro && !azimuthInvalid,
+            modifier = Modifier.weight(1f).testTag("btn_find_alignments"),
+        ) {
+            Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Find & Save", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        OutlinedButton(
+            onClick = onExportIcs,
+            enabled = isPro && hasResults,
+            modifier = Modifier.testTag("btn_export_ics"),
+        ) {
+            Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(".ICS")
         }
     }
 }

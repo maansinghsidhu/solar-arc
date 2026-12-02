@@ -276,22 +276,14 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
         }
     }
 
-    fun reportStatusMessage(message: String) {
+    fun setStatusMessage(message: String?) {
         statusMessage.value = message
     }
 
-    fun clearStatusMessage() {
-        statusMessage.value = null
-    }
-
-    fun unlockOrDismiss(unlockPro: Boolean) {
-        if (unlockPro) {
-            viewModelScope.launch {
-                container.entitlementRepository.setPreviewTier(AppTier.PRO)
-                statusMessage.value = "Pro Preview unlocked"
-            }
-        } else {
-            statusMessage.value = null
+    fun unlockPro() {
+        viewModelScope.launch {
+            container.entitlementRepository.setPreviewTier(AppTier.PRO)
+            statusMessage.value = "SolarArc Pro unlocked"
         }
     }
 

@@ -99,7 +99,7 @@ class UserPreferencesDataStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setArFovDegrees(fovDegrees: Double) {
         dataStore.edit { it[Keys.AR_FOV] = fovDegrees.coerceIn(30.0, 110.0) }
     }
-
-    private fun parseThemeMode(raw: String?): ThemeMode =
-        runCatching { ThemeMode.valueOf(raw ?: ThemeMode.SYSTEM.name) }.getOrDefault(ThemeMode.SYSTEM)
 }
+
+private fun parseThemeMode(raw: String?): ThemeMode =
+    runCatching { ThemeMode.valueOf(raw ?: ThemeMode.SYSTEM.name) }.getOrDefault(ThemeMode.SYSTEM)

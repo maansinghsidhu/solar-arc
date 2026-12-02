@@ -71,85 +71,109 @@ fun DeleteAccountFlowDialog(
     onConfirmDelete: (Activity?, String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (pendingReauth != null) {
-        ReauthDeleteDialog(
-            pendingReauth = pendingReauth,
-            errorMessage = errorMessage,
-            isBusy = isBusy,
-            activity = activity,
-            onReauthAndDelete = onConfirmDelete,
-            onDismiss = onDismiss,
-        )
-    } else if (step == 1) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text("Delete Cloud Account?") },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        "Deleting your account permanently removes your SolarArc sign-in profile and all " +
-                            "synced cloud backups from our servers. Local on-device data remains offline unless " +
-                            "you uninstall the app.",
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = onAdvanceToStepTwo,
-                    colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-                    modifier = Modifier.testTag("btn_delete_step_one_continue"),
-                ) {
-                    Text("Continue")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-            },
-        )
-    } else {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text("Confirm Permanent Deletion") },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        "This action cannot be undone. All cloud-synced backups and preferences under your " +
-                            "account will be permanently erased before your login is deleted.",
-                    )
-                    errorMessage?.let { err ->
-                        Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = { onConfirmDelete(activity, null) },
-                    enabled = !isBusy,
-                    colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-                    modifier = Modifier.testTag("btn_delete_step_two_confirm"),
-                ) {
-                    Text(if (isBusy) "Deleting..." else "Delete Permanently")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Keep Account") }
-            },
-        )
+    when {
+        pendingReauth != null ->
+            ReauthDeleteDialog(
+                pendingReauth = pendingReauth,
+                errorMessage = errorMessage,
+                isBusy = isBusy,
+                activity = activity,
+                onReauthAndDelete = onConfirmDelete,
+                onDismiss = onDismiss,
+            )
+        step == 1 ->
+            DeleteStepOneDialog(
+                onContinue = onAdvanceToStepTwo,
+                onDismiss = onDismiss,
+            )
+        else ->
+            DeleteStepTwoDialog(
+                errorMessage = errorMessage,
+                isBusy = isBusy,
+                onConfirm = { onConfirmDelete(activity, null) },
+                onDismiss = onDismiss,
+            )
     }
+}
+
+@Composable
+private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete Cloud Account?") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    "Deleting your account permanently removes your SolarArc sign-in profile and all " +
+                        "synced cloud backups from our servers. Local on-device data remains offline unless " +
+                        "you uninstall the app.",
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onContinue,
+                colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+                modifier = Modifier.testTag("btn_delete_step_one_continue"),
+            ) {
+                Text("Continue")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+@Composable
+private fun DeleteStepTwoDialog(
+    errorMessage: String?,
+    isBusy: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Confirm Permanent Deletion") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    "This action cannot be undone. All cloud-synced backups and preferences under your " +
+                        "account will be permanently erased before your login is deleted.",
+                )
+                errorMessage?.let { err ->
+                    Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                enabled = !isBusy,
+                colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+                modifier = Modifier.testTag("btn_delete_step_two_confirm"),
+            ) {
+                Text(if (isBusy) "Deleting..." else "Delete Permanently")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Keep Account") }
+        },
+    )
 }
 
 @Composable

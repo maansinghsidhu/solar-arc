@@ -154,16 +154,52 @@ fun SettingsScreen(
         item { DeveloperPreviewCard(state = state, onTogglePro = onToggleProPreview) }
     }
 
-    if (showLogoutDialog) {
-        LogoutConfirmDialog(
-            onConfirm = {
-                showLogoutDialog = false
-                onSignOut()
-            },
-            onDismiss = { showLogoutDialog = false },
-        )
-    }
+    SettingsDialogsHost(
+        state = state,
+        activity = activity,
+        showLogoutDialog = showLogoutDialog,
+        deleteDialogStep = deleteDialogStep,
+        showClearCacheDialog = showClearCacheDialog,
+        onDismissLogout = { showLogoutDialog = false },
+        onConfirmLogout = {
+            showLogoutDialog = false
+            onSignOut()
+        },
+        onAdvanceDeleteStep = { deleteDialogStep = 2 },
+        onConfirmDelete = { act, pwd ->
+            deleteDialogStep = 0
+            onDeleteAccount(act, pwd)
+        },
+        onDismissDelete = {
+            deleteDialogStep = 0
+            onDismissDeleteReauth()
+        },
+        onDismissClearCache = { showClearCacheDialog = false },
+        onConfirmClearCache = {
+            showClearCacheDialog = false
+            onClearExportCache()
+        },
+    )
+}
 
+@Composable
+private fun SettingsDialogsHost(
+    state: SettingsUiState,
+    activity: Activity?,
+    showLogoutDialog: Boolean,
+    deleteDialogStep: Int,
+    showClearCacheDialog: Boolean,
+    onDismissLogout: () -> Unit,
+    onConfirmLogout: () -> Unit,
+    onAdvanceDeleteStep: () -> Unit,
+    onConfirmDelete: (Activity?, String?) -> Unit,
+    onDismissDelete: () -> Unit,
+    onDismissClearCache: () -> Unit,
+    onConfirmClearCache: () -> Unit,
+) {
+    if (showLogoutDialog) {
+        LogoutConfirmDialog(onConfirm = onConfirmLogout, onDismiss = onDismissLogout)
+    }
     if (deleteDialogStep > 0 || state.pendingDeleteReauth != null) {
         DeleteAccountFlowDialog(
             step = deleteDialogStep.coerceAtLeast(1),
@@ -171,26 +207,13 @@ fun SettingsScreen(
             errorMessage = state.deleteErrorMessage,
             isBusy = state.isAuthBusy,
             activity = activity,
-            onAdvanceToStepTwo = { deleteDialogStep = 2 },
-            onConfirmDelete = { act, pwd ->
-                deleteDialogStep = 0
-                onDeleteAccount(act, pwd)
-            },
-            onDismiss = {
-                deleteDialogStep = 0
-                onDismissDeleteReauth()
-            },
+            onAdvanceToStepTwo = onAdvanceDeleteStep,
+            onConfirmDelete = onConfirmDelete,
+            onDismiss = onDismissDelete,
         )
     }
-
     if (showClearCacheDialog) {
-        ClearCacheConfirmDialog(
-            onConfirm = {
-                showClearCacheDialog = false
-                onClearExportCache()
-            },
-            onDismiss = { showClearCacheDialog = false },
-        )
+        ClearCacheConfirmDialog(onConfirm = onConfirmClearCache, onDismiss = onDismissClearCache)
     }
 }
 
@@ -289,6 +312,49 @@ private fun PlaySignedInContent(
     onRequestLogout: () -> Unit,
     onRequestDeleteAccount: () -> Unit,
 ) {
+    SignedInProfileHeader(account = account, lastSyncMs = lastSyncMs)
+
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = onSyncNow,
+            enabled = !isSyncBusy,
+            modifier = Modifier.weight(1f).testTag("btn_sync_now"),
+        ) {
+            Icon(Icons.Rounded.CloudDone, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(if (isSyncBusy) "Syncing..." else "Sync Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        OutlinedButton(
+            onClick = onRestoreCloud,
+            enabled = !isSyncBusy,
+            modifier = Modifier.weight(1f).testTag("btn_restore_cloud"),
+        ) {
+            Text("Restore Cloud", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        TextButton(onClick = onRequestLogout, modifier = Modifier.testTag("btn_logout")) {
+            Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Log Out")
+        }
+        TextButton(
+            onClick = onRequestDeleteAccount,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.testTag("btn_delete_account"),
+        ) {
+            Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("Delete Account")
+        }
+    }
+}
+
+@Composable
+private fun SignedInProfileHeader(account: AccountState.SignedIn, lastSyncMs: Long?) {
     val initials =
         account.displayName
             .split(" ")
@@ -342,44 +408,6 @@ private fun PlaySignedInContent(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-    }
-
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = onSyncNow,
-            enabled = !isSyncBusy,
-            modifier = Modifier.weight(1f).testTag("btn_sync_now"),
-        ) {
-            Icon(Icons.Rounded.CloudDone, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(if (isSyncBusy) "Syncing..." else "Sync Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        OutlinedButton(
-            onClick = onRestoreCloud,
-            enabled = !isSyncBusy,
-            modifier = Modifier.weight(1f).testTag("btn_restore_cloud"),
-        ) {
-            Text("Restore Cloud", maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = onRequestLogout, modifier = Modifier.testTag("btn_logout")) {
-            Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Log Out")
-        }
-        TextButton(
-            onClick = onRequestDeleteAccount,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.testTag("btn_delete_account"),
-        ) {
-            Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-            Text("Delete Account")
         }
     }
 }

@@ -326,25 +326,7 @@ private fun OrbitAndScrubCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = scrubLabel,
-                        style = TabularMetricStyle,
-                        modifier = Modifier.testTag("txt_scrub_time"),
-                    )
-                }
-                TextButton(onClick = onJumpNow, modifier = Modifier.testTag("btn_jump_now")) {
-                    Text(if (isLiveNow) "LIVE" else "Jump to Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-
+            OrbitCardHeaderRow(scrubLabel = scrubLabel, isLiveNow = isLiveNow, onJumpNow = onJumpNow)
             SolarArcOrbitCanvas(
                 solarPath = snapshot.solarDay.hourlyPath,
                 lunarPath = snapshot.lunarDay.hourlyPath,
@@ -352,7 +334,6 @@ private fun OrbitAndScrubCard(
                 solarElevationDeg = sun.elevationDeg,
                 lunarElevationDeg = moon.elevationDeg,
             )
-
             Slider(
                 value = scrubMinuteOfDay.toFloat(),
                 onValueChange = { raw ->
@@ -360,9 +341,7 @@ private fun OrbitAndScrubCard(
                     val quarter = min / 15
                     if (quarter != lastHapticQuarter) {
                         lastHapticQuarter = quarter
-                        if (hapticsEnabled) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
+                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     }
                     onScrubMinute(min)
                 },
@@ -377,30 +356,60 @@ private fun OrbitAndScrubCard(
                     .testTag("slider_time_scrub"),
                 colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary),
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                MetricCell(
-                    label = "SUN AZIMUTH",
-                    value = Formatters.formatAzimuth(sun.azimuthDeg),
-                    tag = "txt_solar_azimuth",
-                    modifier = Modifier.weight(1f),
-                )
-                MetricCell(
-                    label = "SUN ALTITUDE",
-                    value = Formatters.formatElevation(sun.elevationDeg),
-                    tag = "txt_solar_elevation",
-                    modifier = Modifier.weight(1f),
-                )
-                MetricCell(
-                    label = "DAYLIGHT",
-                    value = Formatters.formatDurationMinutes(snapshot.solarDay.dayLengthMinutes),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            OrbitMetricsFooter(
+                sunAzimuthDeg = sun.azimuthDeg,
+                sunElevationDeg = sun.elevationDeg,
+                dayLengthMinutes = snapshot.solarDay.dayLengthMinutes,
+            )
         }
+    }
+}
+
+@Composable
+private fun OrbitCardHeaderRow(scrubLabel: String, isLiveNow: Boolean, onJumpNow: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = scrubLabel,
+                style = TabularMetricStyle,
+                modifier = Modifier.testTag("txt_scrub_time"),
+            )
+        }
+        TextButton(onClick = onJumpNow, modifier = Modifier.testTag("btn_jump_now")) {
+            Text(if (isLiveNow) "LIVE" else "Jump to Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun OrbitMetricsFooter(sunAzimuthDeg: Double, sunElevationDeg: Double, dayLengthMinutes: Long) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        MetricCell(
+            label = "SUN AZIMUTH",
+            value = Formatters.formatAzimuth(sunAzimuthDeg),
+            tag = "txt_solar_azimuth",
+            modifier = Modifier.weight(1f),
+        )
+        MetricCell(
+            label = "SUN ALTITUDE",
+            value = Formatters.formatElevation(sunElevationDeg),
+            tag = "txt_solar_elevation",
+            modifier = Modifier.weight(1f),
+        )
+        MetricCell(
+            label = "DAYLIGHT",
+            value = Formatters.formatDurationMinutes(dayLengthMinutes),
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
