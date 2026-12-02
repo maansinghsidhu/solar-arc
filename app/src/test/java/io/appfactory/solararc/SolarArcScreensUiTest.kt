@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
@@ -63,7 +64,8 @@ class SolarArcScreensUiTest {
 
         // Unlock Pro via Subscription screen
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("btn_open_subscription").performScrollTo().performClick()
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToIndex(1)
+        composeRule.onNodeWithTag("btn_open_subscription").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("btn_sub_primary_cta").fetchSemanticsNodes().isNotEmpty()
         }
@@ -96,7 +98,8 @@ class SolarArcScreensUiTest {
 
         // Downgrade Pro -> Free via Subscription screen and verify lock re-engages
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("btn_open_subscription").performScrollTo().performClick()
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToIndex(1)
+        composeRule.onNodeWithTag("btn_open_subscription").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("btn_sub_primary_cta").fetchSemanticsNodes().isNotEmpty()
         }
