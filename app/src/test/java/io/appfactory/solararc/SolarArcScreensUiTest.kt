@@ -96,7 +96,7 @@ class SolarArcScreensUiTest {
 
         // Downgrade Pro -> Free via Subscription screen and verify lock re-engages
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("btn_open_subscription").performClick()
+        composeRule.onNodeWithTag("btn_open_subscription").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("btn_sub_primary_cta").fetchSemanticsNodes().isNotEmpty()
         }
