@@ -158,6 +158,7 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         }
         return runCatching {
             tenantAuth().sendPasswordResetEmail(cleanEmail).await()
+            Unit
         }.recoverCatching { throw IllegalStateException(friendlyAuthError(it), it) }
     }
 
