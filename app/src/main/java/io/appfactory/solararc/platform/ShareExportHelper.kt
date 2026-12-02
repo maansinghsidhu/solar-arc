@@ -39,4 +39,30 @@ object ShareExportHelper {
         context.startActivity(chooser)
         true
     }.getOrDefault(false)
+
+    fun sharePlainText(context: Context, subject: String, text: String, chooserTitle: String): Boolean = runCatching {
+        val sendIntent =
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+        val chooser =
+            Intent.createChooser(sendIntent, chooserTitle).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        context.startActivity(chooser)
+        true
+    }.getOrDefault(false)
+
+    fun clearExportCache(context: Context): Int = runCatching {
+        val exportDir = File(context.cacheDir, "exports")
+        if (!exportDir.exists()) return@runCatching 0
+        val files = exportDir.listFiles().orEmpty()
+        var deleted = 0
+        files.forEach { file ->
+            if (file.delete()) deleted++
+        }
+        deleted
+    }.getOrDefault(0)
 }

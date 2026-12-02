@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -181,6 +182,7 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
             if (savePlan) {
                 val res =
                     container.shootPlanRepository.createShootPlan(
+                        input =
                         ShootPlanInput(
                             title = targetTitle.value,
                             location = loc,
@@ -189,11 +191,12 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
                             startDate = startDate,
                             daysToSearch = 180,
                         ),
+                        precomputedMatches = matches,
                     )
                 statusMessage.value =
                     res.fold(
                         onSuccess = { "Saved shoot plan (${matches.size} windows found)" },
-                        onFailure = { it.message ?: "Pro Preview required to save shoot plans" },
+                        onFailure = { it.message ?: "SolarArc Pro required to save shoot plans" },
                     )
             } else {
                 statusMessage.value = "Found ${matches.size} alignment windows in next 180 days"
@@ -252,11 +255,11 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
                     leadMinutes = leadMinutes.value,
                 )
             res.onSuccess {
-                val allRules = uiState.value.alertPreviews.map { p -> p.rule } + it
-                SolarAlertScheduler.syncAlerts(appContext, allRules)
+                val freshRules = container.notificationRuleRepository.rules.first()
+                SolarAlertScheduler.syncAlerts(appContext, freshRules)
                 statusMessage.value = "Scheduled ${it.eventType.label} alert (${it.leadMinutes}m lead)"
             }.onFailure { err ->
-                statusMessage.value = err.message ?: "Pro Preview required for custom alerts"
+                statusMessage.value = err.message ?: "SolarArc Pro required for custom alerts"
             }
         }
     }
@@ -268,19 +271,19 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
             } else {
                 container.notificationRuleRepository.deleteRule(ruleId)
             }
-            val current = uiState.value.alertPreviews.map { it.rule }
-            SolarAlertScheduler.syncAlerts(appContext, current)
+            val freshRules = container.notificationRuleRepository.rules.first()
+            SolarAlertScheduler.syncAlerts(appContext, freshRules)
         }
     }
 
-    fun unlockOrDismiss(unlockPro: Boolean) {
+    fun unlockOrStatus(unlockPro: Boolean = false, message: String? = null) {
         if (unlockPro) {
             viewModelScope.launch {
                 container.entitlementRepository.setPreviewTier(AppTier.PRO)
-                statusMessage.value = "Pro Preview unlocked"
+                statusMessage.value = "SolarArc Pro unlocked"
             }
         } else {
-            statusMessage.value = null
+            statusMessage.value = message
         }
     }
 

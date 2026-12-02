@@ -1,5 +1,8 @@
 package io.appfactory.solararc.ui.screens.today
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,12 +10,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -37,20 +44,22 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.data.model.SavedLocation
 import io.appfactory.solararc.data.model.WorldCity
+import io.appfactory.solararc.platform.GpsLocationHelper
 import io.appfactory.solararc.ui.components.Formatters
-import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,11 +72,19 @@ fun LocationPickerSheet(
     onDeleteSaved: (String) -> Unit,
     onPinCity: (WorldCity) -> Unit,
     onRequestGps: () -> Unit,
+    onGpsPermissionDenied: () -> Unit,
     onAddCustomPin: (String, Double, Double, String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var showCustomDialog by remember { mutableStateOf(false) }
+    var showCustomDialog by rememberSaveable { mutableStateOf(false) }
+
+    val gpsPermLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+            val granted = grants.values.any { it }
+            if (granted) onRequestGps() else onGpsPermissionDenied()
+        }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -82,7 +99,18 @@ fun LocationPickerSheet(
             onSelectSaved = onSelectSaved,
             onDeleteSaved = onDeleteSaved,
             onPinCity = onPinCity,
-            onRequestGps = onRequestGps,
+            onRequestGps = {
+                if (GpsLocationHelper.hasLocationPermission(context)) {
+                    onRequestGps()
+                } else {
+                    gpsPermLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                        ),
+                    )
+                }
+            },
             onOpenCustomDialog = { showCustomDialog = true },
             onDismiss = onDismiss,
         )
@@ -119,6 +147,9 @@ private fun LocationSheetBody(
         Modifier
             .fillMaxWidth()
             .semantics { testTagsAsResourceId = true }
+            .imePadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
             .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -139,7 +170,7 @@ private fun LocationSheetBody(
             ) {
                 Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Device GPS")
+                Text("Device GPS", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = onOpenCustomDialog,
@@ -147,7 +178,7 @@ private fun LocationSheetBody(
             ) {
                 Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Custom Pin")
+                Text("Custom Pin", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         LocationListPanel(
@@ -301,16 +332,19 @@ private fun WorldCityRow(city: WorldCity, onClick: () -> Unit) {
 
 @Composable
 private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var latText by remember { mutableStateOf("45.5152") }
-    var lonText by remember { mutableStateOf("-122.6784") }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var latText by rememberSaveable { mutableStateOf("45.5152") }
+    var lonText by rememberSaveable { mutableStateOf("-122.6784") }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Coordinate Pin") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -321,14 +355,14 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                     value = latText,
                     onValueChange = { latText = it },
                     label = { Text("Latitude (-90 to 90)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = lonText,
                     onValueChange = { lonText = it },
                     label = { Text("Longitude (-180 to 180)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
                 )
                 errorMsg?.let {
@@ -339,12 +373,12 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
         confirmButton = {
             Button(
                 onClick = {
-                    val lat = latText.toDoubleOrNull()
-                    val lon = lonText.toDoubleOrNull()
+                    val lat = latText.trim().toDoubleOrNull()
+                    val lon = lonText.trim().toDoubleOrNull()
                     if (!isValidCoordinate(lat, lon)) {
                         errorMsg = "Enter valid lat (-90..90) and lon (-180..180)."
                     } else {
-                        onConfirm(name.ifBlank { "Custom Pin" }, lat!!, lon!!, ZoneId.systemDefault().id)
+                        onConfirm(name.ifBlank { "Custom Pin" }, lat!!, lon!!, "")
                     }
                 },
             ) { Text("Save Pin") }

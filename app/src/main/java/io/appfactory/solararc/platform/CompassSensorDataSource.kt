@@ -27,6 +27,8 @@ interface CompassSensorDataSource {
 
     fun setDeclinationOverride(manualDeclinationDeg: Double?)
 
+    fun setSimulationMode(enabled: Boolean)
+
     fun setSimulatedPose(magneticHeadingDeg: Double, pitchDeg: Double = 25.0, rollDeg: Double = 0.0)
 }
 
@@ -55,6 +57,8 @@ class SimulatedCompassDataSource : CompassSensorDataSource {
         val curr = _readings.value
         _readings.value = buildReading(curr.magneticAzimuthDeg, curr.pitchDeg, curr.rollDeg)
     }
+
+    override fun setSimulationMode(enabled: Boolean) = Unit
 
     override fun setSimulatedPose(magneticHeadingDeg: Double, pitchDeg: Double, rollDeg: Double) {
         _readings.value = buildReading(magneticHeadingDeg, pitchDeg, rollDeg)
@@ -137,6 +141,13 @@ class AndroidCompassSensorDataSource(context: Context) :
         }
     }
 
+    override fun setSimulationMode(enabled: Boolean) {
+        manualSimulationActive = enabled || !hasHardwareCompass
+        if (manualSimulationActive) {
+            _readings.value = fallback.readings.value
+        }
+    }
+
     override fun setSimulatedPose(magneticHeadingDeg: Double, pitchDeg: Double, rollDeg: Double) {
         manualSimulationActive = true
         fallback.setSimulatedPose(magneticHeadingDeg, pitchDeg, rollDeg)
@@ -146,45 +157,31 @@ class AndroidCompassSensorDataSource(context: Context) :
     override fun onSensorChanged(event: SensorEvent) {
         if (manualSimulationActive) return
         when (event.sensor.type) {
-            Sensor.TYPE_ROTATION_VECTOR -> handleRotationVector(event.values)
+            Sensor.TYPE_ROTATION_VECTOR -> {
+                val (az, pitch, roll) = computeRotationOrientation(event.values)
+                publishHardwareOrientation(az, pitch, roll)
+            }
             Sensor.TYPE_ACCELEROMETER -> {
                 System.arraycopy(event.values, 0, lastAccel, 0, 3)
                 hasAccel = true
-                emitAccelMagIfReady()
+                if (hasMag) {
+                    val (az, pitch, roll) = computeAccelMagOrientation(lastAccel, lastMag)
+                    publishHardwareOrientation(az, pitch, roll)
+                }
             }
             Sensor.TYPE_MAGNETIC_FIELD -> {
                 System.arraycopy(event.values, 0, lastMag, 0, 3)
                 hasMag = true
-                emitAccelMagIfReady()
+                if (hasAccel) {
+                    val (az, pitch, roll) = computeAccelMagOrientation(lastAccel, lastMag)
+                    publishHardwareOrientation(az, pitch, roll)
+                }
             }
         }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
         accuracyLevel = accuracy
-    }
-
-    private fun handleRotationVector(values: FloatArray) {
-        val rotMatrix = FloatArray(9)
-        SensorManager.getRotationMatrixFromVector(rotMatrix, values)
-        val orientation = FloatArray(3)
-        SensorManager.getOrientation(rotMatrix, orientation)
-        val rawAzimuth = MathUtils.normalizeDegrees(MathUtils.radToDeg(orientation[0].toDouble()))
-        val pitchDeg = MathUtils.radToDeg(-orientation[1].toDouble()).coerceIn(-90.0, 90.0)
-        val rollDeg = MathUtils.radToDeg(orientation[2].toDouble()).coerceIn(-180.0, 180.0)
-        publishHardwareOrientation(rawAzimuth, pitchDeg, rollDeg)
-    }
-
-    private fun emitAccelMagIfReady() {
-        if (!hasAccel || !hasMag) return
-        val orient = CompassMath.computeTiltCompensatedOrientation(lastAccel, lastMag)
-        val safePitch = asin(MathUtils.clamp(lastAccel[1] / 9.81, -1.0, 1.0))
-        val safeRoll = atan2(-lastAccel[0].toDouble(), lastAccel[2].toDouble())
-        publishHardwareOrientation(
-            rawMagneticAzimuth = orient.magneticAzimuthDeg,
-            pitchDeg = MathUtils.radToDeg(safePitch),
-            rollDeg = MathUtils.radToDeg(safeRoll),
-        )
     }
 
     private fun publishHardwareOrientation(rawMagneticAzimuth: Double, pitchDeg: Double, rollDeg: Double) {
@@ -202,4 +199,22 @@ class AndroidCompassSensorDataSource(context: Context) :
                 timestampMs = System.currentTimeMillis(),
             )
     }
+}
+
+private fun computeRotationOrientation(values: FloatArray): Triple<Double, Double, Double> {
+    val rotMatrix = FloatArray(9)
+    SensorManager.getRotationMatrixFromVector(rotMatrix, values)
+    val orientation = FloatArray(3)
+    SensorManager.getOrientation(rotMatrix, orientation)
+    val rawAzimuth = MathUtils.normalizeDegrees(MathUtils.radToDeg(orientation[0].toDouble()))
+    val pitchDeg = MathUtils.radToDeg(-orientation[1].toDouble()).coerceIn(-90.0, 90.0)
+    val rollDeg = MathUtils.radToDeg(orientation[2].toDouble()).coerceIn(-180.0, 180.0)
+    return Triple(rawAzimuth, pitchDeg, rollDeg)
+}
+
+private fun computeAccelMagOrientation(accel: FloatArray, mag: FloatArray): Triple<Double, Double, Double> {
+    val orient = CompassMath.computeTiltCompensatedOrientation(accel, mag)
+    val safePitch = asin(MathUtils.clamp(accel[1] / 9.81, -1.0, 1.0))
+    val safeRoll = atan2(-accel[0].toDouble(), accel[2].toDouble())
+    return Triple(orient.magneticAzimuthDeg, MathUtils.radToDeg(safePitch), MathUtils.radToDeg(safeRoll))
 }

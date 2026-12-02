@@ -7,6 +7,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
@@ -60,12 +62,18 @@ class SolarArcScreensUiTest {
             composeRule.onAllNodesWithTag("tab_settings").fetchSemanticsNodes().isNotEmpty()
         }
 
-        // Unlock Pro Preview in Settings
+        // Unlock Pro via Subscription screen
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("switch_pro_preview").performClick()
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToIndex(1)
+        composeRule.onNodeWithTag("btn_open_subscription").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("btn_sub_primary_cta").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("btn_sub_primary_cta").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("PRO PREVIEW ACTIVE", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("btn_sub_back").performClick()
 
         // Open Tools -> Shadow Calculator & Alignment Planner
         composeRule.onNodeWithTag("tab_tools").performClick()
@@ -88,12 +96,18 @@ class SolarArcScreensUiTest {
         }
         composeRule.onNodeWithText("STARFIELD SKY SIMULATOR").assertIsDisplayed()
 
-        // Downgrade Pro -> Free in Settings and verify lock re-engages
+        // Downgrade Pro -> Free via Subscription screen and verify lock re-engages
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("switch_pro_preview").performClick()
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToIndex(1)
+        composeRule.onNodeWithTag("btn_open_subscription").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("FREE TIER", substring = true).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("btn_sub_primary_cta").fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("btn_sub_primary_cta").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("FREE PLAN", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("btn_sub_back").performClick()
         composeRule.onNodeWithTag("tab_tools").performClick()
         composeRule.onNodeWithTag("btn_tools_enable_pro").assertIsDisplayed()
     }

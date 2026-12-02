@@ -13,15 +13,23 @@ appId: io.appfactory.solararc
     id: "tab_settings"
 - extendedWaitUntil:
     visible:
-      id: "switch_pro_preview"
+      id: "btn_open_subscription"
     timeout: 10000
 - takeScreenshot: "05-settings-free-tier"
 - tapOn:
-    id: "switch_pro_preview"
+    id: "btn_open_subscription"
+- extendedWaitUntil:
+    visible:
+      id: "btn_sub_primary_cta"
+    timeout: 10000
+- tapOn:
+    id: "btn_sub_primary_cta"
 - extendedWaitUntil:
     visible: ".*PRO PREVIEW ACTIVE.*"
     timeout: 10000
-- takeScreenshot: "06-settings-pro-preview"
+- takeScreenshot: "06-subscription-pro-preview"
+- tapOn:
+    id: "btn_sub_back"
 - tapOn:
     id: "tab_tools"
 - extendedWaitUntil:

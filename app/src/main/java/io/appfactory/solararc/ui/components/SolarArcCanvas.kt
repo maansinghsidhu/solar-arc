@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -56,7 +58,8 @@ fun SolarArcOrbitCanvas(
         modifier =
         modifier
             .fillMaxWidth()
-            .height(196.dp),
+            .height(196.dp)
+            .semantics { contentDescription = "24 hour solar and lunar elevation arc chart" },
     ) {
         val leftPad = 30.dp.toPx()
         val rightPad = 14.dp.toPx()
@@ -216,7 +219,9 @@ private fun DrawScope.drawAxisLabels(textMeasurer: TextMeasurer, labelColor: Col
 fun MoonPhaseDiskCanvas(illuminationFraction: Double, elongationDeg: Double, modifier: Modifier = Modifier) {
     val extras = LocalSolarArcExtras.current
     val darkShadow = MaterialTheme.colorScheme.surfaceVariant
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier.semantics { contentDescription = "Lunar phase illumination disk" },
+    ) {
         val radius = size.minDimension / 2f
         val center = Offset(size.width / 2f, size.height / 2f)
         drawCircle(color = darkShadow, radius = radius, center = center)

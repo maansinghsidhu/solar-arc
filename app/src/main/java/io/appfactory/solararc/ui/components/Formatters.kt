@@ -65,6 +65,7 @@ object Formatters {
     }
 
     fun formatCountdown(seconds: Long): String {
+        if (seconds in 1..59) return "< 1m"
         val mins = (seconds / 60L).coerceAtLeast(0L)
         val hrs = mins / 60L
         val rem = mins % 60L
