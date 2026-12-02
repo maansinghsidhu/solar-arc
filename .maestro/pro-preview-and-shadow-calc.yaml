@@ -22,18 +22,8 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_sub_primary_cta"
     timeout: 10000
-- scrollUntilVisible:
-    element:
-      id: "btn_sub_primary_cta"
-    direction: DOWN
-    timeout: 10000
 - tapOn:
     id: "btn_sub_primary_cta"
-- scrollUntilVisible:
-    element:
-      id: "card_subscription_status"
-    direction: UP
-    timeout: 10000
 - extendedWaitUntil:
     visible: ".*PRO PREVIEW ACTIVE.*"
     timeout: 10000

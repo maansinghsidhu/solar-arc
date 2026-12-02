@@ -102,8 +102,6 @@ fun SubscriptionScreen(
                 )
             }
 
-            PlanComparisonCard(isPro = isPro)
-
             SubscriptionActionsSection(
                 state = state,
                 isPro = isPro,
@@ -113,6 +111,8 @@ fun SubscriptionScreen(
                 onManagePlaySub = { openPlaySubscriptions(context) },
                 onOpenLegalDoc = onOpenLegalDoc,
             )
+
+            PlanComparisonCard(isPro = isPro)
         }
     }
 }
