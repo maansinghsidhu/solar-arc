@@ -1,7 +1,6 @@
 package io.appfactory.solararc.ui
 
 import android.content.Context
-import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -59,6 +58,7 @@ import io.appfactory.solararc.ui.viewmodel.SettingsUiState
 import io.appfactory.solararc.ui.viewmodel.SettingsViewModel
 import io.appfactory.solararc.ui.viewmodel.ToolsUiState
 import io.appfactory.solararc.ui.viewmodel.ToolsViewModel
+import android.graphics.Color as AndroidColor
 
 @Composable
 fun AppRoot(

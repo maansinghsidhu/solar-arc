@@ -16,10 +16,7 @@ import io.appfactory.solararc.platform.EntitlementRepository
 import io.appfactory.solararc.platform.LocalPreviewEntitlementRepository
 import io.appfactory.solararc.platform.PlatformAccountAuthRepository
 
-class AppContainer(
-    context: Context,
-    private val authRepositoryOverride: AccountAuthRepository? = null,
-) {
+class AppContainer(context: Context, private val authRepositoryOverride: AccountAuthRepository? = null) {
     private val appContext = context.applicationContext
 
     val database: SolarArcDatabase by lazy { SolarArcDatabase.create(appContext) }

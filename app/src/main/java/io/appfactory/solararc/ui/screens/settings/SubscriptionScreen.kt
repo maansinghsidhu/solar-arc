@@ -210,10 +210,7 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
 }
 
 @Composable
-private fun PricingOptionsSection(
-    selectedPlan: BillingPlanOption,
-    onSelectPlan: (BillingPlanOption) -> Unit,
-) {
+private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan: (BillingPlanOption) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = "CHOOSE YOUR PLAN",

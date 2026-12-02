@@ -133,12 +133,7 @@ private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun DeleteStepTwoDialog(
-    errorMessage: String?,
-    isBusy: Boolean,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun DeleteStepTwoDialog(errorMessage: String?, isBusy: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Confirm Permanent Deletion") },

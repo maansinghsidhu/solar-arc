@@ -62,8 +62,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                 .onSuccess {
                     statusMessage.value = "Signed in as ${it.displayName}"
                     onSuccess()
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     errorMessage.value = err.message ?: "Google Sign-In could not be completed."
                 }
             isBusy.value = false
@@ -79,8 +78,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                 .onSuccess {
                     statusMessage.value = "Signed in as ${it.displayName}"
                     onSuccess()
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     errorMessage.value = err.message ?: "Unable to sign in."
                 }
             isBusy.value = false
@@ -96,8 +94,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                 .onSuccess {
                     statusMessage.value = "Welcome to SolarArc, ${it.displayName}"
                     onSuccess()
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     errorMessage.value = err.message ?: "Unable to create account."
                 }
             isBusy.value = false
@@ -112,8 +109,7 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
                 .sendPasswordReset(email)
                 .onSuccess {
                     statusMessage.value = "Password reset link sent to ${email.trim()}"
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     errorMessage.value = err.message ?: "Could not send password reset email."
                 }
             isBusy.value = false
@@ -132,10 +128,9 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
         fun factory(
             container: AppContainer,
             @Suppress("UNUSED_PARAMETER") context: Context,
-        ): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T = AuthViewModel(container) as T
-            }
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = AuthViewModel(container) as T
+        }
     }
 }

@@ -28,11 +28,7 @@ sealed interface DeleteAccountResult {
     data class Failure(val message: String) : DeleteAccountResult
 }
 
-data class CloudSyncResult(
-    val syncedAtEpochMs: Long,
-    val itemCount: Int,
-    val isPreview: Boolean = false,
-)
+data class CloudSyncResult(val syncedAtEpochMs: Long, val itemCount: Int, val isPreview: Boolean = false)
 
 /**
  * Optional Google OAuth + Email/Password + Cloud Sync abstraction.

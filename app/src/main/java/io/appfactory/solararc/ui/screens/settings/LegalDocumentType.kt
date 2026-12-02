@@ -21,11 +21,7 @@ enum class LegalDocumentType(val title: String) {
 }
 
 @Composable
-fun LegalDocumentDialog(
-    docType: LegalDocumentType,
-    isFossBuild: Boolean,
-    onDismiss: () -> Unit,
-) {
+fun LegalDocumentDialog(docType: LegalDocumentType, isFossBuild: Boolean, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(docType.title) },

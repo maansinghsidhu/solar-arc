@@ -459,7 +459,8 @@ private fun AuthEmailField(email: String, emailValid: Boolean, onEmailChange: (S
         label = { Text("Email Address") },
         leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
         isError = showError,
-        supportingText = if (showError) {
+        supportingText =
+        if (showError) {
             { Text("Enter a valid email address") }
         } else {
             null
@@ -492,7 +493,8 @@ private fun AuthPasswordField(password: String, passwordValid: Boolean, onPasswo
         },
         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         isError = showError,
-        supportingText = if (showError) {
+        supportingText =
+        if (showError) {
             { Text("Minimum 6 characters required") }
         } else {
             null
@@ -504,11 +506,7 @@ private fun AuthPasswordField(password: String, passwordValid: Boolean, onPasswo
 }
 
 @Composable
-private fun ForgotPasswordDialog(
-    initialEmail: String,
-    onSendReset: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun ForgotPasswordDialog(initialEmail: String, onSendReset: (String) -> Unit, onDismiss: () -> Unit) {
     var resetEmail by rememberSaveable { mutableStateOf(initialEmail) }
     val valid = resetEmail.trim().contains("@") && resetEmail.trim().contains(".")
 
