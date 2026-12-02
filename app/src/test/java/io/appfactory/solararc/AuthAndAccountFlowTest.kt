@@ -124,7 +124,9 @@ class AuthAndAccountFlowTest {
             val deletedState =
                 withTimeout(5_000) {
                     vm.uiState.first {
-                        it.accountState == AccountState.SignedOut && it.preferences.lastCloudSyncEpochMs == null
+                        !it.isAuthBusy &&
+                            it.accountState == AccountState.SignedOut &&
+                            it.preferences.lastCloudSyncEpochMs == null
                     }
                 }
             assertNull(deletedState.pendingDeleteReauth)

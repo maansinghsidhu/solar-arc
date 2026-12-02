@@ -1,7 +1,6 @@
 package io.appfactory.solararc
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,7 +8,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
@@ -96,18 +94,17 @@ class SolarArcScreensUiTest {
         }
         composeRule.onNodeWithText("STARFIELD SKY SIMULATOR").assertIsDisplayed()
 
-        // Downgrade Pro -> Free via Developer Preview toggle in Settings and verify lock re-engages
+        // Downgrade Pro -> Free via Subscription screen and verify lock re-engages
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("section_developer_preview"))
-        composeRule.onNodeWithTag("section_developer_preview").performClick()
+        composeRule.onNodeWithTag("btn_open_subscription").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("switch_pro_preview").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("btn_sub_primary_cta").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("switch_pro_preview"))
-        composeRule.onNodeWithTag("switch_pro_preview").performClick()
+        composeRule.onNodeWithTag("btn_sub_primary_cta").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("FREE TIER", substring = true).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("FREE PLAN", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("btn_sub_back").performClick()
         composeRule.onNodeWithTag("tab_tools").performClick()
         composeRule.onNodeWithTag("btn_tools_enable_pro").assertIsDisplayed()
     }

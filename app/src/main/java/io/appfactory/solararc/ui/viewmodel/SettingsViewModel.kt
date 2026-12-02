@@ -216,7 +216,6 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
                     )
             ) {
                 is DeleteAccountResult.Deleted -> {
-                    container.userPreferences.setLastCloudSyncEpochMs(null)
                     asyncFlags.value =
                         asyncFlags.value.copy(
                             authBusy = false,
@@ -224,6 +223,7 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
                             deleteError = null,
                             status = "Account and cloud data deleted. Returned to offline mode.",
                         )
+                    container.userPreferences.setLastCloudSyncEpochMs(null)
                 }
                 is DeleteAccountResult.RequiresRecentLogin -> {
                     asyncFlags.value =
