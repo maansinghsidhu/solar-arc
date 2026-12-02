@@ -1,12 +1,14 @@
 package io.appfactory.solararc
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.solararc.platform.AppTier
 import io.appfactory.solararc.ui.AppRoot
@@ -48,12 +50,14 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("btn_tools_enable_pro").assertIsDisplayed()
 
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("btn_open_subscription").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("section_developer_preview").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_open_subscription").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("section_developer_preview"))
+        composeRule.onNodeWithTag("section_developer_preview").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("switch_pro_preview").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("switch_pro_preview").performScrollTo().performClick()
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("switch_pro_preview"))
+        composeRule.onNodeWithTag("switch_pro_preview").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("PRO PREVIEW ACTIVE", substring = true).fetchSemanticsNodes().isNotEmpty()
         }

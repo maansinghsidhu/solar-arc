@@ -25,10 +25,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -95,36 +97,47 @@ class AuthAndAccountFlowTest {
     }
 
     @Test
-    fun settingsViewModel_syncLogoutAndSafeDeleteWithRecentLoginGuard() = runTest {
+    fun settingsViewModel_syncLogoutAndSafeDeleteWithRecentLoginGuard() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<SolarArcApplication>()
         val fakeAuth = FakeAccountAuthRepository().apply { requireRecentLoginOnDelete = true }
         val container = AppContainer(app, authRepositoryOverride = fakeAuth)
         container.locationRepository.ensureSeeded()
         val vm = SettingsViewModel(container, app)
-        val collectJob = backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        val collectJob = launch(testDispatcher) { vm.uiState.collect {} }
 
-        fakeAuth.signInWithEmail("astro@solararc.io", "secret123")
-        vm.syncCloud(restore = false)
-        assertNotNull(fakeAuth.cloudBackupStored)
-        assertNotNull(vm.uiState.value.preferences.lastCloudSyncEpochMs)
+        try {
+            fakeAuth.signInWithEmail("astro@solararc.io", "secret123")
+            vm.syncCloud(restore = false)
+            val syncedState = withTimeout(5_000) { vm.uiState.first { it.preferences.lastCloudSyncEpochMs != null } }
+            assertNotNull(fakeAuth.cloudBackupStored)
+            assertNotNull(syncedState.preferences.lastCloudSyncEpochMs)
 
-        // Delete requires recent login -> must NOT wipe Firestore data yet
-        vm.requestDeleteAccount(activity = null, passwordForReauth = null)
-        assertNotNull(vm.uiState.value.pendingDeleteReauth)
-        assertNotNull(fakeAuth.cloudBackupStored)
-        assertEquals(0, fakeAuth.cloudWipeCount)
+            // Delete requires recent login -> must NOT wipe Firestore data yet
+            vm.requestDeleteAccount(activity = null, passwordForReauth = null)
+            val reauthState = withTimeout(5_000) { vm.uiState.first { it.pendingDeleteReauth != null } }
+            assertNotNull(reauthState.pendingDeleteReauth)
+            assertNotNull(fakeAuth.cloudBackupStored)
+            assertEquals(0, fakeAuth.cloudWipeCount)
 
-        // Re-auth with correct password -> wipes cloud data & signs out cleanly
-        vm.requestDeleteAccount(activity = null, passwordForReauth = "secret123")
-        assertNull(vm.uiState.value.pendingDeleteReauth)
-        assertNull(fakeAuth.cloudBackupStored)
-        assertEquals(1, fakeAuth.cloudWipeCount)
-        assertEquals(AccountState.SignedOut, vm.uiState.value.accountState)
-        assertNull(vm.uiState.value.preferences.lastCloudSyncEpochMs)
+            // Re-auth with correct password -> wipes cloud data & signs out cleanly
+            vm.requestDeleteAccount(activity = null, passwordForReauth = "secret123")
+            val deletedState =
+                withTimeout(5_000) {
+                    vm.uiState.first {
+                        it.accountState == AccountState.SignedOut && it.preferences.lastCloudSyncEpochMs == null
+                    }
+                }
+            assertNull(deletedState.pendingDeleteReauth)
+            assertNull(fakeAuth.cloudBackupStored)
+            assertEquals(1, fakeAuth.cloudWipeCount)
+            assertEquals(AccountState.SignedOut, deletedState.accountState)
+            assertNull(deletedState.preferences.lastCloudSyncEpochMs)
 
-        // Local saved locations remain intact after logout / deletion
-        assertTrue(container.locationRepository.locations.first().isNotEmpty())
-        collectJob.cancel()
+            // Local saved locations remain intact after logout / deletion
+            assertTrue(container.locationRepository.locations.first().isNotEmpty())
+        } finally {
+            collectJob.cancel()
+        }
     }
 
     @Test
