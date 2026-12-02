@@ -26,8 +26,7 @@ appId: io.appfactory.solararc
     timeout: 10000
 - tapOn: "Close"
 - scrollUntilVisible:
-    element:
-      id: "btn_open_subscription"
+    element: "Offline Observatory Vault"
     direction: UP
     timeout: 10000
 - tapOn:
