@@ -153,7 +153,7 @@ private fun SnackbarBannerEffect(
 ) {
     val activeEntry: Pair<String, () -> Unit>? =
         observatoryState.statusBanner?.let { it to observatoryVm::clearStatusBanner }
-            ?: toolsState.statusMessage?.let { it to { toolsVm.setStatusMessage(null) } }
+            ?: toolsState.statusMessage?.let { it to { toolsVm.unlockOrStatus(message = null) } }
             ?: settingsState.statusMessage?.let { it to { settingsVm.clearTransientState(clearStatus = true) } }
             ?: authState.statusMessage?.let { it to authVm::clearStatusMessage }
 
@@ -380,10 +380,10 @@ private fun TabDestinationContent(
                 onConfigureAlert = toolsVm::configureAlertDraft,
                 onSaveAlert = toolsVm::saveAndScheduleAlert,
                 onAlertPermissionDenied = {
-                    toolsVm.setStatusMessage("Notification permission is required to schedule alerts.")
+                    toolsVm.unlockOrStatus(message = "Notification permission is required to schedule alerts.")
                 },
                 onToggleOrDeleteAlert = toolsVm::toggleOrDeleteAlert,
-                onEnableProPreview = toolsVm::unlockPro,
+                onEnableProPreview = { toolsVm.unlockOrStatus(unlockPro = true) },
                 modifier = modifier,
             )
         SolarArcTab.SETTINGS ->

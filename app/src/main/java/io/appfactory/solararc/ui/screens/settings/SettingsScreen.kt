@@ -113,46 +113,25 @@ fun SettingsScreen(
             }
         }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            AccountAndSyncCard(
-                state = state,
-                onOpenAuth = onOpenAuth,
-                onSyncNow = onSyncCloudNow,
-                onRestoreCloud = onRestoreFromCloud,
-                onExportJson = onExportJson,
-                onImportJsonClick = { importLauncher.launch(arrayOf("application/json", "text/*")) },
-                onRequestLogout = { showLogoutDialog = true },
-                onRequestDeleteAccount = { deleteDialogStep = 1 },
-            )
-        }
-        item { PlanSummaryCard(state = state, onOpenSubscription = onOpenSubscription) }
-        item { DisplaySettingsCard(state = state, onUpdateDisplay = onUpdateDisplay) }
-        item { SensorCalibrationCard(state = state, onUpdateSensors = onUpdateSensors) }
-        item {
-            DataAndPrivacyCard(
-                onExportCsv = onExportCsv,
-                onExportJson = onExportJson,
-                onImportJsonClick = { importLauncher.launch(arrayOf("application/json", "text/*")) },
-                onClearCache = { showClearCacheDialog = true },
-                onOpenLegalDoc = onOpenLegalDoc,
-            )
-        }
-        item {
-            AboutAndGrowthCard(
-                state = state,
-                onShareApp = onShareApp,
-                onRateApp = { openExternalUri(context, rateStoreUri(state.isFossBuild)) },
-                onSendFeedback = { openExternalUri(context, "https://github.com/maansinghsidhu/solar-arc/issues") },
-                onOpenLicenses = { onOpenLegalDoc(LegalDocumentType.OPEN_SOURCE_LICENSES) },
-            )
-        }
-        item { DeveloperPreviewCard(state = state, onTogglePro = onToggleProPreview) }
-    }
+    SettingsListContent(
+        state = state,
+        onOpenAuth = onOpenAuth,
+        onOpenSubscription = onOpenSubscription,
+        onSyncCloudNow = onSyncCloudNow,
+        onRestoreFromCloud = onRestoreFromCloud,
+        onToggleProPreview = onToggleProPreview,
+        onUpdateDisplay = onUpdateDisplay,
+        onUpdateSensors = onUpdateSensors,
+        onExportCsv = onExportCsv,
+        onExportJson = onExportJson,
+        onImportJsonClick = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+        onRequestLogout = { showLogoutDialog = true },
+        onRequestDeleteAccount = { deleteDialogStep = 1 },
+        onRequestClearCache = { showClearCacheDialog = true },
+        onShareApp = onShareApp,
+        onOpenLegalDoc = onOpenLegalDoc,
+        modifier = modifier,
+    )
 
     SettingsDialogsHost(
         state = state,
@@ -180,6 +159,69 @@ fun SettingsScreen(
             onClearExportCache()
         },
     )
+}
+
+@Composable
+private fun SettingsListContent(
+    state: SettingsUiState,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    onSyncCloudNow: () -> Unit,
+    onRestoreFromCloud: () -> Unit,
+    onToggleProPreview: (Boolean) -> Unit,
+    onUpdateDisplay: (ThemeMode?, Boolean?, Boolean?, Boolean?, Boolean?) -> Unit,
+    onUpdateSensors: (Boolean?, Boolean?, Double?, Double?) -> Unit,
+    onExportCsv: () -> Unit,
+    onExportJson: () -> Unit,
+    onImportJsonClick: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDeleteAccount: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onShareApp: () -> Unit,
+    onOpenLegalDoc: (LegalDocumentType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            AccountAndSyncCard(
+                state = state,
+                onOpenAuth = onOpenAuth,
+                onSyncNow = onSyncCloudNow,
+                onRestoreCloud = onRestoreFromCloud,
+                onExportJson = onExportJson,
+                onImportJsonClick = onImportJsonClick,
+                onRequestLogout = onRequestLogout,
+                onRequestDeleteAccount = onRequestDeleteAccount,
+            )
+        }
+        item { PlanSummaryCard(state = state, onOpenSubscription = onOpenSubscription) }
+        item { DisplaySettingsCard(state = state, onUpdateDisplay = onUpdateDisplay) }
+        item { SensorCalibrationCard(state = state, onUpdateSensors = onUpdateSensors) }
+        item {
+            DataAndPrivacyCard(
+                onExportCsv = onExportCsv,
+                onExportJson = onExportJson,
+                onImportJsonClick = onImportJsonClick,
+                onClearCache = onRequestClearCache,
+                onOpenLegalDoc = onOpenLegalDoc,
+            )
+        }
+        item {
+            AboutAndGrowthCard(
+                state = state,
+                onShareApp = onShareApp,
+                onRateApp = { openExternalUri(context, rateStoreUri(state.isFossBuild)) },
+                onSendFeedback = { openExternalUri(context, "https://github.com/maansinghsidhu/solar-arc/issues") },
+                onOpenLicenses = { onOpenLegalDoc(LegalDocumentType.OPEN_SOURCE_LICENSES) },
+            )
+        }
+        item { DeveloperPreviewCard(state = state, onTogglePro = onToggleProPreview) }
+    }
 }
 
 @Composable
