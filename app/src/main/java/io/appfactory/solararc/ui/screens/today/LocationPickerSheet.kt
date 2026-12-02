@@ -355,14 +355,14 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                     value = latText,
                     onValueChange = { latText = it },
                     label = { Text("Latitude (-90 to 90)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumbersAndPunctuation),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = lonText,
                     onValueChange = { lonText = it },
                     label = { Text("Longitude (-180 to 180)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumbersAndPunctuation),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
                 )
                 errorMsg?.let {
