@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -58,23 +60,28 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
             SelectionArgs(activeLoc, date, minute, live)
         }
 
+    private val citySearchFlow =
+        cityQuery
+            .map { q -> q to container.worldCityCatalog.search(q, limit = 25) }
+            .distinctUntilChanged()
+
     val uiState: StateFlow<ObservatoryUiState> =
         combine(
             snapshotState,
             coreSelection,
             container.locationRepository.locations,
-            combine(cityQuery, container.compassSensorDataSource.readings, container.entitlementRepository.tier) {
-                    q,
+            combine(citySearchFlow, container.compassSensorDataSource.readings, container.entitlementRepository.tier) {
+                    cityPair,
                     c,
                     t,
                 ->
-                Triple(q, c, t)
+                Triple(cityPair, c, t)
             },
             combine(container.userPreferences.preferences, statusBanner) { prefs, banner -> prefs to banner },
         ) { snapshot, sel, locations, qct, pb ->
-            val (query, compass, tier) = qct
+            val (cityPair, compass, tier) = qct
+            val (query, cities) = cityPair
             val (prefs, banner) = pb
-            val cities = container.worldCityCatalog.search(query, limit = 25)
             val hasHardwareCompass = container.compassSensorDataSource.hasHardwareCompass
             val simActive = compass.isSimulated || prefs.simulatedCompassEnabled || !hasHardwareCompass
             val effectiveMinute =
@@ -105,6 +112,14 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
         )
 
     init {
+        viewModelScope.launch {
+            container.userPreferences.preferences
+                .map { it.simulatedCompassEnabled }
+                .distinctUntilChanged()
+                .collect { simEnabled ->
+                    container.compassSensorDataSource.setSimulationMode(simEnabled)
+                }
+        }
         viewModelScope.launch {
             container.locationRepository.ensureSeeded()
             coreSelection.collect { sel ->
@@ -175,15 +190,27 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
 
     fun addCustomPin(name: String, latDeg: Double, lonDeg: Double, timezoneId: String) {
         viewModelScope.launch {
+            val clampedLat = latDeg.coerceIn(-90.0, 90.0)
+            val clampedLon = lonDeg.coerceIn(-180.0, 180.0)
+            val resolvedTz =
+                timezoneId.trim().ifBlank {
+                    container.worldCityCatalog.findNearest(clampedLat, clampedLon, limit = 1)
+                        .firstOrNull()
+                        ?.timezoneId ?: ZoneId.systemDefault().id
+                }
             container.locationRepository.addCustomLocation(
                 name = name,
-                coordinate = GeoCoordinate(latDeg.coerceIn(-90.0, 90.0), lonDeg.coerceIn(-180.0, 180.0)),
-                timezoneId = timezoneId,
+                coordinate = GeoCoordinate(clampedLat, clampedLon),
+                timezoneId = resolvedTz,
                 makeActive = true,
             )
             SolarArcWidgetUpdater.requestUpdate(appContext)
             statusBanner.value = "Pinned custom coordinates"
         }
+    }
+
+    fun reportLocationPermissionDenied() {
+        statusBanner.value = "Location permission denied. Search 570+ cities or add a custom coordinate pin."
     }
 
     fun captureDeviceGpsLocation() {

@@ -51,12 +51,15 @@ class ShootPlanRepository(
     val plans: Flow<List<ShootPlan>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
 
-    suspend fun createShootPlan(input: ShootPlanInput): Result<ShootPlan> = withContext(ioDispatcher) {
+    suspend fun createShootPlan(
+        input: ShootPlanInput,
+        precomputedMatches: List<AlignmentMatch>? = null,
+    ): Result<ShootPlan> = withContext(ioDispatcher) {
         if (!ProFeatureGate.isUnlocked(entitlements.tier.value, ProFeature.ALIGNMENT_PLANNER)) {
             Result.failure(ProEntitlementRequiredException(ProFeature.ALIGNMENT_PLANNER))
         } else {
-            val matches = findMatchesForInput(input)
-            val summary = formatMatchSummary(matches)
+            val matches = precomputedMatches ?: findMatchesForInput(input)
+            val summary = formatMatchSummary(matches, input.daysToSearch)
             val plan =
                 ShootPlan(
                     id = "plan-${UUID.randomUUID()}",
@@ -133,10 +136,10 @@ class ShootPlanRepository(
             ),
         )
 
-    private fun formatMatchSummary(matches: List<AlignmentMatch>): String {
+    private fun formatMatchSummary(matches: List<AlignmentMatch>, daysToSearch: Int): String {
         val first = matches.firstOrNull()
         return if (first == null) {
-            "No window found in ${90}d range"
+            "No window found in ${daysToSearch}d range"
         } else {
             val fmt = DateTimeFormatter.ofPattern("MMM d · HH:mm")
             "${matches.size} windows · Next ${fmt.format(first.exactTime)}"

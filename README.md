@@ -2,7 +2,7 @@
 
 **100% offline sun, moon & golden-hour ephemeris, live astrolabe compass arc, and shadow calculator.**
 
-SolarArc is an open-source, offline-first Android utility engineered for landscape photographers, outdoor explorers, and solar planners. Every solar, lunar, geomagnetic, shadow, and alignment calculation runs locally on-device with **zero ads, zero trackers, and zero subscription walls**.
+SolarArc is an open-source, offline-first Android utility engineered for landscape photographers, outdoor explorers, and solar planners. Every solar, lunar, geomagnetic, shadow, and alignment calculation runs locally on-device with **zero ads, zero trackers, and zero mandatory sign-up walls**.
 
 ---
 
@@ -19,7 +19,7 @@ SolarArc is an open-source, offline-first Android utility engineered for landsca
   - **Static App Shortcuts** (`Golden Hour Today`, `Sun Compass`, `Shadow Calc`).
 - **Open Data Ownership**: Export daily ephemeris curves to CSV and full app backups to JSON.
 
-### Pro Preview Tier (Toggleable in Settings — `BuildConfig.BILLING_ENABLED = false`)
+### SolarArc Pro Tier (Advanced Photography & Planning Suite)
 - **Live CameraX AR Sky-Arc Overlay**: Projects the 24h sun trajectory, moon, and compass markers over live camera preview or simulated starfield mode.
 - **Shadow-Length & Solar-Panel Tilt Optimizer**: Simulates exact object shadow vector & seasonal solstice/equinox comparisons plus annual/seasonal solar-panel tilt & clear-sky yield.
 - **Multi-Location Sun/Moon Alignment Planner + `.ICS` Export**: Scans up to 366 days for target bearing alignments (e.g., Manhattanhenge or mountain-peak sunrises) and exports RFC 5545 `.ics` calendar events.
@@ -32,9 +32,9 @@ SolarArc is an open-source, offline-first Android utility engineered for landsca
 | Feature | `foss` Flavor (F-Droid / IzzyOnDroid / GitHub) | `play` Flavor (Google Play) |
 |---|---|---|
 | Core Ephemeris, Compass, Cities, Shadow & Pro Tools | 100% Offline | 100% Offline |
-| `INTERNET` Permission | None | None |
+| `INTERNET` Permission | None (Zero network capability) | Granted (for optional cloud sync) |
 | Analytics / Trackers / Ads | Zero | Zero |
-| Google Play Services / Firebase | **Zero** (`src/foss/` local profile only) | Isolated strictly under `src/play/` (optional Credential Manager + Firebase Auth with Local Preview fallback) |
+| Google Play Services / Firebase | **Zero** (`src/foss/` local profile only) | Optional Google Sign-In or Email/Password account for encrypted cloud backup sync to an isolated Firestore database (with full in-app Delete Account support) |
 | Reproducible Build Metadata | `dependenciesInfo` excluded | Standard Play AAB ready |
 
 ---
@@ -51,6 +51,11 @@ Requires **JDK 17** and **Android SDK 35**.
 ./gradlew assembleFossDebug
 ./gradlew assembleFossRelease
 ```
+
+## Documentation & Legal
+
+- [Privacy Policy](docs/PRIVACY_POLICY.md)
+- [Terms of Service](docs/TERMS_OF_SERVICE.md)
 
 ## License
 

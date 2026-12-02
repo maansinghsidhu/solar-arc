@@ -27,6 +27,8 @@ interface CompassSensorDataSource {
 
     fun setDeclinationOverride(manualDeclinationDeg: Double?)
 
+    fun setSimulationMode(enabled: Boolean)
+
     fun setSimulatedPose(magneticHeadingDeg: Double, pitchDeg: Double = 25.0, rollDeg: Double = 0.0)
 }
 
@@ -55,6 +57,8 @@ class SimulatedCompassDataSource : CompassSensorDataSource {
         val curr = _readings.value
         _readings.value = buildReading(curr.magneticAzimuthDeg, curr.pitchDeg, curr.rollDeg)
     }
+
+    override fun setSimulationMode(enabled: Boolean) = Unit
 
     override fun setSimulatedPose(magneticHeadingDeg: Double, pitchDeg: Double, rollDeg: Double) {
         _readings.value = buildReading(magneticHeadingDeg, pitchDeg, rollDeg)
@@ -133,6 +137,13 @@ class AndroidCompassSensorDataSource(context: Context) :
         manualDeclination = manualDeclinationDeg
         fallback.setDeclinationOverride(manualDeclinationDeg)
         if (manualSimulationActive || !hasHardwareCompass) {
+            _readings.value = fallback.readings.value
+        }
+    }
+
+    override fun setSimulationMode(enabled: Boolean) {
+        manualSimulationActive = enabled || !hasHardwareCompass
+        if (manualSimulationActive) {
             _readings.value = fallback.readings.value
         }
     }

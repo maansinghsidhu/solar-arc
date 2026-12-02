@@ -14,6 +14,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.format.DateTimeFormatter
 
+data class BackupPayload(val json: String, val itemCount: Int)
+
 class BackupRepository(
     private val locationDao: SavedLocationDao,
     private val shootPlanDao: ShootPlanDao,
@@ -25,17 +27,25 @@ class BackupRepository(
         ignoreUnknownKeys = true
     }
 
-    suspend fun exportBackupJson(): String = withContext(ioDispatcher) {
+    suspend fun exportBackupPayload(): BackupPayload = withContext(ioDispatcher) {
+        val locations = locationDao.getAllOnce().map { it.toDomain() }
+        val plans = shootPlanDao.getAllOnce().map { it.toDomain() }
+        val rules = notificationRuleDao.getAllOnce().map { it.toDomain() }
         val backup =
             SolarArcBackup(
                 schemaVersion = 1,
                 exportedAtEpochMs = System.currentTimeMillis(),
-                locations = locationDao.getAllOnce().map { it.toDomain() },
-                shootPlans = shootPlanDao.getAllOnce().map { it.toDomain() },
-                notificationRules = notificationRuleDao.getAllOnce().map { it.toDomain() },
+                locations = locations,
+                shootPlans = plans,
+                notificationRules = rules,
             )
-        json.encodeToString(backup)
+        BackupPayload(
+            json = json.encodeToString(backup),
+            itemCount = locations.size + plans.size + rules.size,
+        )
     }
+
+    suspend fun exportBackupJson(): String = exportBackupPayload().json
 
     suspend fun importBackupJson(rawJson: String): Result<Int> = withContext(ioDispatcher) {
         runCatching {

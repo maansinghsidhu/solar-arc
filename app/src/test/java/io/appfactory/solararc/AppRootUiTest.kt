@@ -48,8 +48,12 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("btn_tools_enable_pro").assertIsDisplayed()
 
         composeRule.onNodeWithTag("tab_settings").performClick()
-        composeRule.onNodeWithTag("switch_pro_preview").assertIsDisplayed()
-        composeRule.onNodeWithTag("switch_pro_preview").performClick()
+        composeRule.onNodeWithTag("btn_open_subscription").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("section_developer_preview").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("switch_pro_preview").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("switch_pro_preview").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("PRO PREVIEW ACTIVE", substring = true).fetchSemanticsNodes().isNotEmpty()
         }

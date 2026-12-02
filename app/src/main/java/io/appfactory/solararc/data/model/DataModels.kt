@@ -97,11 +97,13 @@ data class UserPreferences(
     val use24HourTime: Boolean = false,
     val dynamicColorEnabled: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val hapticsEnabled: Boolean = true,
     val defaultObjectHeightMeters: Double = 2.0,
     val simulatedCompassEnabled: Boolean = false,
     val autoDeclinationEnabled: Boolean = true,
     val manualDeclinationDeg: Double = 0.0,
     val arFovDegrees: Double = 60.0,
+    val lastCloudSyncEpochMs: Long? = null,
 )
 
 @Serializable

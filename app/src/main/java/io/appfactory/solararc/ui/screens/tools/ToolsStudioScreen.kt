@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,7 +48,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import io.appfactory.solararc.data.model.ShootPlan
@@ -76,6 +82,7 @@ fun ToolsStudioScreen(
     onDeletePlan: (String) -> Unit,
     onConfigureAlert: (SolarEventType?, Int?) -> Unit,
     onSaveAlert: () -> Unit,
+    onAlertPermissionDenied: () -> Unit,
     onToggleOrDeleteAlert: (String, Boolean?) -> Unit,
     onEnableProPreview: () -> Unit,
     modifier: Modifier = Modifier,
@@ -127,6 +134,7 @@ fun ToolsStudioScreen(
                         isPro = isPro,
                         onConfigureAlert = onConfigureAlert,
                         onSaveAlert = onSaveAlert,
+                        onAlertPermissionDenied = onAlertPermissionDenied,
                         onToggleOrDeleteAlert = onToggleOrDeleteAlert,
                     )
                 }
@@ -147,7 +155,7 @@ private fun ToolsSubTabRow(activeTab: ToolsSubTab, onSelect: (ToolsSubTab) -> Un
             FilterChip(
                 selected = activeTab == tab,
                 onClick = { onSelect(tab) },
-                label = { Text(tab.label, maxLines = 1) },
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.weight(1f).testTag(tag),
             )
         }
@@ -273,7 +281,14 @@ private fun ShadowSimulatorCard(
                 onValueChange = { if (isPro) onUpdateShadow(null, it.roundToInt()) },
                 valueRange = 0f..1439f,
                 enabled = isPro,
-                modifier = Modifier.fillMaxWidth().testTag("slider_shadow_time"),
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = "Shadow evaluation time"
+                        stateDescription = evalTime
+                    }
+                    .testTag("slider_shadow_time"),
             )
             if (shadow != null) {
                 ShadowVectorCanvas(
@@ -363,6 +378,7 @@ private fun SeasonalShadowCard(rows: List<SeasonalShadowComparison>, useMetric: 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AlignmentPlannerSection(
     state: ToolsUiState,
@@ -371,6 +387,9 @@ private fun AlignmentPlannerSection(
     onSearch: (Boolean) -> Unit,
     onExportIcs: () -> Unit,
 ) {
+    val parsedAz = state.targetAzimuthInput.trim().toDoubleOrNull()
+    val azimuthInvalid = parsedAz == null || parsedAz < 0.0 || parsedAz >= 360.0
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -390,38 +409,53 @@ private fun AlignmentPlannerSection(
                 value = state.targetAzimuthInput,
                 onValueChange = { onUpdateAlignment(it, null, null) },
                 label = { Text("Target Azimuth (0–359°)") },
+                isError = isPro && azimuthInvalid,
+                supportingText =
+                if (isPro && azimuthInvalid) {
+                    { Text("Enter a bearing between 0 and 359.9°") }
+                } else {
+                    null
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 enabled = isPro,
                 modifier = Modifier.fillMaxWidth().testTag("input_target_azimuth"),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 listOf("East 90°" to "90", "West 270°" to "270", "NYC 299°" to "299").forEach { (label, az) ->
                     FilterChip(
                         selected = state.targetAzimuthInput == az,
-                        onClick = { if (isPro) onUpdateAlignment(az, null, null) },
-                        label = { Text(label) },
+                        onClick = { onUpdateAlignment(az, null, null) },
+                        enabled = isPro,
+                        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 CelestialBodyFilter.entries.forEach { filter ->
                     FilterChip(
                         selected = state.bodyFilter == filter,
-                        onClick = { if (isPro) onUpdateAlignment(null, null, filter) },
-                        label = { Text(filter.name) },
+                        onClick = { onUpdateAlignment(null, null, filter) },
+                        enabled = isPro,
+                        label = { Text(filter.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = { onSearch(isPro) },
-                    enabled = isPro,
+                    enabled = isPro && !azimuthInvalid,
                     modifier = Modifier.weight(1f).testTag("btn_find_alignments"),
                 ) {
                     Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Find & Save")
+                    Text("Find & Save", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onExportIcs,
@@ -450,6 +484,7 @@ private fun AlertsSection(
     isPro: Boolean,
     onConfigureAlert: (SolarEventType?, Int?) -> Unit,
     onSaveAlert: () -> Unit,
+    onAlertPermissionDenied: () -> Unit,
     onToggleOrDeleteAlert: (String, Boolean?) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -458,6 +493,7 @@ private fun AlertsSection(
             isPro = isPro,
             onConfigureAlert = onConfigureAlert,
             onSaveAlert = onSaveAlert,
+            onAlertPermissionDenied = onAlertPermissionDenied,
         )
         state.alertPreviews.forEach { preview ->
             AlertRuleRow(
@@ -470,17 +506,19 @@ private fun AlertsSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AlertConfiguratorCard(
     state: ToolsUiState,
     isPro: Boolean,
     onConfigureAlert: (SolarEventType?, Int?) -> Unit,
     onSaveAlert: () -> Unit,
+    onAlertPermissionDenied: () -> Unit,
 ) {
     val context = LocalContext.current
     val notifLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-            onSaveAlert()
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) onSaveAlert() else onAlertPermissionDenied()
         }
     val alertEvents =
         listOf(
@@ -499,32 +537,29 @@ private fun AlertConfiguratorCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Custom Golden Hour & Moonrise Alerts", style = MaterialTheme.typography.titleLarge)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                alertEvents.take(3).forEach { ev ->
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                alertEvents.forEach { ev ->
                     FilterChip(
                         selected = state.selectedAlertEvent == ev,
-                        onClick = { if (isPro) onConfigureAlert(ev, null) },
-                        label = { Text(ev.label.substringBefore(" "), maxLines = 1) },
-                        modifier = Modifier.weight(1f),
+                        onClick = { onConfigureAlert(ev, null) },
+                        enabled = isPro,
+                        label = { Text(shortAlertChipLabel(ev), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                alertEvents.drop(3).forEach { ev ->
-                    FilterChip(
-                        selected = state.selectedAlertEvent == ev,
-                        onClick = { if (isPro) onConfigureAlert(ev, null) },
-                        label = { Text(ev.label, maxLines = 1) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 listOf(10, 20, 30, 45).forEach { mins ->
                     FilterChip(
                         selected = state.selectedLeadMinutes == mins,
-                        onClick = { if (isPro) onConfigureAlert(null, mins) },
-                        label = { Text("${mins}m lead") },
+                        onClick = { onConfigureAlert(null, mins) },
+                        enabled = isPro,
+                        label = { Text("${mins}m lead", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
             }
@@ -541,10 +576,21 @@ private fun AlertConfiguratorCard(
             ) {
                 Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Schedule Rule for ${state.activeLocation?.name ?: "Location"}")
+                Text(
+                    text = "Schedule Rule for ${state.activeLocation?.name ?: "Location"}",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
+}
+
+private fun shortAlertChipLabel(eventType: SolarEventType): String = when (eventType) {
+    SolarEventType.GOLDEN_HOUR_EVENING_START -> "Eve Golden"
+    SolarEventType.GOLDEN_HOUR_MORNING_START -> "Morn Golden"
+    SolarEventType.BLUE_HOUR_EVENING_START -> "Eve Blue"
+    else -> eventType.label
 }
 
 @Composable
@@ -582,8 +628,19 @@ private fun AlertRuleRow(
 
 @Composable
 private fun ToolKeyValue(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.labelLarge)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(text = value, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }

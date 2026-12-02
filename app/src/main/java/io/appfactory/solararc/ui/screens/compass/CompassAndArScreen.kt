@@ -56,14 +56,20 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.appfactory.solararc.data.repository.EphemerisSnapshot
 import io.appfactory.solararc.domain.math.ArCameraConfig
@@ -74,7 +80,7 @@ import io.appfactory.solararc.domain.math.CompassReading
 import io.appfactory.solararc.ui.components.AstrolabeCompassDial
 import io.appfactory.solararc.ui.components.CompassDialData
 import io.appfactory.solararc.ui.components.Formatters
-import io.appfactory.solararc.ui.theme.LocalSolarArcExtras
+import io.appfactory.solararc.ui.theme.DarkSolarExtras
 import io.appfactory.solararc.ui.theme.SolarArcExtras
 import io.appfactory.solararc.ui.theme.TabularMetricStyle
 import io.appfactory.solararc.ui.viewmodel.ObservatoryUiState
@@ -148,7 +154,7 @@ private fun CompassModeSwitcher(arModeSelected: Boolean, arUnlocked: Boolean, on
         FilterChip(
             selected = !arModeSelected,
             onClick = { onSelectMode(false) },
-            label = { Text("2D Astrolabe") },
+            label = { Text("2D Astrolabe", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = {
                 Icon(Icons.Rounded.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
             },
@@ -157,7 +163,13 @@ private fun CompassModeSwitcher(arModeSelected: Boolean, arUnlocked: Boolean, on
         FilterChip(
             selected = arModeSelected,
             onClick = { onSelectMode(true) },
-            label = { Text(if (arUnlocked) "AR Sky-Arc" else "AR Sky-Arc (Pro)") },
+            label = {
+                Text(
+                    text = if (arUnlocked) "AR Sky-Arc" else "AR Sky-Arc (Pro)",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
             leadingIcon = {
                 Icon(Icons.Rounded.ViewInAr, contentDescription = null, modifier = Modifier.size(18.dp))
             },
@@ -217,6 +229,11 @@ private fun DialViewportCard(
                 value = state.scrubMinuteOfDay.toFloat(),
                 onValueChange = { onScrubMinute(it.roundToInt()) },
                 valueRange = 0f..1439f,
+                modifier =
+                Modifier.fillMaxWidth().semantics {
+                    contentDescription = "Compass time scrub"
+                    stateDescription = timeLabel
+                },
             )
         }
     }
@@ -235,15 +252,19 @@ private fun CompassHeadingReadoutCard(compass: CompassReading, isSimulated: Bool
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
                     text = if (isSimulated) "SIMULATED / MANUAL HEADING" else "TRUE NORTH HEADING",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${compass.trueAzimuthDeg.roundToInt()}° $dirLabel",
                     style = TabularMetricStyle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -261,13 +282,30 @@ private fun CompassHeadingReadoutCard(compass: CompassReading, isSimulated: Bool
 @Composable
 private fun ArSkyViewportCard(state: ObservatoryUiState, compass: CompassReading, manualPitchDeg: Float) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPerm by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                 PackageManager.PERMISSION_GRANTED,
         )
     }
-    var useLiveCamera by remember { mutableStateOf(hasCameraPerm) }
+    var useLiveCamera by rememberSaveable { mutableStateOf(hasCameraPerm) }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    val grantedNow =
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                            PackageManager.PERMISSION_GRANTED
+                    hasCameraPerm = grantedNow
+                    if (!grantedNow) useLiveCamera = false
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val permLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             hasCameraPerm = granted
@@ -296,7 +334,13 @@ private fun ArSkyViewportCard(state: ObservatoryUiState, compass: CompassReading
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = sunSummary, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = sunSummary,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 OutlinedButton(
                     onClick = {
                         if (!hasCameraPerm) {
@@ -314,7 +358,7 @@ private fun ArSkyViewportCard(state: ObservatoryUiState, compass: CompassReading
                             useLiveCamera -> "Starfield"
                             else -> "Live Cam"
                         }
-                    Text(btnText)
+                    Text(btnText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -359,23 +403,32 @@ private fun ArViewportBox(state: ObservatoryUiState, pose: ArCameraPose, liveCam
 private fun CameraXPreviewSurface(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val previewView = remember { PreviewView(context) }
+    val previewView =
+        remember {
+            PreviewView(context).apply {
+                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+            }
+        }
 
     DisposableEffect(lifecycleOwner) {
+        var disposed = false
         val future = ProcessCameraProvider.getInstance(context)
         val executor = ContextCompat.getMainExecutor(context)
         future.addListener(
             {
-                runCatching {
-                    val provider = future.get()
-                    val preview = Preview.Builder().build().apply { surfaceProvider = previewView.surfaceProvider }
-                    provider.unbindAll()
-                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview)
+                if (!disposed) {
+                    runCatching {
+                        val provider = future.get()
+                        val preview = Preview.Builder().build().apply { surfaceProvider = previewView.surfaceProvider }
+                        provider.unbindAll()
+                        provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview)
+                    }
                 }
             },
             executor,
         )
         onDispose {
+            disposed = true
             runCatching {
                 if (future.isDone) future.get().unbindAll()
             }
@@ -393,10 +446,10 @@ private fun ArSkyOverlayCanvas(
     modifier: Modifier = Modifier,
 ) {
     val snapshot = state.snapshot ?: return
-    val extras = LocalSolarArcExtras.current
+    val extras = DarkSolarExtras
     val textMeasurer = rememberTextMeasurer()
 
-    Canvas(modifier = modifier) {
+    Canvas(modifier = modifier.semantics { contentDescription = "AR sky trajectory overlay" }) {
         drawArHorizonAndMarkers(textMeasurer, pose, config, extras)
         drawArSunTrajectory(snapshot, pose, config, extras)
         drawArActiveBodies(snapshot, pose, config, extras)
@@ -522,7 +575,14 @@ private fun ManualHeadingCalibrationCard(
                 value = compass.magneticAzimuthDeg.toFloat(),
                 onValueChange = onHeadingChange,
                 valueRange = 0f..359f,
-                modifier = Modifier.fillMaxWidth().testTag("slider_sim_heading"),
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = "Manual azimuth calibration"
+                        stateDescription = "${compass.magneticAzimuthDeg.roundToInt()} degrees"
+                    }
+                    .testTag("slider_sim_heading"),
             )
             if (showPitchControl) {
                 Text("Camera Pitch Tilt (${manualPitchDeg.roundToInt()}°)", style = MaterialTheme.typography.labelLarge)
@@ -530,7 +590,11 @@ private fun ManualHeadingCalibrationCard(
                     value = manualPitchDeg,
                     onValueChange = onPitchChange,
                     valueRange = -20f..75f,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier =
+                    Modifier.fillMaxWidth().semantics {
+                        contentDescription = "Camera pitch tilt"
+                        stateDescription = "${manualPitchDeg.roundToInt()} degrees"
+                    },
                 )
             }
         }

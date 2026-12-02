@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -39,7 +41,8 @@ fun AstrolabeCompassDial(data: CompassDialData, modifier: Modifier = Modifier) {
         modifier =
         modifier
             .fillMaxWidth()
-            .aspectRatio(1f),
+            .aspectRatio(1f)
+            .semantics { contentDescription = "2D Astrolabe compass dial showing sun and moon bearings" },
     ) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val outerR = size.minDimension * 0.44f
@@ -221,7 +224,8 @@ fun ShadowVectorCanvas(
         modifier =
         modifier
             .fillMaxWidth()
-            .aspectRatio(1.4f),
+            .aspectRatio(1.4f)
+            .semantics { contentDescription = "Object shadow direction and length diagram" },
     ) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val maxR = size.minDimension * 0.40f

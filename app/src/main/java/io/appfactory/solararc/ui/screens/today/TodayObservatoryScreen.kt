@@ -38,12 +38,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.data.repository.EphemerisSnapshot
 import io.appfactory.solararc.domain.math.SolarEphemerisEngine
@@ -70,9 +75,10 @@ fun TodayObservatoryScreen(
     onOpenLocationPicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showDatePicker by remember { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
     val snapshot = state.snapshot
     val use24h = state.preferences.use24HourTime
+    val hapticsEnabled = state.preferences.hapticsEnabled
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -116,6 +122,7 @@ fun TodayObservatoryScreen(
                     scrubMinuteOfDay = state.scrubMinuteOfDay,
                     isLiveNow = state.isLiveNow,
                     use24h = use24h,
+                    hapticsEnabled = hapticsEnabled,
                     onScrubMinute = onScrubMinute,
                     onJumpNow = onJumpNow,
                 )
@@ -158,7 +165,7 @@ private fun ObservatoryHeader(
         ) {
             Surface(
                 onClick = onOpenLocations,
-                modifier = Modifier.testTag("btn_open_locations"),
+                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp).testTag("btn_open_locations"),
                 shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
@@ -176,6 +183,8 @@ private fun ObservatoryHeader(
                     Text(
                         text = snapshot?.location?.name ?: "Loading...",
                         style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -184,6 +193,8 @@ private fun ObservatoryHeader(
                     text = Formatters.formatCoordinatePair(loc.latitudeDeg, loc.longitudeDeg),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -228,7 +239,10 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.WbTwilight,
                         contentDescription = null,
@@ -240,6 +254,8 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
                         text = next?.label ?: "Solar Polar Cycle",
                         style = MaterialTheme.typography.labelLarge,
                         color = extras.solarGold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Surface(
@@ -250,6 +266,8 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
                         text = phase.displayLabel.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
@@ -260,16 +278,23 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                AnimatedContent(targetState = next?.countdownSeconds ?: 0L, label = "countdown") { secs ->
+                AnimatedContent(
+                    targetState = next?.countdownSeconds ?: 0L,
+                    label = "countdown",
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                ) { secs ->
                     Text(
                         text = if (next != null) "in ${Formatters.formatCountdown(secs)}" else "No Horizon Cross",
                         style = MaterialTheme.typography.headlineLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Text(
                     text = if (next != null) Formatters.formatTime(next.time, use24h) else "—",
                     style = TabularMetricStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                 )
             }
         }
@@ -282,6 +307,7 @@ private fun OrbitAndScrubCard(
     scrubMinuteOfDay: Int,
     isLiveNow: Boolean,
     use24h: Boolean,
+    hapticsEnabled: Boolean,
     onScrubMinute: (Int) -> Unit,
     onJumpNow: () -> Unit,
 ) {
@@ -289,6 +315,7 @@ private fun OrbitAndScrubCard(
     var lastHapticQuarter by remember { mutableIntStateOf(scrubMinuteOfDay / 15) }
     val sun = snapshot.activeSolarPosition
     val moon = snapshot.activeLunarPosition
+    val scrubLabel = Formatters.formatMinuteOfDay(scrubMinuteOfDay, use24h)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -308,13 +335,13 @@ private fun OrbitAndScrubCard(
                     Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = Formatters.formatMinuteOfDay(scrubMinuteOfDay, use24h),
+                        text = scrubLabel,
                         style = TabularMetricStyle,
                         modifier = Modifier.testTag("txt_scrub_time"),
                     )
                 }
                 TextButton(onClick = onJumpNow, modifier = Modifier.testTag("btn_jump_now")) {
-                    Text(if (isLiveNow) "LIVE" else "Jump to Now")
+                    Text(if (isLiveNow) "LIVE" else "Jump to Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
 
@@ -333,32 +360,44 @@ private fun OrbitAndScrubCard(
                     val quarter = min / 15
                     if (quarter != lastHapticQuarter) {
                         lastHapticQuarter = quarter
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (hapticsEnabled) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
                     }
                     onScrubMinute(min)
                 },
                 valueRange = 0f..1439f,
-                modifier = Modifier.fillMaxWidth().testTag("slider_time_scrub"),
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = "Time of day scrubber"
+                        stateDescription = scrubLabel
+                    }
+                    .testTag("slider_time_scrub"),
                 colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary),
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MetricCell(
                     label = "SUN AZIMUTH",
                     value = Formatters.formatAzimuth(sun.azimuthDeg),
                     tag = "txt_solar_azimuth",
+                    modifier = Modifier.weight(1f),
                 )
                 MetricCell(
                     label = "SUN ALTITUDE",
                     value = Formatters.formatElevation(sun.elevationDeg),
                     tag = "txt_solar_elevation",
+                    modifier = Modifier.weight(1f),
                 )
                 MetricCell(
                     label = "DAYLIGHT",
                     value = Formatters.formatDurationMinutes(snapshot.solarDay.dayLengthMinutes),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -366,12 +405,20 @@ private fun OrbitAndScrubCard(
 }
 
 @Composable
-private fun MetricCell(label: String, value: String, tag: String? = null) {
-    Column {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun MetricCell(label: String, value: String, tag: String? = null, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         Text(
             text = value,
             style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = if (tag != null) Modifier.testTag(tag) else Modifier,
         )
     }
@@ -496,11 +543,15 @@ private fun TimelineRow(label: String, value: String, highlight: Boolean = false
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = value,
             style = MaterialTheme.typography.labelMedium,
             color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
         )
     }
 }

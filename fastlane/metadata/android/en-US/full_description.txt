@@ -1,4 +1,4 @@
-SolarArc is a 100% offline golden hour calculator, sun path tracker compass, and lunar ephemeris instrument for photographers, hikers, and solar planners — with zero ads and no subscription.
+SolarArc is a 100% offline golden hour calculator, sun path tracker compass, and lunar ephemeris instrument for photographers, hikers, and solar planners — with zero ads and no forced sign-up.
 
 Whether you are scouting golden hour light on a remote mountain pass or planning a blue hour photography session in the city, SolarArc computes astronomical solar and lunar trajectories for any date from 1900 to 2100 directly on your device using Jean Meeus and NOAA algorithms.
 
@@ -9,14 +9,15 @@ FREE TIER (100% Offline, Zero Ads, No Sign-Up Wall)
 • Moon Phase & Azimuth Ephemeris Offline: Illuminated moon disk geometry, illumination percentage, lunar age, supermoon alerts, and accurate moonrise/moonset predictions.
 • 570+ World Cities + Custom Pins: Bundled offline database of 570+ major world cities and photography landmarks, plus custom coordinate pins and optional on-device GPS lookup.
 • Glance Home Screen Widget & App Shortcuts: Live countdown to the next Golden Hour or Blue Hour right from your home screen, plus quick launcher shortcuts.
+• Open Data Export: Export daily ephemeris curves to CSV and full app backups to JSON at any time.
 
-PRO PREVIEW TOOLS (Test Free <-> Pro Locally in Settings, No Subscription)
-• Live Camera AR Sun-Path Overlay: Project the hourly sun arc, moon position, and compass horizon markers directly over CameraX preview or the simulated sky starfield.
+SOLARARC PRO (Advanced Photography & Planning Suite)
+• Live CameraX AR Sun-Path Overlay: Project the hourly sun arc, moon position, and compass horizon markers directly over CameraX preview or the simulated sky starfield.
 • Shadow Length & Solar Angle Calculator: Enter any object height to simulate exact shadow length and compass bearing across the day, compare solstice/equinox shadows, and optimize annual/seasonal solar-panel tilt and clear-sky yield.
-• Multi-Location Shoot & Alignment Planner + .ICS Export: Discover exact calendar dates when the sun or moon aligns with a target azimuth bearing (such as urban canyon or peak alignments) and export shoot windows as standard .ICS calendar files.
+• Multi-Location Sun & Moon Alignment Planner + .ICS Export: Discover exact calendar dates when the sun or moon aligns with a target azimuth bearing (such as urban canyon or peak alignments) and export shoot windows as standard .ICS calendar files.
 • Custom Golden Hour & Moonrise Alerts: Schedule configurable offline lead-time reminders per location with WorkManager.
 
-PRIVACY & OPEN SOURCE GUARANTEE
-• Zero ads, zero trackers, and zero mandatory accounts.
-• The FOSS flavor requests zero INTERNET permission and contains zero proprietary SDKs.
-• Export and restore all saved pins, shoot plans, and daily ephemeris curves as open CSV or JSON files at any time.
+PRIVACY & EDITIONS
+• Zero ads, zero trackers, and zero mandatory sign-up walls.
+• The FOSS flavor requests zero INTERNET permission and operates completely offline.
+• The Google Play flavor supports optional Google or Email/Password sign-in for encrypted cloud backup sync of saved locations, shoot plans, and notification rules to an isolated Firestore database, complete with full in-app Delete Account support in Settings.

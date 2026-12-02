@@ -1,0 +1,40 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "tab_today"
+    timeout: 15000
+- tapOn:
+    id: "tab_settings"
+- extendedWaitUntil:
+    visible: "Offline Observatory Vault"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "btn_privacy_policy"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_privacy_policy"
+- extendedWaitUntil:
+    visible: "Offline-First Ephemeris"
+    timeout: 10000
+- tapOn: "Close"
+- scrollUntilVisible:
+    element:
+      id: "btn_open_subscription"
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: "btn_open_subscription"
+- extendedWaitUntil:
+    visible: "Free vs SolarArc Pro"
+    timeout: 10000
+- takeScreenshot: "10-subscription-plans"
+- tapOn:
+    id: "btn_sub_back"

@@ -41,6 +41,7 @@ import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 data class SolarWidgetSnapshot(
     val cityName: String,
@@ -71,10 +72,11 @@ class SolarArcGlanceWidget : GlanceAppWidget() {
         val zone = active?.resolveZoneId() ?: ZoneId.of("America/Los_Angeles")
         val cityName = active?.name ?: "San Francisco"
 
+        val use24h = app?.container?.userPreferences?.preferences?.firstOrNull()?.use24HourTime ?: false
         val now = ZonedDateTime.now(zone)
         val today = SolarEphemerisEngine.calculateDay(now.toLocalDate(), coord, zone)
         val upcoming = SolarEphemerisEngine.nextPhotographicWindow(now, coord)
-        val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+        val timeFmt = DateTimeFormatter.ofPattern(if (use24h) "HH:mm" else "h:mm a", Locale.US)
 
         return SolarWidgetSnapshot(
             cityName = cityName,
@@ -135,21 +137,25 @@ private fun SolarArcWidgetContent(state: SolarWidgetSnapshot) {
         ) {
             Text(
                 text = state.cityName.uppercase(),
+                maxLines = 1,
                 style = TextStyle(color = ColorProvider(gold), fontSize = 11.sp, fontWeight = FontWeight.Bold),
             )
             Spacer(modifier = GlanceModifier.defaultWeight())
             Text(
                 text = state.nextEventTimeLabel,
+                maxLines = 1,
                 style = TextStyle(color = ColorProvider(textMuted), fontSize = 11.sp, fontWeight = FontWeight.Medium),
             )
         }
         Spacer(modifier = GlanceModifier.height(4.dp))
         Text(
             text = state.nextEventLabel,
+            maxLines = 1,
             style = TextStyle(color = ColorProvider(textPrimary), fontSize = 14.sp, fontWeight = FontWeight.Bold),
         )
         Text(
             text = state.countdownLabel,
+            maxLines = 1,
             style = TextStyle(color = ColorProvider(gold), fontSize = 20.sp, fontWeight = FontWeight.Bold),
         )
         Spacer(modifier = GlanceModifier.height(8.dp))

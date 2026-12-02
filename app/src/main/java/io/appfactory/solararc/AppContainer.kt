@@ -16,13 +16,18 @@ import io.appfactory.solararc.platform.EntitlementRepository
 import io.appfactory.solararc.platform.LocalPreviewEntitlementRepository
 import io.appfactory.solararc.platform.PlatformAccountAuthRepository
 
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    private val authRepositoryOverride: AccountAuthRepository? = null,
+) {
     private val appContext = context.applicationContext
 
     val database: SolarArcDatabase by lazy { SolarArcDatabase.create(appContext) }
     val userPreferences: UserPreferencesDataStore by lazy { UserPreferencesDataStore(appContext) }
     val entitlementRepository: EntitlementRepository by lazy { LocalPreviewEntitlementRepository(appContext) }
-    val accountAuthRepository: AccountAuthRepository by lazy { PlatformAccountAuthRepository(appContext) }
+    val accountAuthRepository: AccountAuthRepository by lazy {
+        authRepositoryOverride ?: PlatformAccountAuthRepository(appContext)
+    }
     val worldCityCatalog: WorldCityCatalog by lazy { WorldCityCatalog(appContext) }
     val locationRepository: LocationRepository by lazy { LocationRepository(database.savedLocationDao()) }
     val ephemerisRepository: EphemerisRepository by lazy { EphemerisRepository() }

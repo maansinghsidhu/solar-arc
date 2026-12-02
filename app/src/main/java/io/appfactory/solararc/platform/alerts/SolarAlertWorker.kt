@@ -98,7 +98,8 @@ class SolarAlertWorker(appContext: Context, params: WorkerParameters) : Coroutin
                 .setAutoCancel(true)
                 .build()
 
-        NotificationManagerCompat.from(applicationContext).notify(NOTIFICATION_ID, notification)
+        val notifId = NOTIFICATION_ID + (("$locationName|$eventLabel").hashCode() and 0x0FFF)
+        NotificationManagerCompat.from(applicationContext).notify(notifId, notification)
     }
 
     companion object {

@@ -1,6 +1,7 @@
 Initial v1.0.0 release of SolarArc:
 - 100% offline NOAA/Jean Meeus solar & lunar ephemeris (1900–2100)
-- 24h orbital sun-arc scrubber, golden/blue hour countdown & moon phase disk
-- 2D astrolabe compass dial with WMM2025 geomagnetic declination
-- Bundled 574 world cities + custom pins + Glance countdown widget & App Shortcuts
-- Pro Preview tools: CameraX AR sky-arc overlay, shadow & solar-panel tilt optimizer, alignment planner (.ICS export), and custom offline alerts
+- 24h sun-arc scrubber, golden/blue hour countdown & moon phase disk
+- 2D astrolabe compass dial with WMM2025 declination
+- 574 world cities + custom pins + Glance widget & App Shortcuts
+- Pro suite: AR sky-arc overlay, shadow & solar-panel tilt optimizer, .ICS alignment planner, and custom alerts
+- Zero ads, zero trackers, 100% local privacy
