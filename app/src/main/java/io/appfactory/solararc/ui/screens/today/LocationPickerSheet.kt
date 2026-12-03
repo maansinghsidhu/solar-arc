@@ -51,11 +51,13 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.SavedLocation
 import io.appfactory.solararc.data.model.WorldCity
 import io.appfactory.solararc.platform.GpsLocationHelper
@@ -154,14 +156,16 @@ private fun LocationSheetBody(
             .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = "Observatory Locations", style = MaterialTheme.typography.headlineMedium)
+        Text(text = stringResource(R.string.loc_sheet_title), style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth().testTag("input_city_search"),
             singleLine = true,
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search cities") },
-            placeholder = { Text("Search 570+ world cities...") },
+            leadingIcon = {
+                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.loc_cd_search))
+            },
+            placeholder = { Text(stringResource(R.string.loc_search_placeholder)) },
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
@@ -170,7 +174,7 @@ private fun LocationSheetBody(
             ) {
                 Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Device GPS", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.loc_btn_gps), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = onOpenCustomDialog,
@@ -178,7 +182,7 @@ private fun LocationSheetBody(
             ) {
                 Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Custom Pin", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.loc_btn_custom_pin), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         LocationListPanel(
@@ -210,7 +214,7 @@ private fun LocationListPanel(
         if (searchQuery.isBlank()) {
             item {
                 Text(
-                    text = "SAVED PINS (${locations.size})",
+                    text = stringResource(R.string.loc_section_saved_pins, locations.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -230,7 +234,12 @@ private fun LocationListPanel(
         }
         item {
             Text(
-                text = if (searchQuery.isBlank()) "WORLD CITY CATALOG" else "MATCHES (${searchResults.size})",
+                text =
+                if (searchQuery.isBlank()) {
+                    stringResource(R.string.loc_section_world_catalog)
+                } else {
+                    stringResource(R.string.loc_section_matches, searchResults.size)
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
@@ -279,12 +288,15 @@ private fun SavedPinRow(location: SavedLocation, canDelete: Boolean, onSelect: (
             if (location.isActive) {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "Active location",
+                    contentDescription = stringResource(R.string.loc_cd_active),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             } else if (canDelete) {
                 IconButton(onClick = onDelete) {
-                    Icon(imageVector = Icons.Rounded.DeleteOutline, contentDescription = "Delete pin")
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = stringResource(R.string.loc_cd_delete_pin),
+                    )
                 }
             }
         }
@@ -322,7 +334,7 @@ private fun WorldCityRow(city: WorldCity, onClick: () -> Unit) {
                 )
             }
             Text(
-                text = "PIN",
+                text = stringResource(R.string.loc_badge_pin),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -332,6 +344,7 @@ private fun WorldCityRow(city: WorldCity, onClick: () -> Unit) {
 
 @Composable
 private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     var name by rememberSaveable { mutableStateOf("") }
     var latText by rememberSaveable { mutableStateOf("45.5152") }
     var lonText by rememberSaveable { mutableStateOf("-122.6784") }
@@ -339,7 +352,7 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Coordinate Pin") },
+        title = { Text(stringResource(R.string.loc_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -348,20 +361,20 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Location Name") },
+                    label = { Text(stringResource(R.string.loc_field_name)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = latText,
                     onValueChange = { latText = it },
-                    label = { Text("Latitude (-90 to 90)") },
+                    label = { Text(stringResource(R.string.loc_field_lat)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = lonText,
                     onValueChange = { lonText = it },
-                    label = { Text("Longitude (-180 to 180)") },
+                    label = { Text(stringResource(R.string.loc_field_lon)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
                 )
@@ -376,15 +389,20 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                     val lat = latText.trim().toDoubleOrNull()
                     val lon = lonText.trim().toDoubleOrNull()
                     if (!isValidCoordinate(lat, lon)) {
-                        errorMsg = "Enter valid lat (-90..90) and lon (-180..180)."
+                        errorMsg = context.getString(R.string.loc_error_invalid_coords)
                     } else {
-                        onConfirm(name.ifBlank { "Custom Pin" }, lat!!, lon!!, "")
+                        onConfirm(
+                            name.ifBlank { context.getString(R.string.loc_default_custom_name) },
+                            lat!!,
+                            lon!!,
+                            "",
+                        )
                     }
                 },
-            ) { Text("Save Pin") }
+            ) { Text(stringResource(R.string.loc_btn_save_pin)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

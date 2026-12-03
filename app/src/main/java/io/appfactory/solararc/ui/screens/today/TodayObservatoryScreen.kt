@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.WbSunny
@@ -45,11 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.repository.EphemerisSnapshot
 import io.appfactory.solararc.domain.math.SolarEphemerisEngine
 import io.appfactory.solararc.domain.model.LunarDaySummary
@@ -108,7 +110,10 @@ fun TodayObservatoryScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        Text("Computing solar & lunar ephemeris...", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.today_computing_ephemeris),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
                 }
             }
@@ -175,13 +180,13 @@ private fun ObservatoryHeader(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.LocationOn,
-                        contentDescription = "Select location",
+                        contentDescription = stringResource(R.string.today_cd_select_location),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = snapshot?.location?.name ?: "Loading...",
+                        text = snapshot?.location?.name ?: stringResource(R.string.today_loading),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -205,14 +210,20 @@ private fun ObservatoryHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             IconButton(onClick = onPrevDay, modifier = Modifier.testTag("btn_prev_day")) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous day")
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.today_cd_prev_day),
+                )
             }
             AssistChip(
                 onClick = onOpenDatePicker,
                 label = { Text(Formatters.formatDate(selectedDate), style = MaterialTheme.typography.labelLarge) },
             )
             IconButton(onClick = onNextDay, modifier = Modifier.testTag("btn_next_day")) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next day")
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.today_cd_next_day),
+                )
             }
         }
     }
@@ -224,16 +235,15 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
     val next = snapshot.nextPhotographicEvent
     val phase = SolarEphemerisEngine.classifyPhase(snapshot.activeSolarPosition.trueElevationDeg)
 
+    val eventLabel = next?.let { stringResource(it.eventType.labelRes) }
+        ?: stringResource(R.string.today_solar_polar_cycle)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -243,27 +253,19 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.WbTwilight,
-                        contentDescription = null,
-                        tint = extras.solarGold,
-                        modifier = Modifier.size(18.dp),
-                    )
+                    Icon(Icons.Rounded.WbTwilight, null, tint = extras.solarGold, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = next?.label ?: "Solar Polar Cycle",
+                        text = eventLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = extras.solarGold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                ) {
+                Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.primaryContainer) {
                     Text(
-                        text = phase.displayLabel.uppercase(),
+                        text = stringResource(phase.displayLabelRes).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         maxLines = 1,
@@ -283,8 +285,13 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
                     label = "countdown",
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 ) { secs ->
+                    val countdownText = if (next != null) {
+                        stringResource(R.string.today_countdown_in, Formatters.formatCountdown(secs))
+                    } else {
+                        stringResource(R.string.today_no_horizon_cross)
+                    }
                     Text(
-                        text = if (next != null) "in ${Formatters.formatCountdown(secs)}" else "No Horizon Cross",
+                        text = countdownText,
                         style = MaterialTheme.typography.headlineLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -316,6 +323,7 @@ private fun OrbitAndScrubCard(
     val sun = snapshot.activeSolarPosition
     val moon = snapshot.activeLunarPosition
     val scrubLabel = Formatters.formatMinuteOfDay(scrubMinuteOfDay, use24h)
+    val scrubberCd = stringResource(R.string.today_cd_time_scrubber)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -350,7 +358,7 @@ private fun OrbitAndScrubCard(
                 Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = "Time of day scrubber"
+                        contentDescription = scrubberCd
                         stateDescription = scrubLabel
                     }
                     .testTag("slider_time_scrub"),
@@ -382,7 +390,11 @@ private fun OrbitCardHeaderRow(scrubLabel: String, isLiveNow: Boolean, onJumpNow
             )
         }
         TextButton(onClick = onJumpNow, modifier = Modifier.testTag("btn_jump_now")) {
-            Text(if (isLiveNow) "LIVE" else "Jump to Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(if (isLiveNow) R.string.today_live else R.string.today_jump_to_now),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -394,19 +406,19 @@ private fun OrbitMetricsFooter(sunAzimuthDeg: Double, sunElevationDeg: Double, d
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MetricCell(
-            label = "SUN AZIMUTH",
+            label = stringResource(R.string.today_metric_sun_azimuth),
             value = Formatters.formatAzimuth(sunAzimuthDeg),
             tag = "txt_solar_azimuth",
             modifier = Modifier.weight(1f),
         )
         MetricCell(
-            label = "SUN ALTITUDE",
+            label = stringResource(R.string.today_metric_sun_altitude),
             value = Formatters.formatElevation(sunElevationDeg),
             tag = "txt_solar_elevation",
             modifier = Modifier.weight(1f),
         )
         MetricCell(
-            label = "DAYLIGHT",
+            label = stringResource(R.string.today_metric_daylight),
             value = Formatters.formatDurationMinutes(dayLengthMinutes),
             modifier = Modifier.weight(1f),
         )
@@ -452,37 +464,55 @@ private fun SolarTimelineCard(solarDay: SolarDaySummary, use24h: Boolean) {
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("Photographic Light & Twilights", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.today_card_twilights), style = MaterialTheme.typography.titleMedium)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            TimelineRow("Astronomical Dawn", Formatters.formatTime(solarDay.astronomicalDawn, use24h))
-            TimelineRow("Nautical Dawn", Formatters.formatTime(solarDay.nauticalDawn, use24h))
-            TimelineRow("Morning Blue Hour", formatWindow(solarDay.blueHourMorning, use24h))
             TimelineRow(
-                "Morning Golden Hour",
+                stringResource(R.string.event_astronomical_dawn),
+                Formatters.formatTime(solarDay.astronomicalDawn, use24h),
+            )
+            TimelineRow(
+                stringResource(R.string.event_nautical_dawn),
+                Formatters.formatTime(solarDay.nauticalDawn, use24h),
+            )
+            TimelineRow(
+                stringResource(R.string.event_blue_hour_morning),
+                formatWindow(solarDay.blueHourMorning, use24h),
+            )
+            TimelineRow(
+                stringResource(R.string.event_golden_hour_morning),
                 formatWindow(solarDay.goldenHourMorning, use24h),
                 highlight = true,
             )
             TimelineRow(
-                "Sunrise",
+                stringResource(R.string.event_sunrise),
                 formatTimeWithAzimuth(solarDay.sunrise, solarDay.sunriseAzimuthDeg, use24h),
             )
             val noonSummary =
                 "${Formatters.formatTime(solarDay.solarNoon, use24h)} " +
                     "(${Formatters.formatElevation(solarDay.solarNoonElevationDeg)})"
-            TimelineRow("Solar Noon", noonSummary)
+            TimelineRow(stringResource(R.string.event_solar_noon), noonSummary)
             TimelineRow(
-                "Evening Golden Hour",
+                stringResource(R.string.event_golden_hour_evening),
                 formatWindow(solarDay.goldenHourEvening, use24h),
                 highlight = true,
             )
             TimelineRow(
-                "Sunset",
+                stringResource(R.string.event_sunset),
                 formatTimeWithAzimuth(solarDay.sunset, solarDay.sunsetAzimuthDeg, use24h),
             )
-            TimelineRow("Evening Blue Hour", formatWindow(solarDay.blueHourEvening, use24h))
-            TimelineRow("Nautical Dusk", Formatters.formatTime(solarDay.nauticalDusk, use24h))
-            TimelineRow("Astronomical Dusk", Formatters.formatTime(solarDay.astronomicalDusk, use24h))
+            TimelineRow(
+                stringResource(R.string.event_blue_hour_evening),
+                formatWindow(solarDay.blueHourEvening, use24h),
+            )
+            TimelineRow(
+                stringResource(R.string.event_nautical_dusk),
+                Formatters.formatTime(solarDay.nauticalDusk, use24h),
+            )
+            TimelineRow(
+                stringResource(R.string.event_astronomical_dusk),
+                Formatters.formatTime(solarDay.astronomicalDusk, use24h),
+            )
         }
     }
 }
@@ -510,9 +540,14 @@ private fun LunarObservatoryCard(lunarDay: LunarDaySummary, use24h: Boolean) {
                     modifier = Modifier.size(48.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(moon.phaseType.displayLabel, style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(moon.phaseType.displayLabelRes), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "${moon.illuminationPercent}% illuminated · Day ${"%.1f".format(moon.lunarAgeDays)}",
+                        text =
+                        stringResource(
+                            R.string.today_lunar_illumination_day,
+                            moon.illuminationPercent,
+                            "%.1f".format(moon.lunarAgeDays),
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -523,7 +558,7 @@ private fun LunarObservatoryCard(lunarDay: LunarDaySummary, use24h: Boolean) {
                         color = MaterialTheme.colorScheme.secondaryContainer,
                     ) {
                         Text(
-                            text = "SUPERMOON",
+                            text = stringResource(R.string.today_supermoon_badge),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -532,11 +567,17 @@ private fun LunarObservatoryCard(lunarDay: LunarDaySummary, use24h: Boolean) {
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            TimelineRow("Moonrise", formatTimeWithAzimuth(lunarDay.moonrise, lunarDay.moonriseAzimuthDeg, use24h))
-            TimelineRow("Moonset", formatTimeWithAzimuth(lunarDay.moonset, lunarDay.moonsetAzimuthDeg, use24h))
+            TimelineRow(
+                stringResource(R.string.event_moonrise),
+                formatTimeWithAzimuth(lunarDay.moonrise, lunarDay.moonriseAzimuthDeg, use24h),
+            )
+            TimelineRow(
+                stringResource(R.string.event_moonset),
+                formatTimeWithAzimuth(lunarDay.moonset, lunarDay.moonsetAzimuthDeg, use24h),
+            )
             val moonPosStr =
                 "${Formatters.formatAzimuth(moon.azimuthDeg)} · ${Formatters.formatElevation(moon.elevationDeg)}"
-            TimelineRow("Moon Azimuth / Alt", moonPosStr)
+            TimelineRow(stringResource(R.string.today_moon_az_alt), moonPosStr)
         }
     }
 }
@@ -594,10 +635,10 @@ private fun SolarDatePickerDialog(initialDate: LocalDate, onDateSelected: (Local
                     val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                     onDateSelected(picked)
                 },
-            ) { Text("Select") }
+            ) { Text(stringResource(R.string.action_select)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     ) {
         DatePicker(state = state)

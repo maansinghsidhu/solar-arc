@@ -1,5 +1,7 @@
 package io.appfactory.solararc.data.model
 
+import androidx.annotation.StringRes
+import io.appfactory.solararc.R
 import io.appfactory.solararc.domain.math.CelestialBodyFilter
 import io.appfactory.solararc.domain.model.GeoCoordinate
 import io.appfactory.solararc.domain.model.SolarEventType
@@ -90,6 +92,23 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"),
     DARK("Observatory Dark"),
     LIGHT("Parchment Light"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            SYSTEM -> R.string.theme_system
+            DARK -> R.string.theme_dark
+            LIGHT -> R.string.theme_light
+        }
+
+    @get:StringRes
+    val chipLabelRes: Int
+        get() = when (this) {
+            SYSTEM -> R.string.theme_chip_system
+            DARK -> R.string.theme_chip_dark
+            LIGHT -> R.string.theme_chip_light
+        }
 }
 
 data class UserPreferences(

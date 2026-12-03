@@ -1,5 +1,6 @@
 package io.appfactory.solararc
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,11 +9,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.appfactory.solararc.platform.AppLocaleManager
 import io.appfactory.solararc.ui.AppRoot
 import io.appfactory.solararc.ui.SolarArcTab
 
 class MainActivity : ComponentActivity() {
     private var requestedTab by mutableStateOf(SolarArcTab.TODAY)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.ShootPlan
 import io.appfactory.solararc.data.repository.ScheduledAlertPreview
 import io.appfactory.solararc.domain.math.CelestialBodyFilter
@@ -113,7 +115,7 @@ fun ToolsStudioScreen(
                 if (isPro && state.savedPlans.isNotEmpty()) {
                     item {
                         Text(
-                            text = "SAVED SHOOT PLANS",
+                            text = stringResource(R.string.tools_section_saved_plans),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -155,7 +157,7 @@ private fun ToolsSubTabRow(activeTab: ToolsSubTab, onSelect: (ToolsSubTab) -> Un
             FilterChip(
                 selected = activeTab == tab,
                 onClick = { onSelect(tab) },
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.weight(1f).testTag(tag),
             )
         }
@@ -179,10 +181,10 @@ private fun SavedPlanRow(plan: ShootPlan, onExport: () -> Unit, onDelete: () -> 
                 )
             }
             IconButton(onClick = onExport) {
-                Icon(Icons.Rounded.CalendarMonth, contentDescription = "Export .ICS")
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = stringResource(R.string.tools_cd_export_ics))
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete plan")
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.tools_cd_delete_plan))
             }
         }
     }
@@ -202,16 +204,16 @@ private fun ProStudioBanner(subTab: ToolsSubTab, onEnablePro: () -> Unit) {
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(feature.title, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(feature.titleRes), style = MaterialTheme.typography.titleMedium)
             Text(
-                text = feature.summary,
+                text = stringResource(feature.summaryRes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onEnablePro, modifier = Modifier.testTag("btn_tools_enable_pro")) {
                 Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Unlock Pro Preview")
+                Text(stringResource(R.string.tools_btn_unlock_pro))
             }
         }
     }
@@ -253,7 +255,8 @@ private fun ShadowSimulatorCard(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Object Shadow Simulator", style = MaterialTheme.typography.titleLarge)
+            val shadowTimeCd = stringResource(R.string.tools_cd_shadow_time)
+            Text(stringResource(R.string.tools_shadow_title), style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
                 value = heightText,
                 onValueChange = { raw ->
@@ -262,11 +265,17 @@ private fun ShadowSimulatorCard(
                         onUpdateShadow(if (useMetric) it else it / 3.28084, null)
                     }
                 },
-                label = { Text(if (useMetric) "Object Height (meters)" else "Object Height (feet)") },
+                label = {
+                    Text(
+                        stringResource(
+                            if (useMetric) R.string.tools_shadow_height_meters else R.string.tools_shadow_height_feet,
+                        ),
+                    )
+                },
                 isError = isPro && isHeightInvalid,
                 supportingText =
                 if (isPro && isHeightInvalid) {
-                    { Text("Enter a positive height (e.g. 2.0)") }
+                    { Text(stringResource(R.string.tools_shadow_height_error)) }
                 } else {
                     null
                 },
@@ -275,7 +284,10 @@ private fun ShadowSimulatorCard(
                 enabled = isPro,
                 modifier = Modifier.fillMaxWidth().testTag("input_object_height"),
             )
-            Text(text = "Evaluation Time: $evalTime", style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = stringResource(R.string.tools_shadow_eval_time, evalTime),
+                style = MaterialTheme.typography.labelLarge,
+            )
             Slider(
                 value = state.shadowMinuteOfDay.toFloat(),
                 onValueChange = { if (isPro) onUpdateShadow(null, it.roundToInt()) },
@@ -285,7 +297,7 @@ private fun ShadowSimulatorCard(
                 Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = "Shadow evaluation time"
+                        contentDescription = shadowTimeCd
                         stateDescription = evalTime
                     }
                     .testTag("slider_shadow_time"),
@@ -317,16 +329,21 @@ private fun ShadowMetricsFooter(
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
             Text(
-                text = "SHADOW LENGTH",
+                text = stringResource(R.string.tools_metric_shadow_length),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val shadowVal = if (isPro) Formatters.formatLength(shadowLengthMeters, useMetric) else "Pro Preview"
+            val shadowVal =
+                if (isPro) {
+                    Formatters.formatLength(shadowLengthMeters, useMetric)
+                } else {
+                    stringResource(R.string.tools_pro_preview_placeholder)
+                }
             Text(text = shadowVal, style = TabularMetricStyle)
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = "SHADOW BEARING",
+                text = stringResource(R.string.tools_metric_shadow_bearing),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -338,6 +355,10 @@ private fun ShadowMetricsFooter(
 @Composable
 private fun PanelOptimizerCard(panel: SolarPanelRecommendation) {
     val seasonalStr = "${panel.optimalSummerTiltDeg.roundToInt()}° / ${panel.optimalWinterTiltDeg.roundToInt()}°"
+    val facingLabel =
+        stringResource(
+            if (panel.recommendedAzimuthDeg >= 90.0) R.string.panel_facing_south else R.string.panel_facing_north,
+        )
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -347,14 +368,23 @@ private fun PanelOptimizerCard(panel: SolarPanelRecommendation) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.SolarPower, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
-                Text("Solar-Panel Tilt Optimizer", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.tools_panel_title), style = MaterialTheme.typography.titleMedium)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ToolKeyValue("Recommended Facing", panel.cardinalDirectionLabel)
-            ToolKeyValue("Annual Fixed Tilt", "${panel.optimalAnnualTiltDeg.roundToInt()}°")
-            ToolKeyValue("Today Noon Tilt", "${panel.optimalTodayNoonTiltDeg.roundToInt()}°")
-            ToolKeyValue("Summer / Winter", seasonalStr)
-            ToolKeyValue("Clear-Sky Yield Est.", "${"%.1f".format(panel.estimatedDailyClearSkyKwhPerSqM)} kWh/m²")
+            ToolKeyValue(stringResource(R.string.tools_panel_facing), facingLabel)
+            ToolKeyValue(
+                stringResource(R.string.tools_panel_annual_tilt),
+                "${panel.optimalAnnualTiltDeg.roundToInt()}°",
+            )
+            ToolKeyValue(
+                stringResource(R.string.tools_panel_today_tilt),
+                "${panel.optimalTodayNoonTiltDeg.roundToInt()}°",
+            )
+            ToolKeyValue(stringResource(R.string.tools_panel_summer_winter), seasonalStr)
+            ToolKeyValue(
+                stringResource(R.string.tools_panel_clear_sky_yield),
+                stringResource(R.string.tools_panel_yield_unit, "%.1f".format(panel.estimatedDailyClearSkyKwhPerSqM)),
+            )
         }
     }
 }
@@ -367,10 +397,10 @@ private fun SeasonalShadowCard(rows: List<SeasonalShadowComparison>, useMetric: 
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Seasonal Noon Shadow Comparison", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.tools_seasonal_title), style = MaterialTheme.typography.titleMedium)
             rows.forEach { row ->
                 ToolKeyValue(
-                    label = "${row.seasonLabel} (${Formatters.formatShortDate(row.date)})",
+                    label = "${stringResource(row.seasonType.labelRes)} (${Formatters.formatShortDate(row.date)})",
                     value = Formatters.formatLength(row.solarNoonShadowMeters, useMetric),
                 )
             }
@@ -395,11 +425,11 @@ private fun AlignmentPlannerSection(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Sun & Moon Alignment Planner", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.tools_alignment_title), style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
                 value = state.targetTitleInput,
                 onValueChange = { onUpdateAlignment(null, it, null) },
-                label = { Text("Shoot Name") },
+                label = { Text(stringResource(R.string.tools_alignment_shoot_name)) },
                 singleLine = true,
                 enabled = isPro,
                 modifier = Modifier.fillMaxWidth(),
@@ -407,11 +437,11 @@ private fun AlignmentPlannerSection(
             OutlinedTextField(
                 value = state.targetAzimuthInput,
                 onValueChange = { onUpdateAlignment(it, null, null) },
-                label = { Text("Target Azimuth (0–359°)") },
+                label = { Text(stringResource(R.string.tools_alignment_target_az)) },
                 isError = isPro && azimuthInvalid,
                 supportingText =
                 if (isPro && azimuthInvalid) {
-                    { Text("Enter a bearing between 0 and 359.9°") }
+                    { Text(stringResource(R.string.tools_alignment_target_az_error)) }
                 } else {
                     null
                 },
@@ -431,7 +461,7 @@ private fun AlignmentPlannerSection(
             state.alignmentResults.take(8).forEach { match ->
                 val tStr = Formatters.formatTime(match.exactTime, state.preferences.use24HourTime)
                 ToolKeyValue(
-                    label = "${match.body.name} · ${Formatters.formatShortDate(match.date)}",
+                    label = "${stringResource(match.body.labelRes)} · ${Formatters.formatShortDate(match.date)}",
                     value = "$tStr (${match.azimuthDeg.roundToInt()}°)",
                 )
             }
@@ -450,12 +480,18 @@ private fun AlignmentChipsGroup(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        listOf("East 90°" to "90", "West 270°" to "270", "NYC 299°" to "299").forEach { (label, az) ->
+        val presets =
+            listOf(
+                R.string.tools_preset_east to "90",
+                R.string.tools_preset_west to "270",
+                R.string.tools_preset_nyc to "299",
+            )
+        presets.forEach { (labelRes, az) ->
             FilterChip(
                 selected = state.targetAzimuthInput == az,
                 onClick = { onUpdateAlignment(az, null, null) },
                 enabled = isPro,
-                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -468,7 +504,7 @@ private fun AlignmentChipsGroup(
                 selected = state.bodyFilter == filter,
                 onClick = { onUpdateAlignment(null, null, filter) },
                 enabled = isPro,
-                label = { Text(filter.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(filter.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -490,7 +526,7 @@ private fun AlignmentActionsRow(
         ) {
             Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Find & Save", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.tools_btn_find_save), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = onExportIcs,
@@ -499,7 +535,7 @@ private fun AlignmentActionsRow(
         ) {
             Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(".ICS")
+            Text(stringResource(R.string.tools_btn_ics))
         }
     }
 }
@@ -532,6 +568,16 @@ private fun AlertsSection(
     }
 }
 
+private val ALERT_CHIP_EVENTS =
+    listOf(
+        SolarEventType.GOLDEN_HOUR_EVENING_START,
+        SolarEventType.GOLDEN_HOUR_MORNING_START,
+        SolarEventType.BLUE_HOUR_EVENING_START,
+        SolarEventType.SUNRISE,
+        SolarEventType.SUNSET,
+        SolarEventType.MOONRISE,
+    )
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AlertConfiguratorCard(
@@ -546,46 +592,43 @@ private fun AlertConfiguratorCard(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) onSaveAlert() else onAlertPermissionDenied()
         }
-    val alertEvents =
-        listOf(
-            SolarEventType.GOLDEN_HOUR_EVENING_START,
-            SolarEventType.GOLDEN_HOUR_MORNING_START,
-            SolarEventType.BLUE_HOUR_EVENING_START,
-            SolarEventType.SUNRISE,
-            SolarEventType.SUNSET,
-            SolarEventType.MOONRISE,
-        )
-
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Custom Golden Hour & Moonrise Alerts", style = MaterialTheme.typography.titleLarge)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                alertEvents.forEach { ev ->
+            Text(stringResource(R.string.tools_alerts_title), style = MaterialTheme.typography.titleLarge)
+            val vGap = Arrangement.spacedBy(4.dp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = vGap) {
+                ALERT_CHIP_EVENTS.forEach { ev ->
                     FilterChip(
                         selected = state.selectedAlertEvent == ev,
                         onClick = { onConfigureAlert(ev, null) },
                         enabled = isPro,
-                        label = { Text(shortAlertChipLabel(ev), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = {
+                            Text(
+                                stringResource(ev.shortChipLabelRes),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                     )
                 }
             }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = vGap) {
                 listOf(10, 20, 30, 45).forEach { mins ->
                     FilterChip(
                         selected = state.selectedLeadMinutes == mins,
                         onClick = { onConfigureAlert(null, mins) },
                         enabled = isPro,
-                        label = { Text("${mins}m lead", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = {
+                            Text(
+                                stringResource(R.string.tools_alert_lead_chip, mins),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                     )
                 }
             }
@@ -603,20 +646,17 @@ private fun AlertConfiguratorCard(
                 Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Schedule Rule for ${state.activeLocation?.name ?: "Location"}",
+                    text =
+                    stringResource(
+                        R.string.tools_alert_schedule_btn,
+                        state.activeLocation?.name ?: stringResource(R.string.tools_alert_default_loc),
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
-}
-
-private fun shortAlertChipLabel(eventType: SolarEventType): String = when (eventType) {
-    SolarEventType.GOLDEN_HOUR_EVENING_START -> "Eve Golden"
-    SolarEventType.GOLDEN_HOUR_MORNING_START -> "Morn Golden"
-    SolarEventType.BLUE_HOUR_EVENING_START -> "Eve Blue"
-    else -> eventType.label
 }
 
 @Composable
@@ -635,18 +675,23 @@ private fun AlertRuleRow(
         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${preview.rule.eventType.label} (${preview.rule.leadMinutes}m before)",
+                    text =
+                    stringResource(
+                        R.string.tools_alert_rule_title,
+                        stringResource(preview.rule.eventType.labelRes),
+                        preview.rule.leadMinutes,
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "${preview.rule.locationName} · Next: $nextStr",
+                    text = stringResource(R.string.tools_alert_rule_next, preview.rule.locationName, nextStr),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Switch(checked = preview.rule.enabled, onCheckedChange = onToggle)
             IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete alert")
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.tools_cd_delete_alert))
             }
         }
     }

@@ -1,0 +1,23 @@
+O SolarArc é uma calculadora de hora dourada, bússola de trajetória solar e instrumento de efemérides lunares 100% offline para fotógrafos, trilheiros e planejadores solares — com zero anúncios e sem cadastro obrigatório.
+
+Esteja você planejando fotos na hora dourada em uma montanha isolada ou uma sessão na hora azul na cidade, o SolarArc calcula trajetórias solares e lunares para qualquer data de 1900 a 2100 diretamente no seu aparelho usando algoritmos da NOAA e de Jean Meeus.
+
+NÍVEL GRATUITO (100% Offline, Zero Anúncios, Sem Barreira de Login)
+• Calculadora de Hora Dourada Offline: Horários exatos de hora dourada da manhã e da tarde, hora azul, nascer e pôr do sol, meio-dia solar e crepúsculos civil, náutico e astronômico.
+• Bússola Astrolábio 2D para Android: Bússola interativa exibindo azimute e elevação do sol e da lua em tempo real, direções de nascer/pôr do sol e declinação geomagnética WMM2025.
+• Arco Interativo de 24 Horas: Deslize suavemente pelas 24 horas no gráfico orbital de elevação com resposta tátil a cada 15 minutos.
+• Fases da Lua e Efemérides Offline: Disco lunar iluminado geometricamente, porcentagem de iluminação, idade lunar, avisos de superlua e previsões de nascer e pôr da lua.
+• Mais de 570 Cidades Mundiais + Pinos Manuais: Catálogo offline com mais de 570 cidades e marcos fotográficos, além de pinos por coordenadas e GPS opcional.
+• Widget Glance e Atalhos: Contagem regressiva ao vivo para a próxima Hora Dourada ou Azul direto na tela inicial.
+• Exportação Aberta de Dados: Exporte curvas diárias em CSV e backups completos em JSON a qualquer momento.
+
+SOLARARC PRO (Suíte Avançada de Fotografia e Planejamento)
+• Sobreposição AR CameraX ao Vivo: Projete o arco solar por hora, a posição da lua e marcadores cardeais sobre a câmera ao vivo ou o simulador de céu estrelado.
+• Calculadora de Sombras e Inclinação Solar: Informe a altura de qualquer objeto para simular comprimento e direção da sombra, comparar solstícios/equinócios e otimizar a inclinação de painéis solares.
+• Planejador de Alinhamento Sol & Lua + Exportação .ICS: Descubra datas exatas em que o sol ou a lua se alinham com um azimute alvo e exporte janelas em formato de calendário .ICS.
+• Alertas Personalizados de Hora Dourada e Lua: Agende lembretes offline com antecedência configurável por local via WorkManager.
+
+PRIVACIDADE E EDIÇÕES
+• Zero anúncios, zero rastreadores e zero cadastro obrigatório.
+• A edição FOSS não solicita permissão INTERNET e opera totalmente offline.
+• A edição Google Play oferece login opcional com Google ou E-mail/Senha para backup criptografado no Firestore, com exclusão completa de conta em Ajustes.

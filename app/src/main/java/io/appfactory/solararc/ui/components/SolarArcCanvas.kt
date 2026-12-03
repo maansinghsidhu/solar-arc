@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.solararc.R
 import io.appfactory.solararc.domain.model.LunarPathPoint
 import io.appfactory.solararc.domain.model.SolarPathPoint
 import io.appfactory.solararc.ui.theme.LocalSolarArcExtras
@@ -53,13 +55,14 @@ fun SolarArcOrbitCanvas(
     val surfaceMuted = MaterialTheme.colorScheme.onSurfaceVariant
     val surfaceBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
     val textMeasurer = rememberTextMeasurer()
+    val chartDesc = stringResource(R.string.cd_orbit_chart)
 
     Canvas(
         modifier =
         modifier
             .fillMaxWidth()
             .height(196.dp)
-            .semantics { contentDescription = "24 hour solar and lunar elevation arc chart" },
+            .semantics { contentDescription = chartDesc },
     ) {
         val leftPad = 30.dp.toPx()
         val rightPad = 14.dp.toPx()
@@ -219,8 +222,9 @@ private fun DrawScope.drawAxisLabels(textMeasurer: TextMeasurer, labelColor: Col
 fun MoonPhaseDiskCanvas(illuminationFraction: Double, elongationDeg: Double, modifier: Modifier = Modifier) {
     val extras = LocalSolarArcExtras.current
     val darkShadow = MaterialTheme.colorScheme.surfaceVariant
+    val diskDesc = stringResource(R.string.cd_moon_disk)
     Canvas(
-        modifier = modifier.semantics { contentDescription = "Lunar phase illumination disk" },
+        modifier = modifier.semantics { contentDescription = diskDesc },
     ) {
         val radius = size.minDimension / 2f
         val center = Offset(size.width / 2f, size.height / 2f)

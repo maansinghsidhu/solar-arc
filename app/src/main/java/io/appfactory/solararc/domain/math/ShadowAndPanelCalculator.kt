@@ -1,5 +1,7 @@
 package io.appfactory.solararc.domain.math
 
+import androidx.annotation.StringRes
+import io.appfactory.solararc.R
 import io.appfactory.solararc.domain.model.GeoCoordinate
 import java.time.LocalDate
 import java.time.ZoneId
@@ -23,6 +25,23 @@ data class ShadowResult(
     val isGrazingHorizon: Boolean,
 )
 
+enum class SeasonReference {
+    SELECTED_DATE,
+    MARCH_EQUINOX,
+    JUNE_SOLSTICE,
+    DECEMBER_SOLSTICE,
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            SELECTED_DATE -> R.string.season_selected_date
+            MARCH_EQUINOX -> R.string.season_march_equinox
+            JUNE_SOLSTICE -> R.string.season_june_solstice
+            DECEMBER_SOLSTICE -> R.string.season_december_solstice
+        }
+}
+
 data class SeasonalShadowComparison(
     val seasonLabel: String,
     val date: LocalDate,
@@ -30,6 +49,7 @@ data class SeasonalShadowComparison(
     val solarNoonShadowMeters: Double?,
     val morningShadowMeters: Double?,
     val afternoonShadowMeters: Double?,
+    val seasonType: SeasonReference = SeasonReference.SELECTED_DATE,
 )
 
 data class SolarPanelRecommendation(
@@ -92,12 +112,12 @@ object ShadowAndPanelCalculator {
     ): List<SeasonalShadowComparison> {
         val year = referenceDate.year
         val dates = listOf(
-            "Selected Date" to referenceDate,
-            "March Equinox" to LocalDate.of(year, 3, 20),
-            "June Solstice" to LocalDate.of(year, 6, 21),
-            "December Solstice" to LocalDate.of(year, 12, 21),
+            Triple(SeasonReference.SELECTED_DATE, "Selected Date", referenceDate),
+            Triple(SeasonReference.MARCH_EQUINOX, "March Equinox", LocalDate.of(year, 3, 20)),
+            Triple(SeasonReference.JUNE_SOLSTICE, "June Solstice", LocalDate.of(year, 6, 21)),
+            Triple(SeasonReference.DECEMBER_SOLSTICE, "December Solstice", LocalDate.of(year, 12, 21)),
         )
-        return dates.map { (label, date) ->
+        return dates.map { (seasonType, label, date) ->
             val summary = SolarEphemerisEngine.calculateDay(date, coordinate, zoneId)
             val noonShadow =
                 calculateShadow(
@@ -120,6 +140,7 @@ object ShadowAndPanelCalculator {
                 solarNoonShadowMeters = noonShadow.shadowLengthMeters,
                 morningShadowMeters = morningLen,
                 afternoonShadowMeters = afternoonLen,
+                seasonType = seasonType,
             )
         }
     }

@@ -1,5 +1,8 @@
 package io.appfactory.solararc.platform
 
+import androidx.annotation.StringRes
+import io.appfactory.solararc.R
+
 enum class ProFeature(val title: String, val summary: String) {
     AR_SKY_OVERLAY(
         title = "Live Camera AR Sun-Path",
@@ -17,6 +20,25 @@ enum class ProFeature(val title: String, val summary: String) {
         title = "Custom Golden Hour & Moonrise Alerts",
         summary = "Schedule configurable offline lead-time reminders per saved location.",
     ),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() = when (this) {
+            AR_SKY_OVERLAY -> R.string.pro_feature_ar_title
+            SHADOW_OPTIMIZER -> R.string.pro_feature_shadow_title
+            ALIGNMENT_PLANNER -> R.string.pro_feature_alignment_title
+            CUSTOM_ALERTS -> R.string.pro_feature_alerts_title
+        }
+
+    @get:StringRes
+    val summaryRes: Int
+        get() = when (this) {
+            AR_SKY_OVERLAY -> R.string.pro_feature_ar_summary
+            SHADOW_OPTIMIZER -> R.string.pro_feature_shadow_summary
+            ALIGNMENT_PLANNER -> R.string.pro_feature_alignment_summary
+            CUSTOM_ALERTS -> R.string.pro_feature_alerts_summary
+        }
 }
 
 object ProFeatureGate {

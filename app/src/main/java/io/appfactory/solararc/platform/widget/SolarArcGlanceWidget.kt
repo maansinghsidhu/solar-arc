@@ -29,6 +29,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.appfactory.solararc.MainActivity
+import io.appfactory.solararc.R
 import io.appfactory.solararc.SolarArcApplication
 import io.appfactory.solararc.data.local.db.SolarArcDatabase
 import io.appfactory.solararc.data.repository.LocationRepository
@@ -80,23 +81,31 @@ class SolarArcGlanceWidget : GlanceAppWidget() {
 
         return SolarWidgetSnapshot(
             cityName = cityName,
-            nextEventLabel = upcoming?.label ?: "Solar Transit",
-            countdownLabel = formatCountdownText(upcoming),
-            nextEventTimeLabel = upcoming?.let { timeFmt.format(it.time) } ?: timeFmt.format(today.solarNoon),
-            sunriseLabel = today.sunrise?.let { timeFmt.format(it) } ?: "--:--",
-            sunsetLabel = today.sunset?.let { timeFmt.format(it) } ?: "--:--",
+            nextEventLabel = upcoming?.let { context.getString(it.eventType.labelRes) }
+                ?: context.getString(R.string.widget_solar_transit),
+            countdownLabel = formatCountdownText(context, upcoming),
+            nextEventTimeLabel = formatWidgetTime(timeFmt, upcoming?.time ?: today.solarNoon),
+            sunriseLabel = context.getString(R.string.widget_rise, formatWidgetTime(timeFmt, today.sunrise)),
+            sunsetLabel = context.getString(R.string.widget_set, formatWidgetTime(timeFmt, today.sunset)),
             daylightProgress = computeDaylightProgress(today, now),
         )
     }
 }
 
-private fun formatCountdownText(upcoming: UpcomingSolarEvent?): String = if (upcoming == null) {
-    "Polar Window"
+private fun formatWidgetTime(formatter: DateTimeFormatter, time: ZonedDateTime?): String =
+    time?.let(formatter::format) ?: "--:--"
+
+private fun formatCountdownText(context: Context, upcoming: UpcomingSolarEvent?): String = if (upcoming == null) {
+    context.getString(R.string.widget_polar_window)
 } else {
     val mins = (upcoming.countdownSeconds / 60L).coerceAtLeast(0L)
     val hrs = mins / 60L
     val remMins = mins % 60L
-    if (hrs > 0) "in ${hrs}h ${remMins}m" else "in ${remMins}m"
+    if (hrs > 0) {
+        context.getString(R.string.widget_countdown_hm, hrs, remMins)
+    } else {
+        context.getString(R.string.widget_countdown_m, remMins)
+    }
 }
 
 private fun computeDaylightProgress(today: SolarDaySummary, now: ZonedDateTime): Float {
@@ -168,12 +177,12 @@ private fun SolarArcWidgetContent(state: SolarWidgetSnapshot) {
         Spacer(modifier = GlanceModifier.height(6.dp))
         Row(modifier = GlanceModifier.fillMaxWidth()) {
             Text(
-                text = "Rise ${state.sunriseLabel}",
+                text = state.sunriseLabel,
                 style = TextStyle(color = ColorProvider(textMuted), fontSize = 11.sp),
             )
             Spacer(modifier = GlanceModifier.defaultWeight())
             Text(
-                text = "Set ${state.sunsetLabel}",
+                text = state.sunsetLabel,
                 style = TextStyle(color = ColorProvider(textMuted), fontSize = 11.sp),
             )
         }

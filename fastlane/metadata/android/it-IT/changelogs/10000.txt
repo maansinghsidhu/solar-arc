@@ -1,0 +1,7 @@
+Prima release v1.0.0 di SolarArc:
+- Effemeridi solari e lunari NOAA/Jean Meeus 100% offline (1900–2100)
+- Cursore arco solare 24h, conto alla rovescia ora d'oro/blu e disco lunare
+- Bussola astrolabio 2D con declinazione geomagnetica WMM2025
+- 574 città mondiali, segnaposti manuali, widget Glance e scorciatoie
+- Suite Pro: livello AR celeste, ottimizzatore ombre/pannelli, pianificatore .ICS e avvisi
+- Zero pubblicità, zero tracciatori, privacy locale totale

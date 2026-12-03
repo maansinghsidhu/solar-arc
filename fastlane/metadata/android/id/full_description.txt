@@ -1,0 +1,23 @@
+SolarArc adalah kalkulator golden hour, kompas lintasan matahari, dan instrumen efemeris bulan 100% offline untuk fotografer, pendaki, dan perencana surya — tanpa iklan dan tanpa paksaan daftar akun.
+
+Baik saat menyurvei cahaya golden hour di pegunungan terpencil maupun merencanakan sesi foto blue hour di kota, SolarArc menghitung lintasan matahari dan bulan untuk tanggal mana pun dari tahun 1900 hingga 2100 langsung di perangkat Anda menggunakan algoritma Jean Meeus dan NOAA.
+
+PAKET GRATIS (100% Offline, Nol Iklan, Tanpa Login Wajib)
+• Kalkulator Golden Hour Offline: Jadwal presisi golden hour pagi & sore, blue hour, matahari terbit, terbenam, tengah hari surya, serta senja sipil, nautis, dan astronomis.
+• Kompas Astrolabe 2D untuk Android: Dial kompas interaktif yang memetakan azimut dan ketinggian matahari & bulan secara real-time, arah terbit/terbenam, serta deklinasi geomagnetik WMM2025.
+• Busur Waktu Interaktif 24 Jam: Geser mulus sepanjang 24 jam dengan umpan balik haptik setiap 15 menit.
+• Fase Bulan & Efemeris Offline: Cakram fase bulan terarsir geometris, persentase iluminasi, umur bulan, tanda supermoon, dan prediksi terbit/terbenam bulan.
+• 570+ Kota Dunia + Pin Kustom: Basis data offline 570+ kota dan markah foto, ditambah pin koordinat manual serta GPS perangkat opsional.
+• Widget Glance & Pintasan Aplikasi: Hitung mundur langsung ke Golden Hour atau Blue Hour berikutnya langsung di layar beranda.
+• Ekspor Data Terbuka: Ekspor kurva harian ke CSV dan cadangan penuh ke JSON kapan saja.
+
+SOLARARC PRO (Suite Fotografi & Perencanaan Lanjutan)
+• Overlay Langit AR CameraX Langsung: Proyeksikan busur matahari per jam, posisi bulan, dan penanda horizon di atas pratinjau kamera atau simulator langit berbintang.
+• Kalkulator Panjang Bayangan & Sudut Panel Surya: Simulasikan panjang dan arah bayangan objek sepanjang hari, bandingkan solstis/ekuinoks, dan optimalkan sudut kemiringan panel surya.
+• Perencana Penyelarasan Matahari & Bulan + Ekspor .ICS: Temukan tanggal pasti matahari atau bulan sejajar dengan arah azimut target dan ekspor jadwal ke file kalender .ICS.
+• Pengingat Kustom Golden Hour & Bulan Terbit: Jadwalkan notifikasi offline dengan waktu jeda per lokasi lewat WorkManager.
+
+PRIVASI & EDISI
+• Nol iklan, nol pelacak, nol login wajib.
+• Edisi FOSS meminta nol izin INTERNET dan berjalan 100% offline.
+• Edisi Google Play mendukung login opsional Google atau Email untuk sinkronisasi cadangan terenkripsi di Firestore dengan fitur Hapus Akun penuh di Setelan.

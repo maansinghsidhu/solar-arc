@@ -1,0 +1,23 @@
+SolarArc ist ein zu 100 % offline arbeitender Rechner für Goldene Stunde, Sonnenbahn-Kompass und Mondephemeriden für Fotografen, Wanderer und Solarplaner — ganz ohne Werbung und ohne Registrierungszwang.
+
+Ob du das goldene Licht auf einem abgelegenen Bergpass planst oder eine Blaue-Stunde-Session in der Stadt vorbereitest: SolarArc berechnet Sonnen- und Mondbahnen für jedes Datum von 1900 bis 2100 direkt auf deinem Gerät nach Algorithmen von Jean Meeus und der NOAA.
+
+KOSTENLOSE STUFE (100 % Offline, Keine Werbung, Kein Login-Zwang)
+• Offline-Rechner für Goldene Stunde: Exakte Zeiten für morgendliche und abendliche Goldene Stunde, Blaue Stunde, Sonnenauf- und -untergang, Sonnenhöchststand sowie bürgerliche, nautische und astronomische Dämmerung.
+• 2D-Astrolabium-Sonnenkompass: Interaktiver Kompass mit Echtzeit-Azimut und -Höhe von Sonne und Mond, Auf-/Untergangspeilungen und geomagnetischer Deklination nach WMM2025.
+• Interaktiver 24h-Zeitschieber: Gleite flüssig über 24 Stunden mit spürbaren 15-Minuten-Rastpunkten.
+• Mondphase & Mondephemeriden Offline: Geometrisch schattierte Mondscheibe, Beleuchtungsgrad, Mondalter, Supermond-Hinweise sowie Mondauf- und -untergangszeiten.
+• 570+ Weltstädte & Eigene Koordinaten-Pins: Offline-Datenbank mit über 570 Städten plus manuelle Koordinaten und optionales Geräte-GPS.
+• Glance-Widget & App-Shortcuts: Live-Countdown bis zur nächsten Goldenen oder Blauen Stunde direkt auf dem Startbildschirm.
+• Offener Datenexport: Exportiere Tagesephemeriden als CSV und komplette Backups als JSON.
+
+SOLARARC PRO (Erweiterte Foto- & Planungssuite)
+• Live-CameraX-AR-Himmelsbogen: Projiziere stündliche Sonnenbahnen, Mondposition und Horizontmarkierungen direkt über die Kamera oder den Sternenhimmel-Simulator.
+• Schatten- & Solarmodul-Neigungsrechner: Simuliere exakte Schattenlängen und -richtungen, vergleiche Sonnenwenden/Tagundnachtgleichen und optimiere den Neigungswinkel von Solarmodulen.
+• Sonnen- & Mond-Ausrichtungsplaner + .ICS-Export: Finde exakte Daten für Zielazimute (z. B. Straßenschluchten oder Berggipfel) und exportiere Termine als .ICS-Kalenderdateien.
+• Eigene Alarme für Goldene Stunde & Mondaufgang: Plane konfigurierbare Offline-Erinnerungen pro Standort mit WorkManager.
+
+DATENSCHUTZ & EDITIONEN
+• Keine Werbung, keine Tracker, kein Konto-Zwang.
+• Die FOSS-Edition fordert keine INTERNET-Berechtigung an und läuft vollständig offline.
+• Die Google-Play-Edition bietet optionales Google- oder E-Mail-Login für verschlüsselte Firestore-Backups inklusive Kontolöschung in den Einstellungen.

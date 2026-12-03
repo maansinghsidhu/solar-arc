@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SolarArc</string>
+    <string name="widget_description">Hitung mundur langsung menuju Golden Hour atau Blue Hour berikutnya beserta waktu matahari terbit dan terbenam.</string>
+    <string name="shortcut_today_short">Golden Hour</string>
+    <string name="shortcut_today_long">Golden Hour Hari Ini</string>
+    <string name="shortcut_compass_short">Kompas Surya</string>
+    <string name="shortcut_compass_long">Buka Kompas Matahari &amp; Bulan</string>
+    <string name="shortcut_tools_short">Hitung Bayangan</string>
+    <string name="shortcut_tools_long">Kalkulator Bayangan &amp; Kemiringan</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Hari Ini</string>
+    <string name="nav_compass">Kompas</string>
+    <string name="nav_tools">Alat</string>
+    <string name="nav_settings">Setelan</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Batal</string>
+    <string name="action_select">Pilih</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_continue">Lanjutkan</string>
+    <string name="action_back_to_settings">Kembali ke Setelan</string>
+    <string name="action_show_password">Tampilkan kata sandi</string>
+    <string name="action_hide_password">Sembunyikan kata sandi</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Default Sistem</string>
+    <string name="settings_language_title">Bahasa</string>
+    <string name="settings_language_change">Ubah</string>
+    <string name="settings_language_dialog_title">Pilih Bahasa</string>
+
+    <!-- Domain: PhotographicPhase -->
+    <string name="phase_night">Malam</string>
+    <string name="phase_astronomical_twilight">Senja Astronomis</string>
+    <string name="phase_nautical_twilight">Senja Nautis</string>
+    <string name="phase_blue_hour">Blue Hour</string>
+    <string name="phase_golden_hour">Golden Hour</string>
+    <string name="phase_daylight">Siang Hari</string>
+
+    <!-- Domain: SolarEventType -->
+    <string name="event_astronomical_dawn">Fajar Astronomis</string>
+    <string name="event_nautical_dawn">Fajar Nautis</string>
+    <string name="event_civil_dawn">Fajar Sipil</string>
+    <string name="event_blue_hour_morning">Blue Hour Pagi</string>
+    <string name="event_golden_hour_morning">Golden Hour Pagi</string>
+    <string name="event_sunrise">Matahari Terbit</string>
+    <string name="event_golden_hour_morning_end">Golden Hour Berakhir</string>
+    <string name="event_solar_noon">Tengah Hari Surya</string>
+    <string name="event_golden_hour_evening">Golden Hour Sore</string>
+    <string name="event_sunset">Matahari Terbenam</string>
+    <string name="event_blue_hour_evening">Blue Hour Sore</string>
+    <string name="event_civil_dusk">Senja Sipil</string>
+    <string name="event_nautical_dusk">Senja Nautis</string>
+    <string name="event_astronomical_dusk">Senja Astronomis</string>
+    <string name="event_moonrise">Bulan Terbit</string>
+    <string name="event_moonset">Bulan Terbenam</string>
+    <string name="event_chip_golden_evening">Golden Sore</string>
+    <string name="event_chip_golden_morning">Golden Pagi</string>
+    <string name="event_chip_blue_evening">Blue Sore</string>
+
+    <!-- Domain: LunarPhaseType -->
+    <string name="lunar_new_moon">Bulan Baru</string>
+    <string name="lunar_waxing_crescent">Sabit Awal</string>
+    <string name="lunar_first_quarter">Perempat Pertama</string>
+    <string name="lunar_waxing_gibbous">Cembung Awal</string>
+    <string name="lunar_full_moon">Bulan Purnama</string>
+    <string name="lunar_waning_gibbous">Cembung Akhir</string>
+    <string name="lunar_last_quarter">Perempat Akhir</string>
+    <string name="lunar_waning_crescent">Sabit Akhir</string>
+
+    <!-- Domain: ThemeMode -->
+    <string name="theme_system">Sistem</string>
+    <string name="theme_dark">Observatorium Gelap</string>
+    <string name="theme_light">Perkamen Terang</string>
+    <string name="theme_chip_system">Sistem</string>
+    <string name="theme_chip_dark">Observatorium</string>
+    <string name="theme_chip_light">Perkamen</string>
+
+    <!-- Domain: ProFeature -->
+    <string name="pro_feature_ar_title">Jalur Matahari AR Kamera Langsung</string>
+    <string name="pro_feature_ar_summary">Proyeksikan busur matahari dan bulan per jam di atas lanskap nyata dengan CameraX dan fusi sensor.</string>
+    <string name="pro_feature_shadow_title">Pengoptimal Bayangan &amp; Panel Surya</string>
+    <string name="pro_feature_shadow_summary">Hitung panjang/arah bayangan yang akurat di berbagai musim serta sudut kemiringan panel surya optimal.</string>
+    <string name="pro_feature_alignment_title">Perencana Penyelarasan Matahari &amp; Bulan</string>
+    <string name="pro_feature_alignment_summary">Temukan tanggal tepat saat matahari atau bulan sejajar dengan arah target dan ekspor acara .ICS.</string>
+    <string name="pro_feature_alerts_title">Pengingat Kustom Golden Hour &amp; Bulan Terbit</string>
+    <string name="pro_feature_alerts_summary">Jadwalkan pengingat offline dengan waktu jeda yang dapat disesuaikan per lokasi tersimpan.</string>
+
+    <!-- Domain: Celestial Bodies & Seasons -->
+    <string name="body_sun">Matahari</string>
+    <string name="body_moon">Bulan</string>
+    <string name="body_both">Keduanya</string>
+    <string name="season_selected_date">Tanggal Dipilih</string>
+    <string name="season_march_equinox">Ekuinoks Maret</string>
+    <string name="season_june_solstice">Solstis Juni</string>
+    <string name="season_december_solstice">Solstis Desember</string>
+    <string name="panel_facing_south">Menghadap Selatan (180°)</string>
+    <string name="panel_facing_north">Menghadap Utara (0°)</string>
+
+    <!-- Canvas Content Descriptions -->
+    <string name="cd_orbit_chart">Grafik busur ketinggian matahari dan bulan 24 jam</string>
+    <string name="cd_moon_disk">Cakram iluminasi fase bulan</string>
+    <string name="cd_astrolabe_dial">Dial kompas astrolabe 2D yang menampilkan arah matahari dan bulan</string>
+    <string name="cd_shadow_diagram">Diagram arah dan panjang bayangan objek</string>
+    <string name="cd_ar_overlay">Lapisan AR lintasan langit</string>
+
+    <!-- Today Observatory Screen -->
+    <string name="today_computing_ephemeris">Menghitung efemeris matahari &amp; bulan...</string>
+    <string name="today_cd_select_location">Pilih lokasi</string>
+    <string name="today_loading">Memuat...</string>
+    <string name="today_cd_prev_day">Hari sebelumnya</string>
+    <string name="today_cd_next_day">Hari berikutnya</string>
+    <string name="today_solar_polar_cycle">Siklus Surya Kutub</string>
+    <string name="today_countdown_in">dalam %1$s</string>
+    <string name="today_no_horizon_cross">Tidak Melewati Horizon</string>
+    <string name="today_cd_time_scrubber">Penggeser waktu harian</string>
+    <string name="today_live">LANGSUNG</string>
+    <string name="today_jump_to_now">Ke Sekarang</string>
+    <string name="today_metric_sun_azimuth">AZIMUT MATAHARI</string>
+    <string name="today_metric_sun_altitude">ALTITUDE MATAHARI</string>
+    <string name="today_metric_daylight">SIANG HARI</string>
+    <string name="today_card_twilights">Cahaya Fotografi &amp; Senja</string>
+    <string name="today_lunar_illumination_day">%1$d%% terang · Hari %2$s</string>
+    <string name="today_supermoon_badge">SUPERMOON</string>
+    <string name="today_moon_az_alt">Azimut / Alt. Bulan</string>
+
+    <!-- Location Picker Sheet -->
+    <string name="loc_sheet_title">Lokasi Observatorium</string>
+    <string name="loc_cd_search">Cari kota</string>
+    <string name="loc_search_placeholder">Cari 570+ kota dunia...</string>
+    <string name="loc_btn_gps">GPS Perangkat</string>
+    <string name="loc_btn_custom_pin">Pin Kustom</string>
+    <string name="loc_section_saved_pins">PIN TERSIMPAN (%1$d)</string>
+    <string name="loc_section_world_catalog">KATALOG KOTA DUNIA</string>
+    <string name="loc_section_matches">COCOK (%1$d)</string>
+    <string name="loc_cd_active">Lokasi aktif</string>
+    <string name="loc_cd_delete_pin">Hapus pin</string>
+    <string name="loc_badge_pin">PIN</string>
+    <string name="loc_dialog_title">Tambah Pin Koordinat</string>
+    <string name="loc_field_name">Nama Lokasi</string>
+    <string name="loc_field_lat">Lintang (-90 hingga 90)</string>
+    <string name="loc_field_lon">Bujur (-180 hingga 180)</string>
+    <string name="loc_error_invalid_coords">Masukkan lintang (-90..90) dan bujur (-180..180) yang valid.</string>
+    <string name="loc_default_custom_name">Pin Kustom</string>
+    <string name="loc_btn_save_pin">Simpan Pin</string>
+
+    <!-- Compass & AR Screen -->
+    <string name="compass_mode_dial">Astrolabe 2D</string>
+    <string name="compass_mode_ar">Busur Langit AR</string>
+    <string name="compass_mode_ar_pro">Busur Langit AR (Pro)</string>
+    <string name="compass_time_scrub">Geser Waktu: %1$s</string>
+    <string name="compass_cd_time_scrub">Geser waktu kompas</string>
+    <string name="compass_heading_simulated">ARAH SIMULASI / MANUAL</string>
+    <string name="compass_heading_true">ARAH UTARA SEJATI</string>
+    <string name="compass_declination">DEKLINASI</string>
+    <string name="compass_sun_summary">Matahari %1$s · %2$s</string>
+    <string name="compass_btn_enable_camera">Aktifkan Kamera</string>
+    <string name="compass_btn_starfield">Langit Bintang</string>
+    <string name="compass_btn_live_cam">Kamera Langsung</string>
+    <string name="compass_badge_camerax">CAMERAX AR LANGSUNG</string>
+    <string name="compass_badge_starfield">SIMULATOR LANGIT BINTANG</string>
+    <string name="compass_manual_azimuth">Kalibrasi Azimut Manual (%1$d° mag)</string>
+    <string name="compass_cd_manual_azimuth">Kalibrasi azimut manual</string>
+    <string name="compass_state_degrees">%1$d derajat</string>
+    <string name="compass_camera_pitch">Kemiringan Kamera (%1$d°)</string>
+    <string name="compass_cd_camera_pitch">Kemiringan kamera</string>
+    <string name="compass_ar_lock_title">Overlay Busur Langit AR CameraX Langsung</string>
+    <string name="compass_ar_lock_summary">Proyeksikan lintasan matahari per jam, kurva senja, dan posisi bulan di atas bangunan atau medan nyata.</string>
+    <string name="compass_btn_enable_pro">Aktifkan Pratinjau Pro Gratis</string>
+
+    <!-- Tools Studio Screen -->
+    <string name="tools_subtab_shadow">Bayangan &amp; Panel</string>
+    <string name="tools_subtab_alignment">Penyelarasan</string>
+    <string name="tools_subtab_alerts">Pengingat</string>
+    <string name="tools_section_saved_plans">RENCANA PEMOTRETAN TERSIMPAN</string>
+    <string name="tools_cd_export_ics">Ekspor .ICS</string>
+    <string name="tools_cd_delete_plan">Hapus rencana</string>
+    <string name="tools_btn_unlock_pro">Buka Pratinjau Pro</string>
+    <string name="tools_shadow_title">Simulator Bayangan Objek</string>
+    <string name="tools_shadow_height_meters">Tinggi Objek (meter)</string>
+    <string name="tools_shadow_height_feet">Tinggi Objek (kaki)</string>
+    <string name="tools_shadow_height_error">Masukkan tinggi positif (mis. 2.0)</string>
+    <string name="tools_shadow_eval_time">Waktu Evaluasi: %1$s</string>
+    <string name="tools_cd_shadow_time">Waktu evaluasi bayangan</string>
+    <string name="tools_metric_shadow_length">PANJANG BAYANGAN</string>
+    <string name="tools_metric_shadow_bearing">ARAH BAYANGAN</string>
+    <string name="tools_pro_preview_placeholder">Pratinjau Pro</string>
+    <string name="tools_panel_title">Pengoptimal Kemiringan Panel Surya</string>
+    <string name="tools_panel_facing">Arah Disarankan</string>
+    <string name="tools_panel_annual_tilt">Kemiringan Tetap Tahunan</string>
+    <string name="tools_panel_today_tilt">Kemiringan Tengah Hari Ini</string>
+    <string name="tools_panel_summer_winter">Musim Panas / Dingin</string>
+    <string name="tools_panel_clear_sky_yield">Est. Hasil Langit Cerah</string>
+    <string name="tools_panel_yield_unit">%1$s kWh/m²</string>
+    <string name="tools_seasonal_title">Perbandingan Bayangan Tengah Hari Musiman</string>
+    <string name="tools_alignment_title">Perencana Penyelarasan Matahari &amp; Bulan</string>
+    <string name="tools_alignment_shoot_name">Nama Pemotretan</string>
+    <string name="tools_alignment_target_az">Azimut Target (0–359°)</string>
+    <string name="tools_alignment_target_az_error">Masukkan arah antara 0 dan 359.9°</string>
+    <string name="tools_preset_east">Timur 90°</string>
+    <string name="tools_preset_west">Barat 270°</string>
+    <string name="tools_preset_nyc">NYC 299°</string>
+    <string name="tools_btn_find_save">Cari &amp; Simpan</string>
+    <string name="tools_btn_ics">.ICS</string>
+    <string name="tools_alerts_title">Pengingat Kustom Golden Hour &amp; Bulan Terbit</string>
+    <string name="tools_alert_lead_chip">%1$dm sebelum</string>
+    <string name="tools_alert_schedule_btn">Jadwalkan Aturan untuk %1$s</string>
+    <string name="tools_alert_default_loc">Lokasi</string>
+    <string name="tools_alert_rule_title">%1$s (%2$dm sebelumnya)</string>
+    <string name="tools_alert_rule_next">%1$s · Berikutnya: %2$s</string>
+    <string name="tools_cd_delete_alert">Hapus pengingat</string>
+    <string name="tools_alert_permission_required">Izin notifikasi diperlukan untuk menjadwalkan pengingat.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_foss_vault_title">Brankas Observatorium Offline</string>
+    <string name="settings_foss_vault_body" formatted="false">Edisi FOSS 100% offline. Nol permintaan jaringan, nol pelacak. Cadangkan lokasi, rencana, dan aturan pengingat secara lokal kapan saja.</string>
+    <string name="settings_btn_local_backup">Cadangan Lokal</string>
+    <string name="settings_btn_restore_file">Pulihkan File</string>
+    <string name="settings_account_sync_title">Akun &amp; Sinkronisasi Cloud</string>
+    <string name="settings_account_sync_body">Cadangan cloud opsional menjaga koordinat, rencana pemotretan, dan preferensi Anda tetap aman antarperangkat. Fitur inti selalu bekerja offline.</string>
+    <string name="settings_btn_sign_in_create">Masuk / Buat Akun</string>
+    <string name="settings_btn_sync_now">Sinkronkan Sekarang</string>
+    <string name="settings_btn_syncing">Menyinkronkan...</string>
+    <string name="settings_btn_restore_cloud">Pulihkan Cloud</string>
+    <string name="settings_btn_logout">Keluar</string>
+    <string name="settings_btn_delete_account">Hapus Akun</string>
+    <string name="settings_last_synced">Terakhir disinkronkan: %1$s</string>
+    <string name="settings_not_synced">Belum disinkronkan — ketuk Sinkronkan Sekarang</string>
+    <string name="plan_badge_pro_active">PRO AKTIF</string>
+    <string name="plan_badge_pro_preview">PRATINJAU PRO AKTIF</string>
+    <string name="plan_badge_free_tier">TINGKAT GRATIS</string>
+    <string name="plan_badge_free_plan">PAKET GRATIS</string>
+    <string name="plan_name_pro">SolarArc Pro</string>
+    <string name="plan_name_free">SolarArc Gratis</string>
+    <string name="settings_plan_pro_summary">Busur Langit AR Langsung, Pengoptimal Bayangan &amp; Panel Surya, Perencana Penyelarasan, dan Pengingat Kustom telah dibuka.</string>
+    <string name="settings_plan_free_summary">Bandingkan fitur Gratis vs Pro, lihat paket, atau pulihkan pembelian.</string>
+    <string name="settings_btn_manage_plan_pricing">Kelola Paket &amp; Harga</string>
+    <string name="settings_theme_units_title">Tema Observatorium &amp; Satuan</string>
+    <string name="settings_dynamic_color_title">Warna Dinamis Material You</string>
+    <string name="settings_dynamic_color_sub">Padukan warna wallpaper sistem sebagai pengganti Emas Observatorium</string>
+    <string name="settings_metric_title">Satuan Metrik (meter / km)</string>
+    <string name="settings_metric_sub">Beralih antara meter metrik dan kaki imperial</string>
+    <string name="settings_clock24_title">Jam Astronomi 24 Jam</string>
+    <string name="settings_clock24_sub">Tampilkan waktu efemeris dalam format tabel 24 jam</string>
+    <string name="settings_haptics_title">Haptik Geser Taktil</string>
+    <string name="settings_haptics_sub">Getaran halus setiap 15 menit saat menggeser busur matahari</string>
+    <string name="settings_calibration_title">Kalibrasi Kompas &amp; AR</string>
+    <string name="settings_sim_compass_title">Mode Kompas Simulasi</string>
+    <string name="settings_sim_compass_sub">Gunakan penggeser azimut manual alih-alih magnetometer perangkat</string>
+    <string name="settings_auto_decl_title">Deklinasi Otomatis WMM2025</string>
+    <string name="settings_auto_decl_sub">Koreksi arah magnetis ke Utara Sejati secara offline</string>
+    <string name="settings_manual_decl_label">Offset Deklinasi Manual: %1$s°</string>
+    <string name="settings_ar_fov_label">Bidang Pandang Kamera AR: %1$d°</string>
+    <string name="settings_data_privacy_title">Data &amp; Privasi</string>
+    <string name="settings_btn_daily_csv">CSV Harian</string>
+    <string name="settings_btn_json_backup">Cadangan JSON</string>
+    <string name="settings_btn_restore_json">Pulihkan JSON</string>
+    <string name="settings_btn_clear_cache">Bersihkan Cache</string>
+    <string name="settings_btn_privacy">Kebijakan Privasi</string>
+    <string name="settings_btn_terms">Ketentuan Layanan</string>
+    <string name="settings_about_title">Tentang SolarArc</string>
+    <string name="settings_btn_rate">Nilai</string>
+    <string name="settings_btn_share">Bagikan</string>
+    <string name="settings_btn_feedback">Masukan</string>
+    <string name="settings_btn_licenses">Lisensi</string>
+    <string name="settings_dev_preview_title">Pratinjau Pengembang &amp; Tingkat</string>
+    <string name="settings_cd_collapse_preview">Ciutkan kontrol pratinjau</string>
+    <string name="settings_cd_expand_preview">Luaskan kontrol pratinjau</string>
+    <string name="settings_dev_preview_switch">Mode Pratinjau (Gratis &lt;-&gt; Pro)</string>
+    <string name="distribution_channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="distribution_channel_play">Google Play</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_monthly_title">Bulanan</string>
+    <string name="sub_monthly_price">$3.99 / bln</string>
+    <string name="sub_monthly_sub">Akses bulanan yang fleksibel</string>
+    <string name="sub_yearly_title">Tahunan</string>
+    <string name="sub_yearly_price">$24.99 / thn</string>
+    <string name="sub_yearly_sub">Semua alat Pro + sinkronisasi cloud</string>
+    <string name="sub_yearly_badge" formatted="false">HEMAT 48%</string>
+    <string name="sub_lifetime_title">Seumur Hidup</string>
+    <string name="sub_lifetime_price">$49.99 sekali</string>
+    <string name="sub_lifetime_sub">Bayar sekali, miliki selamanya</string>
+    <string name="sub_topbar_title">Paket SolarArc &amp; Alat Pro</string>
+    <string name="sub_status_pro_body">Semua instrumen lapangan terbuka: Busur Langit AR CameraX Langsung, Pengoptimal Bayangan &amp; Panel Surya, Perencana Penyelarasan dengan ekspor .ICS, dan Pengingat Kustom.</string>
+    <string name="sub_status_free_body">Efemeris offline inti, penggeser Golden &amp; Blue Hour, Kompas Astrolabe 2D, dan widget Glance gratis selamanya. Tingkatkan untuk alat Pro.</string>
+    <string name="sub_choose_plan">PILIH PAKET ANDA</string>
+    <string name="sub_comparison_title">Gratis vs SolarArc Pro</string>
+    <string name="sub_comparison_free_header" formatted="false">TERMASUK GRATIS (100% OFFLINE)</string>
+    <string name="sub_free_feat_1">Efemeris Matahari &amp; Bulan NOAA / Jean Meeus (1900–2100)</string>
+    <string name="sub_free_feat_2">Linimasa Golden Hour, Blue Hour &amp; Senja dengan geser haptik</string>
+    <string name="sub_free_feat_3">Kompas Astrolabe 2D + deklinasi geomagnetik WMM2025</string>
+    <string name="sub_free_feat_4">574+ Kota Dunia, pin koordinat kustom &amp; Widget Glance</string>
+    <string name="sub_comparison_pro_header">TERBUKA DI SOLARARC PRO</string>
+    <string name="sub_pro_feat_row">%1$s — %2$s</string>
+    <string name="sub_preview_foss_note">Build sumber terbuka menyertakan pratinjau fitur Pro lokal tanpa biaya.</string>
+    <string name="sub_preview_play_note">Google Play Billing sedang dalam pratinjau sebelum peluncuran — jelajahi alat %1$s Pro gratis sekarang.</string>
+    <string name="sub_cta_switch_free">Beralih ke Paket Gratis</string>
+    <string name="sub_cta_upgrade">Tingkatkan (%1$s)</string>
+    <string name="sub_cta_try_preview">Coba Pratinjau Pro Gratis</string>
+    <string name="sub_btn_restore">Pulihkan</string>
+    <string name="sub_btn_manage_plan">Kelola Paket</string>
+
+    <!-- Account & Cache Dialogs -->
+    <string name="dialog_logout_title">Keluar dari Sinkronisasi Cloud?</string>
+    <string name="dialog_logout_body">Lokasi tersimpan, rencana penyelarasan, dan aturan pengingat Anda tetap aman di perangkat ini. Sinkronisasi cloud dijeda hingga Anda masuk lagi.</string>
+    <string name="dialog_delete_step1_title">Hapus Akun Cloud?</string>
+    <string name="dialog_delete_step1_body">Menghapus akun akan menghilangkan profil masuk SolarArc dan semua cadangan cloud tersinkron secara permanen dari server kami. Data lokal tetap offline kecuali Anda mencopot aplikasi.</string>
+    <string name="dialog_delete_step2_title">Konfirmasi Penghapusan Permanen</string>
+    <string name="dialog_delete_step2_body">Tindakan ini tidak dapat dibatalkan. Semua cadangan cloud dan preferensi di akun Anda akan dihapus permanen sebelum login Anda dihapus.</string>
+    <string name="dialog_delete_deleting">Menghapus...</string>
+    <string name="dialog_delete_permanently">Hapus Permanen</string>
+    <string name="dialog_delete_keep">Pertahankan Akun</string>
+    <string name="dialog_reauth_title">Verifikasi Identitas untuk Menghapus</string>
+    <string name="dialog_reauth_default_target">akun saat ini</string>
+    <string name="dialog_reauth_body">Demi keamanan Anda, harap autentikasi ulang (%1$s) sebelum data cloud dan akun Anda dihapus permanen.</string>
+    <string name="dialog_reauth_current_password">Kata Sandi Saat Ini</string>
+    <string name="dialog_reauth_verify_delete">Verifikasi &amp; Hapus</string>
+    <string name="dialog_reauth_continue_google">Lanjutkan dengan Google</string>
+    <string name="dialog_clear_cache_title">Bersihkan Cache Ekspor?</string>
+    <string name="dialog_clear_cache_body">Menghapus file sementara CSV, ICS, dan JSON yang disiapkan untuk berbagi. Lokasi, rencana, dan pengingat Anda tidak terpengaruh.</string>
+
+    <!-- Legal Documents -->
+    <string name="legal_privacy_title">Kebijakan Privasi</string>
+    <string name="legal_terms_title">Ketentuan Layanan</string>
+    <string name="legal_licenses_title">Lisensi Sumber Terbuka</string>
+    <string name="legal_privacy_h1">Efemeris Offline Pertama</string>
+    <string name="legal_privacy_b1" formatted="false">Semua perhitungan matahari, bulan, senja, bayangan, penyelarasan, dan geomagnetik WMM2025 berjalan 100% secara lokal di perangkat Anda. SolarArc bebas iklan dan bebas pelacak pihak ketiga.</string>
+    <string name="legal_privacy_h2">Sensor &amp; Izin Perangkat</string>
+    <string name="legal_privacy_b2">Lokasi (opsional) hanya digunakan di perangkat untuk menandai koordinat Anda. Kamera (opsional, Pro) menjalankan pratinjau AR langsung secara lokal tanpa merekam atau mengunggah gambar.</string>
+    <string name="legal_privacy_h3_foss">Isolasi Edisi FOSS</string>
+    <string name="legal_privacy_b3_foss">Edisi FOSS ini tidak meminta izin INTERNET dan tidak berisi SDK Firebase atau Google Play Services. Ekspor dan cadangan JSON sepenuhnya berada dalam kendali Anda.</string>
+    <string name="legal_privacy_h3_play">Sinkronisasi Cloud Opsional &amp; Penghapusan Akun</string>
+    <string name="legal_privacy_b3_play">Masuk dengan Google atau Email/Kata Sandi sepenuhnya opsional. Saat masuk, hanya lokasi, rencana, pengingat, dan preferensi Anda yang disinkronkan ke basis data SolarArc terisolasi. Anda dapat mengekspor data atau menghapus akun secara permanen di Setelan -&gt; Akun -&gt; Hapus Akun.</string>
+    <string name="legal_terms_h1">Lisensi Sumber Terbuka</string>
+    <string name="legal_terms_b1">SolarArc didistribusikan di bawah Lisensi Apache Versi 2.0. Algoritma efemeris disediakan untuk fotografi, perencanaan luar ruang, dan referensi edukatif.</string>
+    <string name="legal_terms_h2">Penafian Astronomi &amp; Navigasi</string>
+    <string name="legal_terms_b2">Arah kompas bergantung pada kalibrasi magnetometer perangkat dan gangguan magnetis lokal. Selalu verifikasi kondisi medan, cuaca, dan keselamatan di lapangan.</string>
+    <string name="legal_terms_h3">Langganan &amp; Pembelian Opsional</string>
+    <string name="legal_terms_b3">Efemeris offline inti, kompas 2D, dan widget tetap gratis tanpa iklan. Peningkatan Pro opsional di Google Play dapat dikelola atau dibatalkan kapan saja melalui Langganan Google Play.</string>
+    <string name="legal_licenses_h1">Model Astronomi &amp; Geomagnetik</string>
+    <string name="legal_licenses_b1">Algoritma Astronomi Jean Meeus / Persamaan Surya NOAA (1900–2100) serta koefisien harmonik bola World Magnetic Model (WMM2025) NOAA/NCEI.</string>
+    <string name="legal_licenses_h2">Pustaka Android &amp; Kotlin</string>
+    <string name="legal_licenses_b2">Jetpack Compose, Material 3, Room, DataStore, Glance AppWidgets, WorkManager, CameraX, serta Kotlinx Coroutines &amp; Serialization (Lisensi Apache 2.0).</string>
+    <string name="legal_licenses_h3">Tipografi</string>
+    <string name="legal_licenses_b3">Space Grotesk, IBM Plex Sans, dan JetBrains Mono (SIL Open Font License 1.1).</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_title">Sinkronisasi Cloud Observatorium</string>
+    <string name="auth_hero_create">Buat Akun Observatorium</string>
+    <string name="auth_hero_sync">Sinkronkan Observatorium Anda</string>
+    <string name="auth_hero_subtitle" formatted="false">Cadangkan lokasi tersimpan, rencana pemotretan penyelarasan, dan pengingat kustom. Alat matahari &amp; bulan selalu bekerja 100% offline.</string>
+    <string name="auth_preview_notice">Mode Pratinjau Lokal: kredensial cloud berjalan secara lokal di perangkat pada build ini.</string>
+    <string name="auth_btn_google">Lanjutkan dengan Google</string>
+    <string name="auth_btn_offline">Lanjutkan Offline (Tanpa Akun)</string>
+    <string name="auth_or_email">atau lanjutkan dengan email</string>
+    <string name="auth_tab_signin">Masuk</string>
+    <string name="auth_tab_signup">Buat Akun</string>
+    <string name="auth_field_display_name">Nama Tampilan (opsional)</string>
+    <string name="auth_btn_forgot_password">Lupa kata sandi?</string>
+    <string name="auth_btn_signin_email">Masuk dengan Email</string>
+    <string name="auth_field_email">Alamat Email</string>
+    <string name="auth_error_email">Masukkan alamat email yang valid</string>
+    <string name="auth_field_password">Kata Sandi</string>
+    <string name="auth_error_password">Minimal 6 karakter diperlukan</string>
+    <string name="auth_reset_title">Atur Ulang Kata Sandi</string>
+    <string name="auth_reset_body">Masukkan alamat email akun SolarArc Anda untuk menerima tautan pengaturan ulang kata sandi.</string>
+    <string name="auth_reset_btn_send">Kirim Tautan</string>
+
+    <!-- Widget & Alerts -->
+    <string name="widget_solar_transit">Transit Surya</string>
+    <string name="widget_polar_window">Jendela Kutub</string>
+    <string name="widget_countdown_hm">dalam %1$dj %2$dm</string>
+    <string name="widget_countdown_m">dalam %1$dm</string>
+    <string name="widget_rise">Terbit %1$s</string>
+    <string name="widget_set">Terb. %1$s</string>
+    <string name="alert_default_location">Lokasi Tersimpan</string>
+    <string name="alert_default_event">Golden Hour</string>
+    <string name="alert_body_lead">%1$s di %2$s dimulai dalam %3$d menit.</string>
+    <string name="alert_body_now">%1$s sedang berlangsung sekarang di %2$s.</string>
+    <string name="alert_notif_title">SolarArc · %1$s</string>
+    <string name="alert_channel_name">Pengingat Golden Hour &amp; Bulan Terbit</string>
+    <string name="alert_channel_desc">Pengingat offline yang dihitung dari koordinat tersimpan Anda.</string>
+
+    <!-- ViewModel Status & Errors -->
+    <string name="status_active_location_set">Lokasi aktif diatur ke %1$s</string>
+    <string name="status_pinned_custom">Koordinat kustom disematkan</string>
+    <string name="status_location_perm_denied">Izin lokasi ditolak. Cari 570+ kota atau tambahkan pin koordinat kustom.</string>
+    <string name="status_no_gps_fix">Belum ada sinyal GPS tersimpan. Coba di luar ruangan atau pilih kota.</string>
+    <string name="gps_default_nearest_name">Posisi GPS</string>
+    <string name="gps_location_name_fmt">GPS (%1$s)</string>
+    <string name="status_gps_updated">Koordinat diperbarui dari GPS perangkat</string>
+    <string name="tools_default_alignment_title">Penyelarasan Horizon</string>
+    <string name="tools_default_ics_title">Penyelarasan SolarArc</string>
+    <string name="status_saved_shoot_plan">Rencana pemotretan disimpan (%1$d jendela ditemukan)</string>
+    <string name="status_pro_required_plans">SolarArc Pro diperlukan untuk menyimpan rencana pemotretan</string>
+    <string name="status_found_alignments">Ditemukan %1$d jendela penyelarasan dalam 180 hari ke depan</string>
+    <string name="status_ics_search_first">Jalankan pencarian penyelarasan terlebih dahulu sebelum mengekspor .ICS</string>
+    <string name="chooser_export_ics">Ekspor Jadwal Pemotretan .ICS</string>
+    <string name="status_ics_opened">Lembar berbagi kalender .ICS dibuka</string>
+    <string name="status_ics_prepared">Ekspor kalender .ICS disiapkan</string>
+    <string name="status_alert_scheduled">Pengingat %1$s dijadwalkan (%2$dm sebelumnya)</string>
+    <string name="status_pro_required_alerts">SolarArc Pro diperlukan untuk pengingat kustom</string>
+    <string name="status_pro_unlocked">SolarArc Pro terbuka</string>
+    <string name="status_pro_unlocked_all">SolarArc Pro terbuka — semua alat aktif</string>
+    <string name="status_switched_free">Beralih ke tingkat Gratis</string>
+    <string name="status_pro_restored">Hak akses SolarArc Pro dipulihkan</string>
+    <string name="status_no_active_purchases">Tidak ada pembelian SolarArc Pro aktif untuk akun Google Play ini</string>
+    <string name="status_no_prior_purchases">Tidak ada pembelian sebelumnya. Coba Pratinjau Pro di bawah untuk menjelajahi alat Pro.</string>
+    <string name="status_imported_items">Mengimpor %1$d item tersimpan</string>
+    <string name="status_invalid_backup_json">Format JSON cadangan tidak valid</string>
+    <string name="status_signed_out">Keluar berhasil. Lokasi dan rencana lokal tetap aman di perangkat ini.</string>
+    <string name="status_account_deleted">Akun dan data cloud dihapus. Kembali ke mode offline.</string>
+    <string name="status_select_location_first">Pilih lokasi aktif terlebih dahulu</string>
+    <string name="chooser_export_csv">Ekspor CSV Efemeris Surya</string>
+    <string name="status_csv_exported">CSV efemeris harian %1$s diekspor</string>
+    <string name="status_csv_failed">Tidak dapat membuka lembar berbagi untuk ekspor CSV</string>
+    <string name="chooser_export_json">Ekspor Cadangan JSON SolarArc</string>
+    <string name="status_json_exported">Cadangan JSON SolarArc diekspor</string>
+    <string name="status_json_failed">Tidak dapat membuka lembar berbagi untuk cadangan JSON</string>
+    <string name="status_cache_cleared">Membersihkan %1$d file ekspor tersimpan</string>
+    <string name="status_cache_clean">Cache ekspor sudah bersih</string>
+    <string name="share_app_subject">SolarArc — Golden Hour &amp; Kompas Surya</string>
+    <string name="share_app_text" formatted="false">Lihat SolarArc — efemeris matahari, bulan &amp; golden hour 100% offline, kompas astrolabe, dan perencana bayangan untuk Android: https://github.com/maansinghsidhu/solar-arc</string>
+    <string name="chooser_share_app">Bagikan SolarArc</string>
+    <string name="status_share_failed">Tidak dapat membuka lembar berbagi</string>
+    <string name="status_preview_sync_saved">Sinkronisasi pratinjau disimpan (%1$d item)</string>
+    <string name="status_cloud_sync_saved">Cadangan cloud disinkronkan (%1$d item)</string>
+    <string name="status_cloud_sync_failed">Sinkronisasi cloud gagal</string>
+    <string name="status_cloud_no_backup">Belum ada cadangan cloud untuk akun ini</string>
+    <string name="status_cloud_restored">Memulihkan %1$d item dari cadangan cloud</string>
+    <string name="status_cloud_bad_format">Format cadangan cloud tidak dapat dibaca</string>
+    <string name="status_cloud_restore_failed">Tidak dapat memulihkan cadangan cloud</string>
+    <string name="status_signed_in_as">Masuk sebagai %1$s</string>
+    <string name="error_google_signin">Login Google tidak dapat diselesaikan.</string>
+    <string name="error_email_signin">Tidak dapat masuk.</string>
+    <string name="status_welcome_user">Selamat datang di SolarArc, %1$s</string>
+    <string name="error_email_signup">Tidak dapat membuat akun.</string>
+    <string name="status_password_reset_sent">Tautan atur ulang kata sandi dikirim ke %1$s</string>
+    <string name="error_password_reset">Tidak dapat mengirim email pengaturan ulang kata sandi.</string>
+</resources>

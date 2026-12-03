@@ -1,0 +1,23 @@
+SolarArc est un calculateur d’heure dorée, une boussole de trajectoire solaire et un instrument d’éphémérides lunaires 100 % hors ligne pour photographes, randonneurs et planificateurs solaires — sans publicité ni inscription obligatoire.
+
+Que vous repériez la lumière dorée sur un col de montagne isolé ou prépariez une séance à l’heure bleue en ville, SolarArc calcule les trajectoires solaires et lunaires pour toute date entre 1900 et 2100 directement sur votre appareil grâce aux algorithmes de Jean Meeus et de la NOAA.
+
+OFFRE GRATUITE (100 % Hors Ligne, Zéro Pub, Sans Compte Requis)
+• Calculateur d’Heure Dorée Hors Ligne : Heures exactes des heures dorée et bleue du matin et du soir, lever et coucher du soleil, midi solaire et crépuscules civil, nautique et astronomique.
+• Boussole Astrolabe 2D pour Android : Cadran interactif affichant l’azimut et la hauteur du soleil et de la lune en temps réel, les relèvements de lever/coucher et la déclinaison géomagnétique WMM2025.
+• Courbe Temporelle Interactive : Faites glisser sur 24 heures avec crans haptiques toutes les 15 minutes.
+• Phases Lunaires & Éphémérides Hors Ligne : Disque lunaire ombré géométriquement, pourcentage d’illumination, âge lunaire, alertes de super lune et levers/couchers de lune.
+• Plus de 570 Villes Mondiales + Repères : Base hors ligne de 570+ villes et sites photo, plus épingles par coordonnées manuelles et GPS optionnel.
+• Widget Glance & Raccourcis : Compte à rebours en direct jusqu’à la prochaine Heure Dorée ou Bleue sur votre écran d’accueil.
+• Export Ouvert : Exportez vos éphémérides quotidiennes en CSV et vos sauvegardes en JSON à tout moment.
+
+SOLARARC PRO (Suite Avancée Photo & Planification)
+• Superposition AR CameraX en Direct : Projetez la trajectoire horaire du soleil, la lune et les repères d’horizon sur l’aperçu caméra ou le simulateur de voûte céleste.
+• Simulateur d’Ombres & Panneaux Solaires : Calculez la longueur et la direction exactes des ombres, comparez solstices/équinoxes et optimisez l’inclinaison des panneaux photovoltaïques.
+• Planificateur d’Alignement Soleil & Lune + Export .ICS : Trouvez les dates exactes d’alignement sur un azimut cible et exportez vos créneaux au format .ICS.
+• Alertes Personnalisées : Planifiez des rappels hors ligne avec délai configurable par lieu via WorkManager.
+
+CONFIDENTIALITÉ & ÉDITIONS
+• Zéro publicité, zéro traceur, zéro inscription forcée.
+• L’édition FOSS ne demande aucune permission INTERNET et fonctionne intégralement hors ligne.
+• L’édition Google Play propose une connexion optionnelle Google ou E-mail pour la sauvegarde chiffrée Firestore, avec suppression complète du compte dans les Paramètres.

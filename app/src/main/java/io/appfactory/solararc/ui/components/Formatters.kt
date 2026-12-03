@@ -9,8 +9,6 @@ import kotlin.math.abs
 object Formatters {
     private val time24Formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
     private val time12Formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
-    private val dateHeaderFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US)
-    private val shortDateFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.US)
 
     fun formatTime(time: ZonedDateTime?, use24Hour: Boolean): String = if (time == null) {
         "--:--"
@@ -36,9 +34,11 @@ object Formatters {
         }
     }
 
-    fun formatDate(date: java.time.LocalDate): String = dateHeaderFormatter.format(date)
+    fun formatDate(date: java.time.LocalDate): String =
+        DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.getDefault()).format(date)
 
-    fun formatShortDate(date: java.time.LocalDate): String = shortDateFormatter.format(date)
+    fun formatShortDate(date: java.time.LocalDate): String =
+        DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()).format(date)
 
     fun formatAzimuth(azimuthDeg: Double): String {
         val dir = CompassMath.cardinalDirectionLabel(azimuthDeg)

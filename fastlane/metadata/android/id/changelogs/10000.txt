@@ -1,0 +1,7 @@
+Rilis perdana v1.0.0 SolarArc:
+- Efemeris matahari & bulan NOAA/Jean Meeus 100% offline (1900–2100)
+- Penggeser busur matahari 24 jam, hitung mundur golden/blue hour & cakram fase bulan
+- Kompas astrolabe 2D dengan deklinasi WMM2025
+- 574 kota dunia + pin kustom + widget Glance & Pintasan Aplikasi
+- Paket Pro: overlay langit AR, pengoptimal bayangan & panel surya, perencana .ICS, dan pengingat
+- Nol iklan, nol pelacak, privasi lokal 100%

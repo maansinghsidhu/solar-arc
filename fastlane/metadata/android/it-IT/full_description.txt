@@ -1,0 +1,23 @@
+SolarArc è un calcolatore di ora d'oro, bussola della traiettoria solare e strumento di effemeridi lunari offline al 100% per fotografi, escursionisti e progettisti solari — senza pubblicità e senza registrazione obbligatoria.
+
+Che tu stia cercando la luce dorata su un passo di montagna isolato o pianificando una sessione nell'ora blu in città, SolarArc calcola traiettorie solari e lunari per qualsiasi data dal 1900 al 2100 direttamente sul tuo dispositivo con algoritmi Jean Meeus e NOAA.
+
+PIANO GRATUITO (100% Offline, Zero Pubblicità, Nessun Login Obbligatorio)
+• Calcolatore Ora d'Oro Offline: Orari esatti di ora d'oro mattutina e serale, ora blu, alba, tramonto, mezzogiorno solare e crepuscoli civile, nautico e astronomico.
+• Bussola Astrolabio 2D per Android: Quadrante interattivo con azimut ed elevazione di sole e luna in tempo reale, direzioni di alba/tramonto e declinazione geomagnetica WMM2025.
+• Arco Temporale Interattivo: Scorri fluidamente le 24 ore su un grafico orbitale con scatti aptici ogni 15 minuti.
+• Fasi Lunari ed Effemeridi Offline: Geometria del disco lunare illuminato, percentuale di illuminazione, età lunare, avvisi superluna e previsioni di sorgere e tramonto della luna.
+• Oltre 570 Città nel Mondo + Segnaposti: Catalogo offline con oltre 570 città e luoghi fotografici, più segnaposti manuali e GPS opzionale.
+• Widget Glance e Scorciatoie: Conto alla rovescia live fino alla prossima Ora d'Oro o Ora Blu direttamente dalla schermata Home.
+• Esportazione Dati Aperta: Esporta le curve giornaliere in CSV e i backup completi in JSON in qualsiasi momento.
+
+SOLARARC PRO (Suite Avanzata Fotografia & Pianificazione)
+• Sovrapposizione AR CameraX Live: Proietta l'arco solare orario, la posizione della luna e i punti cardinali sull'anteprima della fotocamera o sul simulatore di cielo stellato.
+• Calcolatore Ombre e Inclinazione Solare: Inserisci l'altezza di qualsiasi oggetto per simulare lunghezza e direzione dell'ombra, confrontare solstizi/equinozi e ottimizzare l'inclinazione dei pannelli solari.
+• Pianificatore Allineamento Sole e Luna + Export .ICS: Trova le date esatte di allineamento con un azimut target ed esporta le finestre di scatto in formato calendario .ICS.
+• Avvisi Personalizzati Ora d'Oro e Luna: Programma promemoria offline con anticipo configurabile per località tramite WorkManager.
+
+PRIVACY ED EDIZIONI
+• Zero pubblicità, zero tracciatori, zero registrazione forzata.
+• L'edizione FOSS non richiede alcun permesso INTERNET e funziona interamente offline.
+• L'edizione Google Play supporta l'accesso opzionale con Google o Email/Password per il backup crittografato su Firestore, con eliminazione completa dell'account nelle Impostazioni.

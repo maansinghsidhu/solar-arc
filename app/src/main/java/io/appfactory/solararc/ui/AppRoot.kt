@@ -31,12 +31,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.solararc.AppContainer
+import io.appfactory.solararc.R
 import io.appfactory.solararc.SolarArcApplication
 import io.appfactory.solararc.data.model.ThemeMode
 import io.appfactory.solararc.ui.screens.auth.AuthScreen
@@ -305,11 +307,12 @@ private fun SolarArcMainScaffold(
         bottomBar = {
             NavigationBar {
                 SolarArcTab.entries.forEach { tab ->
+                    val tabLabel = stringResource(tab.labelRes)
                     NavigationBarItem(
                         selected = currentTab == tab,
                         onClick = { onSelectTab(tab) },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        icon = { Icon(tab.icon, contentDescription = tabLabel) },
+                        label = { Text(tabLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.testTag(tab.testTag),
                     )
                 }
@@ -348,6 +351,7 @@ private fun TabDestinationContent(
     onOpenLegalDoc: (LegalDocumentType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     when (currentTab) {
         SolarArcTab.TODAY ->
             TodayObservatoryScreen(
@@ -380,7 +384,7 @@ private fun TabDestinationContent(
                 onConfigureAlert = toolsVm::configureAlertDraft,
                 onSaveAlert = toolsVm::saveAndScheduleAlert,
                 onAlertPermissionDenied = {
-                    toolsVm.unlockOrStatus(message = "Notification permission is required to schedule alerts.")
+                    toolsVm.unlockOrStatus(message = context.getString(R.string.tools_alert_permission_required))
                 },
                 onToggleOrDeleteAlert = toolsVm::toggleOrDeleteAlert,
                 onEnableProPreview = { toolsVm.unlockOrStatus(unlockPro = true) },

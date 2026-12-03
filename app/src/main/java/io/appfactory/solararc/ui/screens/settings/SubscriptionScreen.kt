@@ -3,6 +3,7 @@ package io.appfactory.solararc.ui.screens.settings
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,9 +21,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -44,23 +45,30 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.R
 import io.appfactory.solararc.platform.AppTier
 import io.appfactory.solararc.platform.ProFeature
 import io.appfactory.solararc.ui.viewmodel.SettingsUiState
 
 private enum class BillingPlanOption(
-    val title: String,
-    val priceLabel: String,
-    val subtitle: String,
-    val badge: String? = null,
+    @StringRes val titleRes: Int,
+    @StringRes val priceRes: Int,
+    @StringRes val subtitleRes: Int,
+    @StringRes val badgeRes: Int? = null,
 ) {
-    MONTHLY("Monthly", "$3.99 / mo", "Flexible month-to-month access"),
-    YEARLY("Yearly", "$24.99 / yr", "All Pro tools + cloud sync", badge = "SAVE 48%"),
-    LIFETIME("Lifetime", "$49.99 once", "Pay once, own forever"),
+    MONTHLY(R.string.sub_monthly_title, R.string.sub_monthly_price, R.string.sub_monthly_sub),
+    YEARLY(
+        R.string.sub_yearly_title,
+        R.string.sub_yearly_price,
+        R.string.sub_yearly_sub,
+        badgeRes = R.string.sub_yearly_badge,
+    ),
+    LIFETIME(R.string.sub_lifetime_title, R.string.sub_lifetime_price, R.string.sub_lifetime_sub),
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -124,11 +132,14 @@ private fun SubscriptionTopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack, modifier = Modifier.testTag("btn_sub_back")) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Settings")
+            Icon(
+                Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.action_back_to_settings),
+            )
         }
         Spacer(Modifier.width(4.dp))
         Text(
-            text = "SolarArc Plan & Pro Tools",
+            text = stringResource(R.string.sub_topbar_title),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -139,11 +150,13 @@ private fun SubscriptionTopBar(onBack: () -> Unit) {
 @Composable
 private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
     val statusBadge =
-        when {
-            isPro && isBillingLive -> "PRO ACTIVE"
-            isPro -> "PRO PREVIEW ACTIVE"
-            else -> "FREE PLAN"
-        }
+        stringResource(
+            when {
+                isPro && isBillingLive -> R.string.plan_badge_pro_active
+                isPro -> R.string.plan_badge_pro_preview
+                else -> R.string.plan_badge_free_plan
+            },
+        )
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("card_subscription_status"),
         shape = MaterialTheme.shapes.large,
@@ -170,7 +183,7 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (isPro) "SolarArc Pro" else "SolarArc Free",
+                        text = stringResource(if (isPro) R.string.plan_name_pro else R.string.plan_name_free),
                         style = MaterialTheme.typography.headlineMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -189,14 +202,7 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
                 }
             }
             Text(
-                text =
-                if (isPro) {
-                    "All field instruments unlocked: Live CameraX AR Sky-Arc, Shadow & Solar Tilt Optimizer, " +
-                        "Alignment Planner with .ICS export, and Custom Alerts."
-                } else {
-                    "Core offline ephemeris, Golden & Blue Hour scrubber, 2D Astrolabe Compass, and Glance " +
-                        "widget are free forever. Upgrade for Pro field instruments."
-                },
+                text = stringResource(if (isPro) R.string.sub_status_pro_body else R.string.sub_status_free_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color =
                 if (isPro) {
@@ -213,7 +219,7 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
 private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan: (BillingPlanOption) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "CHOOSE YOUR PLAN",
+            text = stringResource(R.string.sub_choose_plan),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -250,14 +256,14 @@ private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan:
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(plan.title, style = MaterialTheme.typography.titleMedium)
-                            plan.badge?.let { badge ->
+                            Text(stringResource(plan.titleRes), style = MaterialTheme.typography.titleMedium)
+                            plan.badgeRes?.let { badgeRes ->
                                 Surface(
                                     shape = MaterialTheme.shapes.extraSmall,
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                 ) {
                                     Text(
-                                        text = badge,
+                                        text = stringResource(badgeRes),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -266,13 +272,13 @@ private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan:
                             }
                         }
                         Text(
-                            text = plan.subtitle,
+                            text = stringResource(plan.subtitleRes),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
-                        text = plan.priceLabel,
+                        text = stringResource(plan.priceRes),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -286,10 +292,10 @@ private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan:
 private fun PlanComparisonCard(isPro: Boolean) {
     val freeFeatures =
         listOf(
-            "NOAA / Jean Meeus Sun & Moon Ephemeris (1900–2100)",
-            "Golden Hour, Blue Hour & Twilight timelines with haptic scrub",
-            "2D Astrolabe Compass Dial + WMM2025 geomagnetic declination",
-            "574+ World Cities, custom coordinate pins & Glance Widget",
+            stringResource(R.string.sub_free_feat_1),
+            stringResource(R.string.sub_free_feat_2),
+            stringResource(R.string.sub_free_feat_3),
+            stringResource(R.string.sub_free_feat_4),
         )
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -297,9 +303,9 @@ private fun PlanComparisonCard(isPro: Boolean) {
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Free vs SolarArc Pro", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.sub_comparison_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "INCLUDED IN FREE (100% OFFLINE)",
+                text = stringResource(R.string.sub_comparison_free_header),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
@@ -311,12 +317,20 @@ private fun PlanComparisonCard(isPro: Boolean) {
                 modifier = Modifier.padding(vertical = 4.dp),
             )
             Text(
-                text = "UNLOCKED IN SOLARARC PRO",
+                text = stringResource(R.string.sub_comparison_pro_header),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
             ProFeature.entries.forEach { feature ->
-                ComparisonItemRow(text = "${feature.title} — ${feature.summary}", active = isPro)
+                ComparisonItemRow(
+                    text =
+                    stringResource(
+                        R.string.sub_pro_feat_row,
+                        stringResource(feature.titleRes),
+                        stringResource(feature.summaryRes),
+                    ),
+                    active = isPro,
+                )
             }
         }
     }
@@ -358,10 +372,9 @@ private fun SubscriptionActionsSection(
             Text(
                 text =
                 if (state.isFossBuild) {
-                    "Open-source builds include local Pro feature preview at no charge."
+                    stringResource(R.string.sub_preview_foss_note)
                 } else {
-                    "Google Play Billing is in preview before store launch — explore ${selectedPlan.title} Pro tools " +
-                        "free right now."
+                    stringResource(R.string.sub_preview_play_note, stringResource(selectedPlan.titleRes))
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -375,9 +388,10 @@ private fun SubscriptionActionsSection(
             Text(
                 text =
                 when {
-                    isPro -> "Switch to Free Plan"
-                    state.isBillingLive -> "Upgrade (${selectedPlan.title})"
-                    else -> "Try Pro Free Preview"
+                    isPro -> stringResource(R.string.sub_cta_switch_free)
+                    state.isBillingLive ->
+                        stringResource(R.string.sub_cta_upgrade, stringResource(selectedPlan.titleRes))
+                    else -> stringResource(R.string.sub_cta_try_preview)
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -392,25 +406,29 @@ private fun SubscriptionActionsSection(
                 ) {
                     Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onManagePlaySub,
                     modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
                 ) {
-                    Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
-                    Text("Manage Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.sub_btn_manage_plan), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             TextButton(onClick = { onOpenLegalDoc(LegalDocumentType.PRIVACY_POLICY) }) {
-                Text("Privacy Policy")
+                Text(stringResource(R.string.settings_btn_privacy))
             }
             TextButton(onClick = { onOpenLegalDoc(LegalDocumentType.TERMS_OF_SERVICE) }) {
-                Text("Terms of Service")
+                Text(stringResource(R.string.settings_btn_terms))
             }
         }
     }

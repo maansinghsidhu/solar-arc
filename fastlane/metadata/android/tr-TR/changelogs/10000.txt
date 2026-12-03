@@ -1,0 +1,7 @@
+SolarArc v1.0.0 ilk sürüm:
+- %100 çevrimdışı NOAA/Jean Meeus güneş ve ay gök günlüğü (1900–2100)
+- 24 saat güneş yayı kaydırıcısı, altın/mavi saat geri sayımı ve ay evresi diski
+- WMM2025 jeomanyetik sapmalı 2D usturlap pusula kadranı
+- 574 dünya şehri + özel iğneler + Glance widget ve uygulama kısayolları
+- Pro paket: AR gökyüzü yayı, gölge ve panel eğim iyileştirici, .ICS planlayıcı ve uyarılar
+- Sıfır reklam, sıfır izleyici, %100 yerel gizlilik

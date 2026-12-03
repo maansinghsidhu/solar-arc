@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">太阳弧</string>
+    <string name="widget_description">实时倒计时显示下一个黄金时刻或蓝调时刻，以及每日日出和日落时间。</string>
+    <string name="shortcut_today_short">黄金时刻</string>
+    <string name="shortcut_today_long">今日黄金时刻</string>
+    <string name="shortcut_compass_short">太阳罗盘</string>
+    <string name="shortcut_compass_long">打开日月罗盘</string>
+    <string name="shortcut_tools_short">阴影计算</string>
+    <string name="shortcut_tools_long">阴影与倾角计算器</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">今日</string>
+    <string name="nav_compass">罗盘</string>
+    <string name="nav_tools">工具</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">取消</string>
+    <string name="action_select">选择</string>
+    <string name="action_close">关闭</string>
+    <string name="action_continue">继续</string>
+    <string name="action_back_to_settings">返回设置</string>
+    <string name="action_show_password">显示密码</string>
+    <string name="action_hide_password">隐藏密码</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">跟随系统</string>
+    <string name="settings_language_title">语言</string>
+    <string name="settings_language_change">更改</string>
+    <string name="settings_language_dialog_title">选择语言</string>
+
+    <!-- Domain: PhotographicPhase -->
+    <string name="phase_night">夜晚</string>
+    <string name="phase_astronomical_twilight">天文曙暮光</string>
+    <string name="phase_nautical_twilight">航海曙暮光</string>
+    <string name="phase_blue_hour">蓝调时刻</string>
+    <string name="phase_golden_hour">黄金时刻</string>
+    <string name="phase_daylight">白昼</string>
+
+    <!-- Domain: SolarEventType -->
+    <string name="event_astronomical_dawn">天文晨光</string>
+    <string name="event_nautical_dawn">航海晨光</string>
+    <string name="event_civil_dawn">民用晨光</string>
+    <string name="event_blue_hour_morning">清晨蓝调时刻</string>
+    <string name="event_golden_hour_morning">清晨黄金时刻</string>
+    <string name="event_sunrise">日出</string>
+    <string name="event_golden_hour_morning_end">黄金时刻结束</string>
+    <string name="event_solar_noon">太阳正午</string>
+    <string name="event_golden_hour_evening">傍晚黄金时刻</string>
+    <string name="event_sunset">日落</string>
+    <string name="event_blue_hour_evening">傍晚蓝调时刻</string>
+    <string name="event_civil_dusk">民用昏影</string>
+    <string name="event_nautical_dusk">航海昏影</string>
+    <string name="event_astronomical_dusk">天文昏影</string>
+    <string name="event_moonrise">月出</string>
+    <string name="event_moonset">月落</string>
+    <string name="event_chip_golden_evening">傍晚黄金</string>
+    <string name="event_chip_golden_morning">清晨黄金</string>
+    <string name="event_chip_blue_evening">傍晚蓝调</string>
+
+    <!-- Domain: LunarPhaseType -->
+    <string name="lunar_new_moon">新月</string>
+    <string name="lunar_waxing_crescent">蛾眉月</string>
+    <string name="lunar_first_quarter">上弦月</string>
+    <string name="lunar_waxing_gibbous">盈凸月</string>
+    <string name="lunar_full_moon">满月</string>
+    <string name="lunar_waning_gibbous">亏凸月</string>
+    <string name="lunar_last_quarter">下弦月</string>
+    <string name="lunar_waning_crescent">残月</string>
+
+    <!-- Domain: ThemeMode -->
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_dark">天文台深色</string>
+    <string name="theme_light">羊皮纸浅色</string>
+    <string name="theme_chip_system">系统</string>
+    <string name="theme_chip_dark">天文台</string>
+    <string name="theme_chip_light">羊皮纸</string>
+
+    <!-- Domain: ProFeature -->
+    <string name="pro_feature_ar_title">实景相机 AR 太阳轨迹</string>
+    <string name="pro_feature_ar_summary">利用 CameraX 与传感器融合，将每小时太阳和月球轨迹叠加到真实景观上。</string>
+    <string name="pro_feature_shadow_title">阴影与光伏板倾角优化器</string>
+    <string name="pro_feature_shadow_summary">计算各季节精确的物体阴影长度与方向，并给出最佳太阳能板倾角建议。</string>
+    <string name="pro_feature_alignment_title">日月同框对齐规划器</string>
+    <string name="pro_feature_alignment_summary">查找太阳或月亮经过目标方位角的精确日期，并导出标准 .ICS 日历事件。</string>
+    <string name="pro_feature_alerts_title">自定义黄金时刻与月出提醒</string>
+    <string name="pro_feature_alerts_summary">按已保存地点设置可调节提前时间的离线提醒。</string>
+
+    <!-- Domain: Celestial Bodies & Seasons -->
+    <string name="body_sun">太阳</string>
+    <string name="body_moon">月亮</string>
+    <string name="body_both">两者</string>
+    <string name="season_selected_date">所选日期</string>
+    <string name="season_march_equinox">春分</string>
+    <string name="season_june_solstice">夏至</string>
+    <string name="season_december_solstice">冬至</string>
+    <string name="panel_facing_south">朝正南 (180°)</string>
+    <string name="panel_facing_north">朝正北 (0°)</string>
+
+    <!-- Canvas Content Descriptions -->
+    <string name="cd_orbit_chart">24小时太阳与月亮高度弧线图</string>
+    <string name="cd_moon_disk">月相受照圆盘</string>
+    <string name="cd_astrolabe_dial">显示太阳和月亮方位的 2D 星盘罗盘</string>
+    <string name="cd_shadow_diagram">物体阴影方向与长度示意图</string>
+    <string name="cd_ar_overlay">AR 天空轨迹叠加层</string>
+
+    <!-- Today Observatory Screen -->
+    <string name="today_computing_ephemeris">正在计算太阳与月亮星历...</string>
+    <string name="today_cd_select_location">选择地点</string>
+    <string name="today_loading">加载中...</string>
+    <string name="today_cd_prev_day">前一天</string>
+    <string name="today_cd_next_day">后一天</string>
+    <string name="today_solar_polar_cycle">极地太阳周期</string>
+    <string name="today_countdown_in">%1$s 后</string>
+    <string name="today_no_horizon_cross">无地平线穿越</string>
+    <string name="today_cd_time_scrubber">时间滑块</string>
+    <string name="today_live">实时</string>
+    <string name="today_jump_to_now">跳到当前</string>
+    <string name="today_metric_sun_azimuth">太阳方位角</string>
+    <string name="today_metric_sun_altitude">太阳高度角</string>
+    <string name="today_metric_daylight">昼长</string>
+    <string name="today_card_twilights">摄影光线与曙暮光</string>
+    <string name="today_lunar_illumination_day">照明度 %1$d%% · 月龄 %2$s 天</string>
+    <string name="today_supermoon_badge">超级月亮</string>
+    <string name="today_moon_az_alt">月亮方位 / 高度</string>
+
+    <!-- Location Picker Sheet -->
+    <string name="loc_sheet_title">观测地点</string>
+    <string name="loc_cd_search">搜索城市</string>
+    <string name="loc_search_placeholder">搜索全球 570+ 城市...</string>
+    <string name="loc_btn_gps">设备 GPS</string>
+    <string name="loc_btn_custom_pin">自定义坐标</string>
+    <string name="loc_section_saved_pins">已保存地点 (%1$d)</string>
+    <string name="loc_section_world_catalog">全球城市目录</string>
+    <string name="loc_section_matches">匹配结果 (%1$d)</string>
+    <string name="loc_cd_active">当前选中</string>
+    <string name="loc_cd_delete_pin">删除地点</string>
+    <string name="loc_badge_pin">选用</string>
+    <string name="loc_dialog_title">添加坐标标记</string>
+    <string name="loc_field_name">地点名称</string>
+    <string name="loc_field_lat">纬度 (-90 至 90)</string>
+    <string name="loc_field_lon">经度 (-180 至 180)</string>
+    <string name="loc_error_invalid_coords">请输入有效的纬度 (-90..90) 和经度 (-180..180)。</string>
+    <string name="loc_default_custom_name">自定义坐标</string>
+    <string name="loc_btn_save_pin">保存标记</string>
+
+    <!-- Compass & AR Screen -->
+    <string name="compass_mode_dial">2D 星盘</string>
+    <string name="compass_mode_ar">AR 天空弧线</string>
+    <string name="compass_mode_ar_pro">AR 天空弧线 (Pro)</string>
+    <string name="compass_time_scrub">时间推演：%1$s</string>
+    <string name="compass_cd_time_scrub">罗盘时间推演</string>
+    <string name="compass_heading_simulated">模拟 / 手动朝向</string>
+    <string name="compass_heading_true">真北朝向</string>
+    <string name="compass_declination">磁偏角</string>
+    <string name="compass_sun_summary">太阳 %1$s · %2$s</string>
+    <string name="compass_btn_enable_camera">启用相机</string>
+    <string name="compass_btn_starfield">星空模拟</string>
+    <string name="compass_btn_live_cam">实景相机</string>
+    <string name="compass_badge_camerax">CAMERAX AR 实景</string>
+    <string name="compass_badge_starfield">星空模拟器</string>
+    <string name="compass_manual_azimuth">手动方位角校准 (%1$d° 磁)</string>
+    <string name="compass_cd_manual_azimuth">手动方位角校准</string>
+    <string name="compass_state_degrees">%1$d 度</string>
+    <string name="compass_camera_pitch">相机俯仰角 (%1$d°)</string>
+    <string name="compass_cd_camera_pitch">相机俯仰角</string>
+    <string name="compass_ar_lock_title">实景 CameraX AR 太阳轨迹叠加</string>
+    <string name="compass_ar_lock_summary">将每小时太阳轨迹、曙暮光曲线与月亮位置实时投影在真实建筑或山体上。</string>
+    <string name="compass_btn_enable_pro">免费开启 Pro 预览</string>
+
+    <!-- Tools Studio Screen -->
+    <string name="tools_subtab_shadow">阴影与倾角</string>
+    <string name="tools_subtab_alignment">方位规划</string>
+    <string name="tools_subtab_alerts">提醒</string>
+    <string name="tools_section_saved_plans">已保存拍摄计划</string>
+    <string name="tools_cd_export_ics">导出 .ICS</string>
+    <string name="tools_cd_delete_plan">删除计划</string>
+    <string name="tools_btn_unlock_pro">解锁 Pro 预览</string>
+    <string name="tools_shadow_title">物体阴影模拟器</string>
+    <string name="tools_shadow_height_meters">物体高度（米）</string>
+    <string name="tools_shadow_height_feet">物体高度（英尺）</string>
+    <string name="tools_shadow_height_error">请输入正数高度（例如 2.0）</string>
+    <string name="tools_shadow_eval_time">评估时间：%1$s</string>
+    <string name="tools_cd_shadow_time">阴影评估时间</string>
+    <string name="tools_metric_shadow_length">阴影长度</string>
+    <string name="tools_metric_shadow_bearing">阴影方向</string>
+    <string name="tools_pro_preview_placeholder">Pro 预览</string>
+    <string name="tools_panel_title">光伏板倾角优化器</string>
+    <string name="tools_panel_facing">推荐朝向</string>
+    <string name="tools_panel_annual_tilt">全年固定最佳倾角</string>
+    <string name="tools_panel_today_tilt">今日正午最佳倾角</string>
+    <string name="tools_panel_summer_winter">夏季 / 冬季</string>
+    <string name="tools_panel_clear_sky_yield">晴空日发电估算</string>
+    <string name="tools_panel_yield_unit">%1$s kWh/m²</string>
+    <string name="tools_seasonal_title">季节正午阴影长度对比</string>
+    <string name="tools_alignment_title">日月对齐规划器</string>
+    <string name="tools_alignment_shoot_name">拍摄名称</string>
+    <string name="tools_alignment_target_az">目标方位角 (0–359°)</string>
+    <string name="tools_alignment_target_az_error">请输入 0 到 359.9° 之间的方位角</string>
+    <string name="tools_preset_east">正东 90°</string>
+    <string name="tools_preset_west">正西 270°</string>
+    <string name="tools_preset_nyc">纽约悬日 299°</string>
+    <string name="tools_btn_find_save">搜索并保存</string>
+    <string name="tools_btn_ics">.ICS</string>
+    <string name="tools_alerts_title">自定义黄金时刻与月出提醒</string>
+    <string name="tools_alert_lead_chip">提前 %1$d分</string>
+    <string name="tools_alert_schedule_btn">为 %1$s 创建提醒</string>
+    <string name="tools_alert_default_loc">地点</string>
+    <string name="tools_alert_rule_title">%1$s（提前 %2$d 分钟）</string>
+    <string name="tools_alert_rule_next">%1$s · 下次：%2$s</string>
+    <string name="tools_cd_delete_alert">删除提醒</string>
+    <string name="tools_alert_permission_required">创建提醒需要授予通知权限。</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_foss_vault_title">离线天文台数据保险库</string>
+    <string name="settings_foss_vault_body" formatted="false">100% 离线开源 FOSS 版本。零网络请求、零追踪器。随时在本地备份已保存地点、拍摄计划与提醒规则。</string>
+    <string name="settings_btn_local_backup">本地备份</string>
+    <string name="settings_btn_restore_file">从文件恢复</string>
+    <string name="settings_account_sync_title">账户与云端同步</string>
+    <string name="settings_account_sync_body">可选云端备份可在设备间安全同步您的坐标、拍摄计划与偏好设置。核心工具始终支持离线使用。</string>
+    <string name="settings_btn_sign_in_create">登录 / 创建账户</string>
+    <string name="settings_btn_sync_now">立即同步</string>
+    <string name="settings_btn_syncing">同步中...</string>
+    <string name="settings_btn_restore_cloud">从云端恢复</string>
+    <string name="settings_btn_logout">退出登录</string>
+    <string name="settings_btn_delete_account">注销账户</string>
+    <string name="settings_last_synced">上次同步：%1$s</string>
+    <string name="settings_not_synced">尚未同步 — 点击立即同步</string>
+    <string name="plan_badge_pro_active">PRO 已激活</string>
+    <string name="plan_badge_pro_preview">PRO 预览已开启</string>
+    <string name="plan_badge_free_tier">免费版</string>
+    <string name="plan_badge_free_plan">免费方案</string>
+    <string name="plan_name_pro">SolarArc Pro</string>
+    <string name="plan_name_free">SolarArc 免费版</string>
+    <string name="settings_plan_pro_summary">已解锁实景 AR 天空轨迹、阴影与光伏倾角优化器、对齐规划器与自定义提醒。</string>
+    <string name="settings_plan_free_summary">对比免费版与 Pro 功能、查看方案或恢复购买。</string>
+    <string name="settings_btn_manage_plan_pricing">管理方案与定价</string>
+    <string name="settings_theme_units_title">观测台主题与单位</string>
+    <string name="settings_dynamic_color_title">Material You 动态配色</string>
+    <string name="settings_dynamic_color_sub">使用系统壁纸色调替代天文台金主题</string>
+    <string name="settings_metric_title">公制单位（米 / 千米）</string>
+    <string name="settings_metric_sub">在公制米与英制英尺之间切换</string>
+    <string name="settings_clock24_title">24 小时天文时钟</string>
+    <string name="settings_clock24_sub">以 24 小时等宽表格格式显示星历时间</string>
+    <string name="settings_haptics_title">时间滑块触觉反馈</string>
+    <string name="settings_haptics_sub">拖动太阳轨迹时每 15 分钟提供细腻震动提示</string>
+    <string name="settings_calibration_title">罗盘与 AR 校准</string>
+    <string name="settings_sim_compass_title">模拟罗盘模式</string>
+    <string name="settings_sim_compass_sub">使用手动方位角滑块替代硬件磁力计</string>
+    <string name="settings_auto_decl_title">自动 WMM2025 磁偏角</string>
+    <string name="settings_auto_decl_sub">离线将磁北航向修正为真北</string>
+    <string name="settings_manual_decl_label">手动磁偏角偏移：%1$s°</string>
+    <string name="settings_ar_fov_label">AR 相机视场角：%1$d°</string>
+    <string name="settings_data_privacy_title">数据与隐私</string>
+    <string name="settings_btn_daily_csv">每日 CSV</string>
+    <string name="settings_btn_json_backup">JSON 备份</string>
+    <string name="settings_btn_restore_json">恢复 JSON</string>
+    <string name="settings_btn_clear_cache">清理缓存</string>
+    <string name="settings_btn_privacy">隐私政策</string>
+    <string name="settings_btn_terms">服务条款</string>
+    <string name="settings_about_title">关于 SolarArc</string>
+    <string name="settings_btn_rate">评分</string>
+    <string name="settings_btn_share">分享</string>
+    <string name="settings_btn_feedback">反馈</string>
+    <string name="settings_btn_licenses">开源许可</string>
+    <string name="settings_dev_preview_title">开发者与层级预览</string>
+    <string name="settings_cd_collapse_preview">收起预览控制</string>
+    <string name="settings_cd_expand_preview">展开预览控制</string>
+    <string name="settings_dev_preview_switch">预览模式（免费 &lt;-&gt; Pro）</string>
+    <string name="distribution_channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="distribution_channel_play">Google Play</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_monthly_title">按月订阅</string>
+    <string name="sub_monthly_price">$3.99 / 月</string>
+    <string name="sub_monthly_sub">灵活按月付费</string>
+    <string name="sub_yearly_title">按年订阅</string>
+    <string name="sub_yearly_price">$24.99 / 年</string>
+    <string name="sub_yearly_sub">全部 Pro 工具 + 云端同步</string>
+    <string name="sub_yearly_badge" formatted="false">立省 48%</string>
+    <string name="sub_lifetime_title">买断版</string>
+    <string name="sub_lifetime_price">$49.99 一次性</string>
+    <string name="sub_lifetime_sub">一次付费，永久使用</string>
+    <string name="sub_topbar_title">SolarArc 方案与 Pro 工具</string>
+    <string name="sub_status_pro_body">所有专业工具已解锁：实景 CameraX AR 轨迹、阴影与光伏倾角优化器、支持 .ICS 导出的对齐规划器及自定义提醒。</string>
+    <string name="sub_status_free_body">核心离线星历、黄金与蓝调时刻滑块、2D 星盘罗盘及 Glance 桌面微件永久免费。升级解锁专业摄影规划工具。</string>
+    <string name="sub_choose_plan">选择您的方案</string>
+    <string name="sub_comparison_title">免费版 vs SolarArc Pro</string>
+    <string name="sub_comparison_free_header" formatted="false">免费版包含（100% 离线）</string>
+    <string name="sub_free_feat_1">NOAA / Jean Meeus 日月星历算法 (1900–2100)</string>
+    <string name="sub_free_feat_2">黄金时刻、蓝调时刻与曙暮光时间轴（带触觉滑块）</string>
+    <string name="sub_free_feat_3">2D 星盘罗盘 + WMM2025 地磁偏角修正</string>
+    <string name="sub_free_feat_4">574+ 全球城市库、自定义坐标标记与 Glance 微件</string>
+    <string name="sub_comparison_pro_header">SOLARARC PRO 专属解锁</string>
+    <string name="sub_pro_feat_row">%1$s — %2$s</string>
+    <string name="sub_preview_foss_note">开源版本免费提供 Pro 功能的本地预览体验。</string>
+    <string name="sub_preview_play_note">Google Play 计费在商店正式上线前处于预览阶段 — 立即免费体验 %1$s Pro 工具。</string>
+    <string name="sub_cta_switch_free">切换至免费方案</string>
+    <string name="sub_cta_upgrade">升级 (%1$s)</string>
+    <string name="sub_cta_try_preview">免费试用 Pro 预览</string>
+    <string name="sub_btn_restore">恢复购买</string>
+    <string name="sub_btn_manage_plan">管理订阅</string>
+
+    <!-- Account & Cache Dialogs -->
+    <string name="dialog_logout_title">退出云端同步？</string>
+    <string name="dialog_logout_body">您保存的地点、对齐计划和提醒规则将安全保留在本设备上。重新登录前云同步将暂停。</string>
+    <string name="dialog_delete_step1_title">删除云端账户？</string>
+    <string name="dialog_delete_step1_body">删除账户将从服务器永久移除您的 SolarArc 登录资料及所有同步云备份。除非卸载应用，否则本地数据仍会离线保留。</string>
+    <string name="dialog_delete_step2_title">确认永久删除</string>
+    <string name="dialog_delete_step2_body">此操作无法撤销。在删除您的登录账户前，您名下的所有云端备份与偏好设置将被永久清除。</string>
+    <string name="dialog_delete_deleting">正在删除...</string>
+    <string name="dialog_delete_permanently">永久删除</string>
+    <string name="dialog_delete_keep">保留账户</string>
+    <string name="dialog_reauth_title">验证身份以删除</string>
+    <string name="dialog_reauth_default_target">当前账户</string>
+    <string name="dialog_reauth_body">为了您的安全，请在永久清除云端数据与账户前重新验证身份 (%1$s)。</string>
+    <string name="dialog_reauth_current_password">当前密码</string>
+    <string name="dialog_reauth_verify_delete">验证并删除</string>
+    <string name="dialog_reauth_continue_google">使用 Google 继续</string>
+    <string name="dialog_clear_cache_title">清理导出缓存？</string>
+    <string name="dialog_clear_cache_body">移除为分享而准备的临时 CSV、ICS 与 JSON 文件。已保存的地点、计划与提醒不受影响。</string>
+
+    <!-- Legal Documents -->
+    <string name="legal_privacy_title">隐私政策</string>
+    <string name="legal_terms_title">服务条款</string>
+    <string name="legal_licenses_title">开源许可</string>
+    <string name="legal_privacy_h1">离线优先星历</string>
+    <string name="legal_privacy_b1" formatted="false">所有太阳、月亮、曙暮光、阴影、对齐及 WMM2025 地磁计算均 100% 在您的设备本地运行。SolarArc 不含任何广告和第三方追踪器。</string>
+    <string name="legal_privacy_h2">设备传感器与权限</string>
+    <string name="legal_privacy_b2">位置权限（可选）仅在设备本地用于定位坐标。相机权限（可选，Pro）仅用于本地实时 AR 预览，绝不录制或上传图像。</string>
+    <string name="legal_privacy_h3_foss">FOSS 版本隔离</string>
+    <string name="legal_privacy_b3_foss">FOSS 版本不申请任何 INTERNET 网络权限，且不含 Firebase 或 Google Play 服务 SDK。导出与 JSON 备份完全由您掌控。</string>
+    <string name="legal_privacy_h3_play">可选云端同步与账户注销</string>
+    <string name="legal_privacy_b3_play">使用 Google 或邮箱密码登录完全可选。登录后，仅保存的地点、拍摄计划、提醒规则与显示偏好会同步至您隔离的 SolarArc 云数据库。您可随时在 设置 -&gt; 账户 -&gt; 注销账户 中永久删除。</string>
+    <string name="legal_terms_h1">开源许可证</string>
+    <string name="legal_terms_b1">SolarArc 基于 Apache 2.0 许可证分发。核心星历算法仅供摄影、户外规划及教学参考使用。</string>
+    <string name="legal_terms_h2">天文与导航免责声明</string>
+    <string name="legal_terms_b2">罗盘方向受设备磁力计校准与周围磁场干扰影响。在野外请务必核实地形、天气与安全状况。</string>
+    <string name="legal_terms_h3">订阅与可选购买</string>
+    <string name="legal_terms_b3">基础离线星历、2D 罗盘与微件保持免费且无广告。Google Play 上的可选 Pro 升级可随时通过 Google Play 订阅管理或取消。</string>
+    <string name="legal_licenses_h1">天文与地磁模型</string>
+    <string name="legal_licenses_b1">Jean Meeus 天文算法 / NOAA 太阳方程 (1900–2100) 与 NOAA/NCEI 世界地磁模型 (WMM2025) 球谐系数。</string>
+    <string name="legal_licenses_h2">Android 与 Kotlin 库</string>
+    <string name="legal_licenses_b2">Jetpack Compose, Material 3, Room, DataStore, Glance AppWidgets, WorkManager, CameraX 及 Kotlinx Coroutines &amp; Serialization (Apache 2.0 许可)。</string>
+    <string name="legal_licenses_h3">字体</string>
+    <string name="legal_licenses_b3">Space Grotesk, IBM Plex Sans 与 JetBrains Mono (SIL Open Font License 1.1)。</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_title">天文台云同步</string>
+    <string name="auth_hero_create">创建天文台账户</string>
+    <string name="auth_hero_sync">同步您的天文台</string>
+    <string name="auth_hero_subtitle" formatted="false">备份已保存地点、对齐拍摄计划和自定义提醒。核心太阳与月亮工具始终 100% 离线可用。</string>
+    <string name="auth_preview_notice">本地预览模式：在此构建版本中，云端凭据仅在设备本地运行。</string>
+    <string name="auth_btn_google">使用 Google 继续</string>
+    <string name="auth_btn_offline">离线继续（无需账户）</string>
+    <string name="auth_or_email">或使用邮箱继续</string>
+    <string name="auth_tab_signin">登录</string>
+    <string name="auth_tab_signup">创建账户</string>
+    <string name="auth_field_display_name">显示名称（可选）</string>
+    <string name="auth_btn_forgot_password">忘记密码？</string>
+    <string name="auth_btn_signin_email">使用邮箱登录</string>
+    <string name="auth_field_email">邮箱地址</string>
+    <string name="auth_error_email">请输入有效的邮箱地址</string>
+    <string name="auth_field_password">密码</string>
+    <string name="auth_error_password">至少需要 6 个字符</string>
+    <string name="auth_reset_title">重置密码</string>
+    <string name="auth_reset_body">输入您的 SolarArc 账户邮箱地址，以接收密码重置链接。</string>
+    <string name="auth_reset_btn_send">发送链接</string>
+
+    <!-- Widget & Alerts -->
+    <string name="widget_solar_transit">太阳中天</string>
+    <string name="widget_polar_window">极区窗口</string>
+    <string name="widget_countdown_hm">%1$d小时 %2$d分后</string>
+    <string name="widget_countdown_m">%1$d分钟后</string>
+    <string name="widget_rise">升 %1$s</string>
+    <string name="widget_set">落 %1$s</string>
+    <string name="alert_default_location">已保存地点</string>
+    <string name="alert_default_event">黄金时刻</string>
+    <string name="alert_body_lead">%2$s 的 %1$s 将在 %3$d 分钟后开始。</string>
+    <string name="alert_body_now">%2$s 的 %1$s 正在进行中。</string>
+    <string name="alert_notif_title">太阳弧 · %1$s</string>
+    <string name="alert_channel_name">黄金时刻与月出提醒</string>
+    <string name="alert_channel_desc">根据您保存的坐标计算的离线提醒。</string>
+
+    <!-- ViewModel Status & Errors -->
+    <string name="status_active_location_set">已将当前地点设为 %1$s</string>
+    <string name="status_pinned_custom">已固定自定义坐标</string>
+    <string name="status_location_perm_denied">位置权限被拒绝。请搜索 570+ 城市或添加自定义坐标。</string>
+    <string name="status_no_gps_fix">暂无缓存的 GPS 定位。请到户外重试或选择城市。</string>
+    <string name="gps_default_nearest_name">GPS 位置</string>
+    <string name="gps_location_name_fmt">GPS (%1$s)</string>
+    <string name="status_gps_updated">已通过设备 GPS 更新坐标</string>
+    <string name="tools_default_alignment_title">地平线对齐</string>
+    <string name="tools_default_ics_title">SolarArc 对齐</string>
+    <string name="status_saved_shoot_plan">已保存拍摄计划（找到 %1$d 个窗口）</string>
+    <string name="status_pro_required_plans">保存拍摄计划需要 SolarArc Pro</string>
+    <string name="status_found_alignments">未来 180 天内找到 %1$d 个对齐窗口</string>
+    <string name="status_ics_search_first">导出 .ICS 前请先运行一次对齐搜索</string>
+    <string name="chooser_export_ics">导出 .ICS 拍摄日程</string>
+    <string name="status_ics_opened">已打开 .ICS 日历分享面板</string>
+    <string name="status_ics_prepared">已准备好 .ICS 日历导出</string>
+    <string name="status_alert_scheduled">已设置 %1$s 提醒（提前 %2$d 分钟）</string>
+    <string name="status_pro_required_alerts">自定义提醒需要 SolarArc Pro</string>
+    <string name="status_pro_unlocked">SolarArc Pro 已解锁</string>
+    <string name="status_pro_unlocked_all">SolarArc Pro 已解锁 — 全部工具已激活</string>
+    <string name="status_switched_free">已切换至免费版</string>
+    <string name="status_pro_restored">SolarArc Pro 权益已恢复</string>
+    <string name="status_no_active_purchases">未在此 Google Play 账户中找到有效的 SolarArc Pro 购买记录</string>
+    <string name="status_no_prior_purchases">未找到既往购买记录。可在下方试用 Pro 预览版。</string>
+    <string name="status_imported_items">已导入 %1$d 个保存的项目</string>
+    <string name="status_invalid_backup_json">备份 JSON 格式无效</string>
+    <string name="status_signed_out">已退出登录。本地地点和计划仍安全保存在此设备上。</string>
+    <string name="status_account_deleted">账户与云端数据已删除，已切回离线模式。</string>
+    <string name="status_select_location_first">请先选择一个当前地点</string>
+    <string name="chooser_export_csv">导出太阳星历 CSV</string>
+    <string name="status_csv_exported">已导出 %1$s 每日星历 CSV</string>
+    <string name="status_csv_failed">无法打开 CSV 导出的分享面板</string>
+    <string name="chooser_export_json">导出 SolarArc JSON 备份</string>
+    <string name="status_json_exported">已导出 SolarArc JSON 备份</string>
+    <string name="status_json_failed">无法打开 JSON 备份的分享面板</string>
+    <string name="status_cache_cleared">已清理 %1$d 个缓存导出文件</string>
+    <string name="status_cache_clean">导出缓存已是空的</string>
+    <string name="share_app_subject">SolarArc — 黄金时刻与太阳罗盘</string>
+    <string name="share_app_text" formatted="false">推荐 SolarArc — Android 100% 离线日月星历、黄金时刻、星盘罗盘与阴影规划工具：https://github.com/maansinghsidhu/solar-arc</string>
+    <string name="chooser_share_app">分享 SolarArc</string>
+    <string name="status_share_failed">无法打开分享面板</string>
+    <string name="status_preview_sync_saved">预览同步已保存（%1$d 项）</string>
+    <string name="status_cloud_sync_saved">云端备份已同步（%1$d 项）</string>
+    <string name="status_cloud_sync_failed">云端同步失败</string>
+    <string name="status_cloud_no_backup">此账户尚无云端备份</string>
+    <string name="status_cloud_restored">已从云端备份恢复 %1$d 项</string>
+    <string name="status_cloud_bad_format">无法读取云端备份格式</string>
+    <string name="status_cloud_restore_failed">无法恢复云端备份</string>
+    <string name="status_signed_in_as">已登录：%1$s</string>
+    <string name="error_google_signin">无法完成 Google 登录。</string>
+    <string name="error_email_signin">无法登录。</string>
+    <string name="status_welcome_user">欢迎使用 SolarArc，%1$s</string>
+    <string name="error_email_signup">无法创建账户。</string>
+    <string name="status_password_reset_sent">密码重置链接已发送至 %1$s</string>
+    <string name="error_password_reset">无法发送密码重置邮件。</string>
+</resources>

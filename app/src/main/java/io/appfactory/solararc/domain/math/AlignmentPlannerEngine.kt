@@ -1,5 +1,7 @@
 package io.appfactory.solararc.domain.math
 
+import androidx.annotation.StringRes
+import io.appfactory.solararc.R
 import io.appfactory.solararc.domain.model.GeoCoordinate
 import io.appfactory.solararc.domain.model.SolarDaySummary
 import io.appfactory.solararc.domain.model.SolarEventType
@@ -19,6 +21,14 @@ private const val REFINE_MINUTES = 1L
 enum class CelestialBody {
     SUN,
     MOON,
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            SUN -> R.string.body_sun
+            MOON -> R.string.body_moon
+        }
 }
 
 @Serializable
@@ -26,6 +36,15 @@ enum class CelestialBodyFilter {
     SUN,
     MOON,
     BOTH,
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            SUN -> R.string.body_sun
+            MOON -> R.string.body_moon
+            BOTH -> R.string.body_both
+        }
 }
 
 data class AlignmentQuery(

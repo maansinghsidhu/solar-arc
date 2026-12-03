@@ -1,0 +1,7 @@
+Lançamento inicial v1.0.0 do SolarArc:
+- Efemérides solares e lunares NOAA/Jean Meeus 100% offline (1900–2100)
+- Gráfico solar de 24h, contagem regressiva e disco de fase lunar
+- Bússola astrolábio 2D com declinação geomagnética WMM2025
+- 574 cidades mundiais, pinos personalizados, widget Glance e atalhos
+- Suíte Pro: camada AR celeste, otimizador de sombras/painéis, planejador .ICS e alertas
+- Zero anúncios, zero rastreadores, privacidade local total

@@ -29,8 +29,12 @@ import java.util.concurrent.TimeUnit
 
 class SolarAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val locationName = inputData.getString(KEY_LOCATION_NAME) ?: "Saved Location"
-        val eventLabel = inputData.getString(KEY_EVENT_LABEL) ?: "Golden Hour"
+        val locationName =
+            inputData.getString(KEY_LOCATION_NAME)
+                ?: applicationContext.getString(R.string.alert_default_location)
+        val eventLabel =
+            inputData.getString(KEY_EVENT_LABEL)
+                ?: applicationContext.getString(R.string.alert_default_event)
         val leadMinutes = inputData.getInt(KEY_LEAD_MINUTES, 15)
 
         SolarAlertScheduler.ensureNotificationChannel(applicationContext)
@@ -83,15 +87,15 @@ class SolarAlertWorker(appContext: Context, params: WorkerParameters) : Coroutin
 
         val bodyText =
             if (leadMinutes > 0) {
-                "$eventLabel at $locationName starts in $leadMinutes min."
+                applicationContext.getString(R.string.alert_body_lead, eventLabel, locationName, leadMinutes)
             } else {
-                "$eventLabel is happening now at $locationName."
+                applicationContext.getString(R.string.alert_body_now, eventLabel, locationName)
             }
 
         val notification =
             NotificationCompat.Builder(applicationContext, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_shortcut_sun)
-                .setContentTitle("SolarArc · $eventLabel")
+                .setContentTitle(applicationContext.getString(R.string.alert_notif_title, eventLabel))
                 .setContentText(bodyText)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setContentIntent(pendingIntent)
@@ -120,10 +124,10 @@ object SolarAlertScheduler {
             val channel =
                 NotificationChannel(
                     SolarAlertWorker.CHANNEL_ID,
-                    "Golden Hour & Moonrise Alerts",
+                    context.getString(R.string.alert_channel_name),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ).apply {
-                    description = "Offline reminders computed from your saved coordinates."
+                    description = context.getString(R.string.alert_channel_desc)
                 }
             manager?.createNotificationChannel(channel)
         }
@@ -145,7 +149,7 @@ object SolarAlertScheduler {
             val input =
                 Data.Builder()
                     .putString(SolarAlertWorker.KEY_LOCATION_NAME, rule.locationName)
-                    .putString(SolarAlertWorker.KEY_EVENT_LABEL, rule.eventType.label)
+                    .putString(SolarAlertWorker.KEY_EVENT_LABEL, context.getString(rule.eventType.labelRes))
                     .putInt(SolarAlertWorker.KEY_LEAD_MINUTES, rule.leadMinutes)
                     .build()
 

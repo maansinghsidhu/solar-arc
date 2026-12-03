@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.solararc.AppContainer
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.SavedLocation
 import io.appfactory.solararc.data.model.UserPreferences
 import io.appfactory.solararc.data.model.WorldCity
@@ -173,7 +174,7 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
         viewModelScope.launch {
             container.locationRepository.pinWorldCity(city, makeActive = true)
             SolarArcWidgetUpdater.requestUpdate(appContext)
-            statusBanner.value = "Active location set to ${city.name}"
+            statusBanner.value = appContext.getString(R.string.status_active_location_set, city.name)
         }
     }
 
@@ -205,31 +206,32 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
                 makeActive = true,
             )
             SolarArcWidgetUpdater.requestUpdate(appContext)
-            statusBanner.value = "Pinned custom coordinates"
+            statusBanner.value = appContext.getString(R.string.status_pinned_custom)
         }
     }
 
     fun reportLocationPermissionDenied() {
-        statusBanner.value = "Location permission denied. Search 570+ cities or add a custom coordinate pin."
+        statusBanner.value = appContext.getString(R.string.status_location_perm_denied)
     }
 
     fun captureDeviceGpsLocation() {
         viewModelScope.launch {
             val coord = GpsLocationHelper.readBestLastKnownLocation(appContext)
             if (coord == null) {
-                statusBanner.value = "No cached GPS fix available yet. Try moving outdoors or picking a city."
+                statusBanner.value = appContext.getString(R.string.status_no_gps_fix)
             } else {
                 val nearest = container.worldCityCatalog.findNearest(coord.latitudeDeg, coord.longitudeDeg, limit = 1)
                 val tz = nearest.firstOrNull()?.timezoneId ?: ZoneId.systemDefault().id
-                val nearestName = nearest.firstOrNull()?.name ?: "GPS Position"
+                val nearestName =
+                    nearest.firstOrNull()?.name ?: appContext.getString(R.string.gps_default_nearest_name)
                 container.locationRepository.addCustomLocation(
-                    name = "GPS ($nearestName)",
+                    name = appContext.getString(R.string.gps_location_name_fmt, nearestName),
                     coordinate = coord,
                     timezoneId = tz,
                     makeActive = true,
                 )
                 SolarArcWidgetUpdater.requestUpdate(appContext)
-                statusBanner.value = "Updated coordinates from device GPS"
+                statusBanner.value = appContext.getString(R.string.status_gps_updated)
             }
         }
     }

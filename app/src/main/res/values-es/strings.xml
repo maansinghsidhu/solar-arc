@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SolarArc</string>
+    <string name="widget_description">Cuenta regresiva en vivo para la próxima Hora Dorada o Hora Azul con horarios diarios de amanecer y atardecer.</string>
+    <string name="shortcut_today_short">Hora Dorada</string>
+    <string name="shortcut_today_long">Hora Dorada Hoy</string>
+    <string name="shortcut_compass_short">Brújula Solar</string>
+    <string name="shortcut_compass_long">Abrir Brújula Solar y Lunar</string>
+    <string name="shortcut_tools_short">Calc. Sombras</string>
+    <string name="shortcut_tools_long">Calculadora de Sombras e Inclinación</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Hoy</string>
+    <string name="nav_compass">Brújula</string>
+    <string name="nav_tools">Herramientas</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_select">Seleccionar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_back_to_settings">Volver a Ajustes</string>
+    <string name="action_show_password">Mostrar contraseña</string>
+    <string name="action_hide_password">Ocultar contraseña</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Predeterminado del sistema</string>
+    <string name="settings_language_title">Idioma</string>
+    <string name="settings_language_change">Cambiar</string>
+    <string name="settings_language_dialog_title">Elegir idioma</string>
+
+    <!-- Domain: PhotographicPhase -->
+    <string name="phase_night">Noche</string>
+    <string name="phase_astronomical_twilight">Crepúsculo astronómico</string>
+    <string name="phase_nautical_twilight">Crepúsculo náutico</string>
+    <string name="phase_blue_hour">Hora Azul</string>
+    <string name="phase_golden_hour">Hora Dorada</string>
+    <string name="phase_daylight">Luz del día</string>
+
+    <!-- Domain: SolarEventType -->
+    <string name="event_astronomical_dawn">Alba astronómica</string>
+    <string name="event_nautical_dawn">Alba náutica</string>
+    <string name="event_civil_dawn">Alba civil</string>
+    <string name="event_blue_hour_morning">Hora Azul matutina</string>
+    <string name="event_golden_hour_morning">Hora Dorada matutina</string>
+    <string name="event_sunrise">Amanecer</string>
+    <string name="event_golden_hour_morning_end">Fin de la Hora Dorada</string>
+    <string name="event_solar_noon">Mediodía solar</string>
+    <string name="event_golden_hour_evening">Hora Dorada vespertina</string>
+    <string name="event_sunset">Atardecer</string>
+    <string name="event_blue_hour_evening">Hora Azul vespertina</string>
+    <string name="event_civil_dusk">Ocaso civil</string>
+    <string name="event_nautical_dusk">Ocaso náutico</string>
+    <string name="event_astronomical_dusk">Ocaso astronómico</string>
+    <string name="event_moonrise">Salida de la luna</string>
+    <string name="event_moonset">Puesta de la luna</string>
+    <string name="event_chip_golden_evening">Dorada tarde</string>
+    <string name="event_chip_golden_morning">Dorada mañana</string>
+    <string name="event_chip_blue_evening">Azul tarde</string>
+
+    <!-- Domain: LunarPhaseType -->
+    <string name="lunar_new_moon">Luna nueva</string>
+    <string name="lunar_waxing_crescent">Luna creciente</string>
+    <string name="lunar_first_quarter">Cuarto creciente</string>
+    <string name="lunar_waxing_gibbous">Gibosa creciente</string>
+    <string name="lunar_full_moon">Luna llena</string>
+    <string name="lunar_waning_gibbous">Gibosa menguante</string>
+    <string name="lunar_last_quarter">Cuarto menguante</string>
+    <string name="lunar_waning_crescent">Luna menguante</string>
+
+    <!-- Domain: ThemeMode -->
+    <string name="theme_system">Sistema</string>
+    <string name="theme_dark">Observatorio oscuro</string>
+    <string name="theme_light">Pergamino claro</string>
+    <string name="theme_chip_system">Sistema</string>
+    <string name="theme_chip_dark">Observatorio</string>
+    <string name="theme_chip_light">Pergamino</string>
+
+    <!-- Domain: ProFeature -->
+    <string name="pro_feature_ar_title">Trayectoria Solar AR en Cámara</string>
+    <string name="pro_feature_ar_summary">Proyecta arcos solares y lunares por hora sobre paisajes reales mediante CameraX y fusión de sensores.</string>
+    <string name="pro_feature_shadow_title">Optimizador de Sombras y Paneles Solares</string>
+    <string name="pro_feature_shadow_summary">Calcula la longitud y dirección exactas de las sombras por estación y la inclinación óptima de paneles solares.</string>
+    <string name="pro_feature_alignment_title">Planificador de Alineación Sol y Luna</string>
+    <string name="pro_feature_alignment_summary">Encuentra fechas exactas cuando el sol o la luna se alinean con un acimut objetivo y exporta eventos .ICS.</string>
+    <string name="pro_feature_alerts_title">Alertas Personalizadas de Hora Dorada y Luna</string>
+    <string name="pro_feature_alerts_summary">Programa recordatorios sin conexión con antelación configurable por cada ubicación guardada.</string>
+
+    <!-- Domain: Celestial Bodies & Seasons -->
+    <string name="body_sun">Sol</string>
+    <string name="body_moon">Luna</string>
+    <string name="body_both">Ambos</string>
+    <string name="season_selected_date">Fecha seleccionada</string>
+    <string name="season_march_equinox">Equinoccio de marzo</string>
+    <string name="season_june_solstice">Solsticio de junio</string>
+    <string name="season_december_solstice">Solsticio de diciembre</string>
+    <string name="panel_facing_south">Hacia el Sur (180°)</string>
+    <string name="panel_facing_north">Hacia el Norte (0°)</string>
+
+    <!-- Canvas Content Descriptions -->
+    <string name="cd_orbit_chart">Gráfico de arco de elevación solar y lunar de 24 horas</string>
+    <string name="cd_moon_disk">Disco de iluminación de fase lunar</string>
+    <string name="cd_astrolabe_dial">Esfera de brújula astrolabio 2D con rumbos del sol y la luna</string>
+    <string name="cd_shadow_diagram">Diagrama de dirección y longitud de sombra del objeto</string>
+    <string name="cd_ar_overlay">Superposición AR de trayectoria celeste</string>
+
+    <!-- Today Observatory Screen -->
+    <string name="today_computing_ephemeris">Calculando efemérides solares y lunares...</string>
+    <string name="today_cd_select_location">Seleccionar ubicación</string>
+    <string name="today_loading">Cargando...</string>
+    <string name="today_cd_prev_day">Día anterior</string>
+    <string name="today_cd_next_day">Día siguiente</string>
+    <string name="today_solar_polar_cycle">Ciclo solar polar</string>
+    <string name="today_countdown_in">en %1$s</string>
+    <string name="today_no_horizon_cross">Sin cruce de horizonte</string>
+    <string name="today_cd_time_scrubber">Control deslizante de hora del día</string>
+    <string name="today_live">EN VIVO</string>
+    <string name="today_jump_to_now">Ir a ahora</string>
+    <string name="today_metric_sun_azimuth">ACIMUT SOLAR</string>
+    <string name="today_metric_sun_altitude">ALTITUD SOLAR</string>
+    <string name="today_metric_daylight">LUZ DIURNA</string>
+    <string name="today_card_twilights">Luz Fotográfica y Crepúsculos</string>
+    <string name="today_lunar_illumination_day">%1$d%% iluminada · Día %2$s</string>
+    <string name="today_supermoon_badge">SUPERLUNA</string>
+    <string name="today_moon_az_alt">Acimut / Alt. lunar</string>
+
+    <!-- Location Picker Sheet -->
+    <string name="loc_sheet_title">Ubicaciones del Observatorio</string>
+    <string name="loc_cd_search">Buscar ciudades</string>
+    <string name="loc_search_placeholder">Buscar entre más de 570 ciudades...</string>
+    <string name="loc_btn_gps">GPS del dispositivo</string>
+    <string name="loc_btn_custom_pin">Pin personalizado</string>
+    <string name="loc_section_saved_pins">PINES GUARDADOS (%1$d)</string>
+    <string name="loc_section_world_catalog">CATÁLOGO MUNDIAL DE CIUDADES</string>
+    <string name="loc_section_matches">COINCIDENCIAS (%1$d)</string>
+    <string name="loc_cd_active">Ubicación activa</string>
+    <string name="loc_cd_delete_pin">Eliminar pin</string>
+    <string name="loc_badge_pin">PIN</string>
+    <string name="loc_dialog_title">Añadir pin de coordenadas</string>
+    <string name="loc_field_name">Nombre de la ubicación</string>
+    <string name="loc_field_lat">Latitud (-90 a 90)</string>
+    <string name="loc_field_lon">Longitud (-180 a 180)</string>
+    <string name="loc_error_invalid_coords">Introduce una latitud (-90..90) y longitud (-180..180) válidas.</string>
+    <string name="loc_default_custom_name">Pin personalizado</string>
+    <string name="loc_btn_save_pin">Guardar pin</string>
+
+    <!-- Compass & AR Screen -->
+    <string name="compass_mode_dial">Astrolabio 2D</string>
+    <string name="compass_mode_ar">Arco Celeste AR</string>
+    <string name="compass_mode_ar_pro">Arco Celeste AR (Pro)</string>
+    <string name="compass_time_scrub">Hora seleccionada: %1$s</string>
+    <string name="compass_cd_time_scrub">Control de hora en brújula</string>
+    <string name="compass_heading_simulated">RUMBO SIMULADO / MANUAL</string>
+    <string name="compass_heading_true">RUMBO NORTE VERDADERO</string>
+    <string name="compass_declination">DECLINACIÓN</string>
+    <string name="compass_sun_summary">Sol %1$s · %2$s</string>
+    <string name="compass_btn_enable_camera">Activar cámara</string>
+    <string name="compass_btn_starfield">Cielo estelar</string>
+    <string name="compass_btn_live_cam">Cámara viva</string>
+    <string name="compass_badge_camerax">CAMERAX AR EN VIVO</string>
+    <string name="compass_badge_starfield">SIMULADOR DE CIELO ESTELAR</string>
+    <string name="compass_manual_azimuth">Calibración manual de acimut (%1$d° mag)</string>
+    <string name="compass_cd_manual_azimuth">Calibración manual de acimut</string>
+    <string name="compass_state_degrees">%1$d grados</string>
+    <string name="compass_camera_pitch">Inclinación de cámara (%1$d°)</string>
+    <string name="compass_cd_camera_pitch">Inclinación de cámara</string>
+    <string name="compass_ar_lock_title">Superposición AR de Arco Solar en Vivo</string>
+    <string name="compass_ar_lock_summary">Proyecta trayectorias solares por hora, curvas crepusculares y posiciones lunares sobre edificios o terrenos reales.</string>
+    <string name="compass_btn_enable_pro">Activar Vista Pro Gratis</string>
+
+    <!-- Tools Studio Screen -->
+    <string name="tools_subtab_shadow">Sombra e Inclin.</string>
+    <string name="tools_subtab_alignment">Alineaciones</string>
+    <string name="tools_subtab_alerts">Alertas</string>
+    <string name="tools_section_saved_plans">PLANES DE SESIÓN GUARDADOS</string>
+    <string name="tools_cd_export_ics">Exportar .ICS</string>
+    <string name="tools_cd_delete_plan">Eliminar plan</string>
+    <string name="tools_btn_unlock_pro">Desbloquear Vista Pro</string>
+    <string name="tools_shadow_title">Simulador de Sombras de Objetos</string>
+    <string name="tools_shadow_height_meters">Altura del objeto (metros)</string>
+    <string name="tools_shadow_height_feet">Altura del objeto (pies)</string>
+    <string name="tools_shadow_height_error">Introduce una altura positiva (ej. 2.0)</string>
+    <string name="tools_shadow_eval_time">Hora de evaluación: %1$s</string>
+    <string name="tools_cd_shadow_time">Hora de evaluación de sombra</string>
+    <string name="tools_metric_shadow_length">LONGITUD DE SOMBRA</string>
+    <string name="tools_metric_shadow_bearing">RUMBO DE SOMBRA</string>
+    <string name="tools_pro_preview_placeholder">Vista Pro</string>
+    <string name="tools_panel_title">Optimizador de Inclinación Solar</string>
+    <string name="tools_panel_facing">Orientación recomendada</string>
+    <string name="tools_panel_annual_tilt">Inclinación fija anual</string>
+    <string name="tools_panel_today_tilt">Inclinación mediodía hoy</string>
+    <string name="tools_panel_summer_winter">Verano / Invierno</string>
+    <string name="tools_panel_clear_sky_yield">Rendimiento cielo despejado</string>
+    <string name="tools_panel_yield_unit">%1$s kWh/m²</string>
+    <string name="tools_seasonal_title">Comparativa Estacional de Sombras al Mediodía</string>
+    <string name="tools_alignment_title">Planificador de Alineación Sol y Luna</string>
+    <string name="tools_alignment_shoot_name">Nombre de la sesión</string>
+    <string name="tools_alignment_target_az">Acimut objetivo (0–359°)</string>
+    <string name="tools_alignment_target_az_error">Introduce un rumbo entre 0 y 359.9°</string>
+    <string name="tools_preset_east">Este 90°</string>
+    <string name="tools_preset_west">Oeste 270°</string>
+    <string name="tools_preset_nyc">NYC 299°</string>
+    <string name="tools_btn_find_save">Buscar y guardar</string>
+    <string name="tools_btn_ics">.ICS</string>
+    <string name="tools_alerts_title">Alertas Personalizadas de Hora Dorada y Luna</string>
+    <string name="tools_alert_lead_chip">%1$dm antes</string>
+    <string name="tools_alert_schedule_btn">Programar regla para %1$s</string>
+    <string name="tools_alert_default_loc">Ubicación</string>
+    <string name="tools_alert_rule_title">%1$s (%2$dm antes)</string>
+    <string name="tools_alert_rule_next">%1$s · Siguiente: %2$s</string>
+    <string name="tools_cd_delete_alert">Eliminar alerta</string>
+    <string name="tools_alert_permission_required">Se requiere permiso de notificaciones para programar alertas.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_foss_vault_title">Bóveda Offline del Observatorio</string>
+    <string name="settings_foss_vault_body" formatted="false">Edición FOSS 100% sin conexión. Cero peticiones de red, cero rastreadores. Haz copias locales de tus ubicaciones, planes y alertas en cualquier momento.</string>
+    <string name="settings_btn_local_backup">Copia local</string>
+    <string name="settings_btn_restore_file">Restaurar archivo</string>
+    <string name="settings_account_sync_title">Cuenta y Sincronización en la Nube</string>
+    <string name="settings_account_sync_body">La copia en la nube opcional mantiene tus coordenadas guardadas, planes de sesión y preferencias seguros entre dispositivos. Las herramientas principales siempre funcionan sin conexión.</string>
+    <string name="settings_btn_sign_in_create">Iniciar sesión / Crear cuenta</string>
+    <string name="settings_btn_sync_now">Sincronizar ahora</string>
+    <string name="settings_btn_syncing">Sincronizando...</string>
+    <string name="settings_btn_restore_cloud">Restaurar nube</string>
+    <string name="settings_btn_logout">Cerrar sesión</string>
+    <string name="settings_btn_delete_account">Eliminar cuenta</string>
+    <string name="settings_last_synced">Última sincronización: %1$s</string>
+    <string name="settings_not_synced">Sin sincronizar — pulsa Sincronizar ahora</string>
+    <string name="plan_badge_pro_active">PRO ACTIVO</string>
+    <string name="plan_badge_pro_preview">VISTA PRO ACTIVA</string>
+    <string name="plan_badge_free_tier">NIVEL GRATUITO</string>
+    <string name="plan_badge_free_plan">PLAN GRATUITO</string>
+    <string name="plan_name_pro">SolarArc Pro</string>
+    <string name="plan_name_free">SolarArc Gratis</string>
+    <string name="settings_plan_pro_summary">Arco Celeste AR en vivo, Optimizador de Sombras e Inclinación Solar, Planificador de Alineaciones y Alertas Personalizadas desbloqueados.</string>
+    <string name="settings_plan_free_summary">Compara funciones Gratis vs Pro, consulta planes o restaura compras.</string>
+    <string name="settings_btn_manage_plan_pricing">Gestionar plan y precios</string>
+    <string name="settings_theme_units_title">Tema del Observatorio y Unidades</string>
+    <string name="settings_dynamic_color_title">Color Dinámico Material You</string>
+    <string name="settings_dynamic_color_sub">Mezcla tonos del fondo del sistema en lugar de Dorado Observatorio</string>
+    <string name="settings_metric_title">Unidades métricas (metros / km)</string>
+    <string name="settings_metric_sub">Cambia entre metros métricos y pies imperiales</string>
+    <string name="settings_clock24_title">Reloj astronómico de 24 horas</string>
+    <string name="settings_clock24_sub">Muestra las horas de efemérides en formato tabular de 24h</string>
+    <string name="settings_haptics_title">Vibración háptica al deslizar</string>
+    <string name="settings_haptics_sub">Sutiles toques cada 15 minutos al deslizar el arco solar</string>
+    <string name="settings_calibration_title">Calibración de Brújula y AR</string>
+    <string name="settings_sim_compass_title">Modo brújula simulada</string>
+    <string name="settings_sim_compass_sub">Usa el deslizador manual de acimut en lugar del magnetómetro</string>
+    <string name="settings_auto_decl_title">Declinación automática WMM2025</string>
+    <string name="settings_auto_decl_sub">Corrige el rumbo magnético al Norte Verdadero sin conexión</string>
+    <string name="settings_manual_decl_label">Desfase manual de declinación: %1$s°</string>
+    <string name="settings_ar_fov_label">Campo de visión de cámara AR: %1$d°</string>
+    <string name="settings_data_privacy_title">Datos y Privacidad</string>
+    <string name="settings_btn_daily_csv">CSV diario</string>
+    <string name="settings_btn_json_backup">Copia JSON</string>
+    <string name="settings_btn_restore_json">Restaurar JSON</string>
+    <string name="settings_btn_clear_cache">Limpiar caché</string>
+    <string name="settings_btn_privacy">Política de privacidad</string>
+    <string name="settings_btn_terms">Términos de servicio</string>
+    <string name="settings_about_title">Acerca de SolarArc</string>
+    <string name="settings_btn_rate">Valorar</string>
+    <string name="settings_btn_share">Compartir</string>
+    <string name="settings_btn_feedback">Comentarios</string>
+    <string name="settings_btn_licenses">Licencias</string>
+    <string name="settings_dev_preview_title">Desarrollador y Vista de Nivel</string>
+    <string name="settings_cd_collapse_preview">Contraer controles de vista previa</string>
+    <string name="settings_cd_expand_preview">Expandir controles de vista previa</string>
+    <string name="settings_dev_preview_switch">Modo vista previa (Gratis &lt;-&gt; Pro)</string>
+    <string name="distribution_channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="distribution_channel_play">Google Play</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_monthly_title">Mensual</string>
+    <string name="sub_monthly_price">$3.99 / mes</string>
+    <string name="sub_monthly_sub">Acceso flexible mes a mes</string>
+    <string name="sub_yearly_title">Anual</string>
+    <string name="sub_yearly_price">$24.99 / año</string>
+    <string name="sub_yearly_sub">Todas las herramientas Pro + sincronización en la nube</string>
+    <string name="sub_yearly_badge" formatted="false">AHORRA 48%</string>
+    <string name="sub_lifetime_title">De por vida</string>
+    <string name="sub_lifetime_price">$49.99 pago único</string>
+    <string name="sub_lifetime_sub">Paga una vez, úsalo para siempre</string>
+    <string name="sub_topbar_title">Plan SolarArc y Herramientas Pro</string>
+    <string name="sub_status_pro_body">Todos los instrumentos de campo desbloqueados: Arco Celeste AR CameraX en vivo, Optimizador de Sombras e Inclinación Solar, Planificador de Alineaciones con exportación .ICS y Alertas Personalizadas.</string>
+    <string name="sub_status_free_body">Efemérides offline básicas, selector de Hora Dorada y Azul, Brújula Astrolabio 2D y widget Glance gratis para siempre. Mejora a Pro para herramientas avanzadas.</string>
+    <string name="sub_choose_plan">ELIGE TU PLAN</string>
+    <string name="sub_comparison_title">Gratis vs SolarArc Pro</string>
+    <string name="sub_comparison_free_header" formatted="false">INCLUIDO GRATIS (100% SIN CONEXIÓN)</string>
+    <string name="sub_free_feat_1">Efemérides Solar y Lunar NOAA / Jean Meeus (1900–2100)</string>
+    <string name="sub_free_feat_2">Líneas de tiempo de Hora Dorada, Hora Azul y Crepúsculos con vibración háptica</string>
+    <string name="sub_free_feat_3">Brújula Astrolabio 2D + declinación geomagnética WMM2025</string>
+    <string name="sub_free_feat_4">Más de 574 ciudades mundiales, pines personalizados y widget Glance</string>
+    <string name="sub_comparison_pro_header">DESBLOQUEADO EN SOLARARC PRO</string>
+    <string name="sub_pro_feat_row">%1$s — %2$s</string>
+    <string name="sub_preview_foss_note">Las versiones de código abierto incluyen vista previa local de funciones Pro sin coste.</string>
+    <string name="sub_preview_play_note">Google Play Billing está en vista previa antes del lanzamiento — explora las herramientas %1$s Pro gratis ahora mismo.</string>
+    <string name="sub_cta_switch_free">Cambiar al plan gratuito</string>
+    <string name="sub_cta_upgrade">Mejorar (%1$s)</string>
+    <string name="sub_cta_try_preview">Probar Vista Previa Pro Gratis</string>
+    <string name="sub_btn_restore">Restaurar</string>
+    <string name="sub_btn_manage_plan">Gestionar plan</string>
+
+    <!-- Account & Cache Dialogs -->
+    <string name="dialog_logout_title">¿Cerrar sesión de sincronización?</string>
+    <string name="dialog_logout_body">Tus ubicaciones guardadas, planes de alineación y reglas de alerta permanecen seguros en este dispositivo. La sincronización en la nube se pausará hasta que inicies sesión de nuevo.</string>
+    <string name="dialog_delete_step1_title">¿Eliminar cuenta en la nube?</string>
+    <string name="dialog_delete_step1_body">Eliminar tu cuenta borra permanentemente tu perfil de inicio de sesión de SolarArc y todas las copias sincronizadas en nuestros servidores. Los datos locales permanecen sin conexión salvo que desinstales la app.</string>
+    <string name="dialog_delete_step2_title">Confirmar eliminación permanente</string>
+    <string name="dialog_delete_step2_body">Esta acción no se puede deshacer. Todas las copias y preferencias sincronizadas en la nube bajo tu cuenta se borrarán permanentemente antes de eliminar tu acceso.</string>
+    <string name="dialog_delete_deleting">Eliminando...</string>
+    <string name="dialog_delete_permanently">Eliminar permanentemente</string>
+    <string name="dialog_delete_keep">Mantener cuenta</string>
+    <string name="dialog_reauth_title">Verifica tu identidad para eliminar</string>
+    <string name="dialog_reauth_default_target">cuenta actual</string>
+    <string name="dialog_reauth_body">Por tu seguridad, vuelve a autenticarte (%1$s) antes de borrar permanentemente tus datos en la nube y tu cuenta.</string>
+    <string name="dialog_reauth_current_password">Contraseña actual</string>
+    <string name="dialog_reauth_verify_delete">Verificar y eliminar</string>
+    <string name="dialog_reauth_continue_google">Continuar con Google</string>
+    <string name="dialog_clear_cache_title">¿Limpiar caché de exportación?</string>
+    <string name="dialog_clear_cache_body">Elimina archivos temporales CSV, ICS y JSON preparados para compartir. Tus ubicaciones, planes de sesión y alertas no se ven afectados.</string>
+
+    <!-- Legal Documents -->
+    <string name="legal_privacy_title">Política de Privacidad</string>
+    <string name="legal_terms_title">Términos de Servicio</string>
+    <string name="legal_licenses_title">Licencias de Código Abierto</string>
+    <string name="legal_privacy_h1">Efemérides sin conexión primero</string>
+    <string name="legal_privacy_b1" formatted="false">Todos los cálculos solares, lunares, crepusculares, de sombras, alineación y geomagnéticos WMM2025 se ejecutan 100% localmente en tu dispositivo. SolarArc contiene cero anuncios y cero rastreadores publicitarios de terceros.</string>
+    <string name="legal_privacy_h2">Sensores y permisos del dispositivo</string>
+    <string name="legal_privacy_b2">La ubicación (opcional) se usa estrictamente en el dispositivo para fijar tus coordenadas actuales. La cámara (opcional, Pro) muestra la vista previa AR en vivo localmente sin grabar ni subir imágenes.</string>
+    <string name="legal_privacy_h3_foss">Aislamiento de la edición FOSS</string>
+    <string name="legal_privacy_b3_foss">Esta edición FOSS solicita cero permiso INTERNET y no incluye SDK de Firebase ni Google Play Services. Las exportaciones y copias JSON permanecen bajo tu control total.</string>
+    <string name="legal_privacy_h3_play">Sincronización en la nube opcional y eliminación de cuenta</string>
+    <string name="legal_privacy_b3_play">Iniciar sesión con Google o Correo/Contraseña es completamente opcional. Al iniciar sesión, solo se sincronizan tus ubicaciones guardadas, planes, alertas y preferencias con tu base privada aislada de SolarArc. Puedes exportar tus datos o eliminar tu cuenta permanentemente en Ajustes -&gt; Cuenta -&gt; Eliminar cuenta.</string>
+    <string name="legal_terms_h1">Licencia de código abierto</string>
+    <string name="legal_terms_b1">SolarArc se distribuye bajo la Licencia Apache, Versión 2.0. Los algoritmos de efemérides se ofrecen para fotografía, planificación al aire libre y referencia educativa.</string>
+    <string name="legal_terms_h2">Aviso astronómico y de navegación</string>
+    <string name="legal_terms_b2">Los rumbos de la brújula dependen de la calibración del magnetómetro del dispositivo y de interferencias magnéticas locales. Verifica siempre el terreno, el clima y las condiciones de seguridad.</string>
+    <string name="legal_terms_h3">Suscripciones y compras opcionales</string>
+    <string name="legal_terms_b3">Las funciones básicas sin conexión, la brújula 2D y el widget siguen siendo gratuitos sin anuncios. Las mejoras Pro opcionales en Google Play se pueden gestionar o cancelar en cualquier momento desde Suscripciones de Google Play.</string>
+    <string name="legal_licenses_h1">Modelos astronómicos y geomagnéticos</string>
+    <string name="legal_licenses_b1">Algoritmos astronómicos de Jean Meeus / Ecuaciones solares de la NOAA (1900–2100) y coeficientes armónicos esféricos del World Magnetic Model (WMM2025) de NOAA/NCEI.</string>
+    <string name="legal_licenses_h2">Bibliotecas de Android y Kotlin</string>
+    <string name="legal_licenses_b2">Jetpack Compose, Material 3, Room, DataStore, Glance AppWidgets, WorkManager, CameraX y Kotlinx Coroutines &amp; Serialization (Licencia Apache 2.0).</string>
+    <string name="legal_licenses_h3">Tipografía</string>
+    <string name="legal_licenses_b3">Space Grotesk, IBM Plex Sans y JetBrains Mono (SIL Open Font License 1.1).</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_title">Sincronización en la Nube</string>
+    <string name="auth_hero_create">Crear Cuenta del Observatorio</string>
+    <string name="auth_hero_sync">Sincroniza tu Observatorio</string>
+    <string name="auth_hero_subtitle" formatted="false">Respalda ubicaciones guardadas, planes de alineación y alertas personalizadas. Las herramientas solares y lunares siempre funcionan 100% sin conexión.</string>
+    <string name="auth_preview_notice">Modo de vista previa local: las credenciales se ejecutan localmente en el dispositivo en esta compilación.</string>
+    <string name="auth_btn_google">Continuar con Google</string>
+    <string name="auth_btn_offline">Continuar sin conexión (sin cuenta)</string>
+    <string name="auth_or_email">o continúa con correo electrónico</string>
+    <string name="auth_tab_signin">Iniciar sesión</string>
+    <string name="auth_tab_signup">Crear cuenta</string>
+    <string name="auth_field_display_name">Nombre visible (opcional)</string>
+    <string name="auth_btn_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="auth_btn_signin_email">Iniciar sesión con correo</string>
+    <string name="auth_field_email">Correo electrónico</string>
+    <string name="auth_error_email">Introduce un correo electrónico válido</string>
+    <string name="auth_field_password">Contraseña</string>
+    <string name="auth_error_password">Se requieren al menos 6 caracteres</string>
+    <string name="auth_reset_title">Restablecer contraseña</string>
+    <string name="auth_reset_body">Introduce el correo electrónico de tu cuenta de SolarArc para recibir un enlace de restablecimiento.</string>
+    <string name="auth_reset_btn_send">Enviar enlace</string>
+
+    <!-- Widget & Alerts -->
+    <string name="widget_solar_transit">Tránsito solar</string>
+    <string name="widget_polar_window">Ventana polar</string>
+    <string name="widget_countdown_hm">en %1$dh %2$dm</string>
+    <string name="widget_countdown_m">en %1$dm</string>
+    <string name="widget_rise">Sal. %1$s</string>
+    <string name="widget_set">Pue. %1$s</string>
+    <string name="alert_default_location">Ubicación guardada</string>
+    <string name="alert_default_event">Hora Dorada</string>
+    <string name="alert_body_lead">%1$s en %2$s comienza en %3$d min.</string>
+    <string name="alert_body_now">%1$s está ocurriendo ahora en %2$s.</string>
+    <string name="alert_notif_title">SolarArc · %1$s</string>
+    <string name="alert_channel_name">Alertas de Hora Dorada y Luna</string>
+    <string name="alert_channel_desc">Recordatorios sin conexión calculados según tus coordenadas guardadas.</string>
+
+    <!-- ViewModel Status & Errors -->
+    <string name="status_active_location_set">Ubicación activa establecida en %1$s</string>
+    <string name="status_pinned_custom">Coordenadas personalizadas fijadas</string>
+    <string name="status_location_perm_denied">Permiso de ubicación denegado. Busca entre más de 570 ciudades o añade un pin personalizado.</string>
+    <string name="status_no_gps_fix">Aún no hay señal GPS en caché. Prueba al aire libre o elige una ciudad.</string>
+    <string name="gps_default_nearest_name">Posición GPS</string>
+    <string name="gps_location_name_fmt">GPS (%1$s)</string>
+    <string name="status_gps_updated">Coordenadas actualizadas desde el GPS del dispositivo</string>
+    <string name="tools_default_alignment_title">Alineación de Horizonte</string>
+    <string name="tools_default_ics_title">Alineación SolarArc</string>
+    <string name="status_saved_shoot_plan">Plan de sesión guardado (%1$d ventanas)</string>
+    <string name="status_pro_required_plans">Se requiere SolarArc Pro para guardar planes de sesión</string>
+    <string name="status_found_alignments">Se encontraron %1$d ventanas en los próximos 180 días</string>
+    <string name="status_ics_search_first">Ejecuta una búsqueda de alineación antes de exportar .ICS</string>
+    <string name="chooser_export_ics">Exportar agenda de sesión .ICS</string>
+    <string name="status_ics_opened">Hoja para compartir calendario .ICS abierta</string>
+    <string name="status_ics_prepared">Exportación de calendario .ICS preparada</string>
+    <string name="status_alert_scheduled">Alerta de %1$s programada (%2$dm antes)</string>
+    <string name="status_pro_required_alerts">Se requiere SolarArc Pro para alertas personalizadas</string>
+    <string name="status_pro_unlocked">SolarArc Pro desbloqueado</string>
+    <string name="status_pro_unlocked_all">SolarArc Pro desbloqueado — todas las herramientas activas</string>
+    <string name="status_switched_free">Cambiado al nivel gratuito</string>
+    <string name="status_pro_restored">Suscripción SolarArc Pro restaurada</string>
+    <string name="status_no_active_purchases">No se encontraron compras activas de SolarArc Pro para esta cuenta de Google Play</string>
+    <string name="status_no_prior_purchases">No se encontraron compras previas. Prueba la Vista Pro abajo para explorar las herramientas.</string>
+    <string name="status_imported_items">Se importaron %1$d elementos guardados</string>
+    <string name="status_invalid_backup_json">Formato JSON de copia inválido</string>
+    <string name="status_signed_out">Sesión cerrada. Tus ubicaciones y planes locales permanecen seguros en este dispositivo.</string>
+    <string name="status_account_deleted">Cuenta y datos en la nube eliminados. Has vuelto al modo sin conexión.</string>
+    <string name="status_select_location_first">Selecciona primero una ubicación activa</string>
+    <string name="chooser_export_csv">Exportar CSV de efemérides solares</string>
+    <string name="status_csv_exported">CSV de efemérides diarias de %1$s exportado</string>
+    <string name="status_csv_failed">No se pudo abrir la hoja para compartir CSV</string>
+    <string name="chooser_export_json">Exportar copia JSON de SolarArc</string>
+    <string name="status_json_exported">Copia de seguridad JSON de SolarArc exportada</string>
+    <string name="status_json_failed">No se pudo abrir la hoja para compartir JSON</string>
+    <string name="status_cache_cleared">Se eliminaron %1$d archivo(s) de caché</string>
+    <string name="status_cache_clean">La caché de exportación ya está limpia</string>
+    <string name="share_app_subject">SolarArc — Hora Dorada y Brújula Solar</string>
+    <string name="share_app_text" formatted="false">Descubre SolarArc — efemérides solares, lunares y de hora dorada 100% sin conexión, brújula astrolabio y planificador de sombras para Android: https://github.com/maansinghsidhu/solar-arc</string>
+    <string name="chooser_share_app">Compartir SolarArc</string>
+    <string name="status_share_failed">No se pudo abrir la hoja para compartir</string>
+    <string name="status_preview_sync_saved">Sincronización de vista previa guardada (%1$d elementos)</string>
+    <string name="status_cloud_sync_saved">Copia en la nube sincronizada (%1$d elementos)</string>
+    <string name="status_cloud_sync_failed">Error al sincronizar en la nube</string>
+    <string name="status_cloud_no_backup">Aún no hay copia en la nube para esta cuenta</string>
+    <string name="status_cloud_restored">Se restauraron %1$d elementos desde la nube</string>
+    <string name="status_cloud_bad_format">No se pudo leer el formato de la copia en la nube</string>
+    <string name="status_cloud_restore_failed">No se pudo restaurar la copia en la nube</string>
+    <string name="status_signed_in_as">Sesión iniciada como %1$s</string>
+    <string name="error_google_signin">No se pudo completar el inicio con Google.</string>
+    <string name="error_email_signin">No se pudo iniciar sesión.</string>
+    <string name="status_welcome_user">Bienvenido a SolarArc, %1$s</string>
+    <string name="error_email_signup">No se pudo crear la cuenta.</string>
+    <string name="status_password_reset_sent">Enlace de restablecimiento enviado a %1$s</string>
+    <string name="error_password_reset">No se pudo enviar el correo de restablecimiento.</string>
+</resources>

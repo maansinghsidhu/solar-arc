@@ -62,9 +62,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.BuildConfig
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.ThemeMode
 import io.appfactory.solararc.platform.AccountState
 import io.appfactory.solararc.platform.AppTier
@@ -101,6 +103,7 @@ fun SettingsScreen(
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var deleteDialogStep by rememberSaveable { mutableIntStateOf(0) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
 
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -128,6 +131,7 @@ fun SettingsScreen(
         onRequestLogout = { showLogoutDialog = true },
         onRequestDeleteAccount = { deleteDialogStep = 1 },
         onRequestClearCache = { showClearCacheDialog = true },
+        onOpenLanguagePicker = { showLanguageDialog = true },
         onShareApp = onShareApp,
         onOpenLegalDoc = onOpenLegalDoc,
         modifier = modifier,
@@ -159,6 +163,9 @@ fun SettingsScreen(
             onClearExportCache()
         },
     )
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = { showLanguageDialog = false })
+    }
 }
 
 @Composable
@@ -177,6 +184,7 @@ private fun SettingsListContent(
     onRequestLogout: () -> Unit,
     onRequestDeleteAccount: () -> Unit,
     onRequestClearCache: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onShareApp: () -> Unit,
     onOpenLegalDoc: (LegalDocumentType) -> Unit,
     modifier: Modifier = Modifier,
@@ -200,6 +208,7 @@ private fun SettingsListContent(
             )
         }
         item { PlanSummaryCard(state = state, onOpenSubscription = onOpenSubscription) }
+        item { LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker) }
         item { DisplaySettingsCard(state = state, onUpdateDisplay = onUpdateDisplay) }
         item { SensorCalibrationCard(state = state, onUpdateSensors = onUpdateSensors) }
         item {
@@ -303,21 +312,19 @@ private fun FossOfflineAccountContent(onExportJson: () -> Unit, onImportJsonClic
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(8.dp))
-        Text("Offline Observatory Vault", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_foss_vault_title), style = MaterialTheme.typography.titleMedium)
     }
     Text(
-        text =
-        "100% offline FOSS edition. Zero network requests, zero trackers. Back up your saved locations, " +
-            "alignment plans, and alert rules locally anytime.",
+        text = stringResource(R.string.settings_foss_vault_body),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
-            Text("Local Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_btn_local_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(onClick = onImportJsonClick, modifier = Modifier.weight(1f)) {
-            Text("Restore File", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_btn_restore_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -327,12 +334,10 @@ private fun PlaySignedOutContent(onOpenAuth: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(8.dp))
-        Text("Account & Cloud Sync", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_account_sync_title), style = MaterialTheme.typography.titleMedium)
     }
     Text(
-        text =
-        "Optional cloud backup keeps your pinned coordinates, alignment shoot plans, and preferences safe " +
-            "across devices. Core tools always work offline.",
+        text = stringResource(R.string.settings_account_sync_body),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -340,7 +345,7 @@ private fun PlaySignedOutContent(onOpenAuth: () -> Unit) {
         onClick = onOpenAuth,
         modifier = Modifier.fillMaxWidth().testTag("btn_open_auth"),
     ) {
-        Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.settings_btn_sign_in_create), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -364,14 +369,18 @@ private fun PlaySignedInContent(
         ) {
             Icon(Icons.Rounded.CloudDone, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(if (isSyncBusy) "Syncing..." else "Sync Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(if (isSyncBusy) R.string.settings_btn_syncing else R.string.settings_btn_sync_now),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         OutlinedButton(
             onClick = onRestoreCloud,
             enabled = !isSyncBusy,
             modifier = Modifier.weight(1f).testTag("btn_restore_cloud"),
         ) {
-            Text("Restore Cloud", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_btn_restore_cloud), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 
@@ -381,7 +390,7 @@ private fun PlaySignedInContent(
         TextButton(onClick = onRequestLogout, modifier = Modifier.testTag("btn_logout")) {
             Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Log Out")
+            Text(stringResource(R.string.settings_btn_logout))
         }
         TextButton(
             onClick = onRequestDeleteAccount,
@@ -390,7 +399,7 @@ private fun PlaySignedInContent(
         ) {
             Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Delete Account")
+            Text(stringResource(R.string.settings_btn_delete_account))
         }
     }
 }
@@ -406,9 +415,9 @@ private fun SignedInProfileHeader(account: AccountState.SignedIn, lastSyncMs: Lo
             .ifBlank { "SA" }
     val syncLabel =
         if (lastSyncMs != null) {
-            "Last synced: ${formatEpochTime(lastSyncMs)}"
+            stringResource(R.string.settings_last_synced, formatEpochTime(lastSyncMs))
         } else {
-            "Not synced yet — tap Sync Now"
+            stringResource(R.string.settings_not_synced)
         }
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -458,11 +467,13 @@ private fun SignedInProfileHeader(account: AccountState.SignedIn, lastSyncMs: Lo
 private fun PlanSummaryCard(state: SettingsUiState, onOpenSubscription: () -> Unit) {
     val isPro = state.tier == AppTier.PRO
     val badgeText =
-        when {
-            isPro && state.isBillingLive -> "PRO ACTIVE"
-            isPro -> "PRO PREVIEW ACTIVE"
-            else -> "FREE TIER"
-        }
+        stringResource(
+            when {
+                isPro && state.isBillingLive -> R.string.plan_badge_pro_active
+                isPro -> R.string.plan_badge_pro_preview
+                else -> R.string.plan_badge_free_tier
+            },
+        )
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("card_subscription_summary"),
         shape = MaterialTheme.shapes.large,
@@ -480,7 +491,7 @@ private fun PlanSummaryCard(state: SettingsUiState, onOpenSubscription: () -> Un
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = if (isPro) "SolarArc Pro" else "SolarArc Free",
+                            text = stringResource(if (isPro) R.string.plan_name_pro else R.string.plan_name_free),
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
@@ -493,11 +504,9 @@ private fun PlanSummaryCard(state: SettingsUiState, onOpenSubscription: () -> Un
             }
             Text(
                 text =
-                if (isPro) {
-                    "Live AR Sky-Arc, Shadow & Solar Tilt Optimizer, Alignment Planner, and Custom Alerts are unlocked."
-                } else {
-                    "Compare Free vs Pro features, view plans, or restore purchases."
-                },
+                stringResource(
+                    if (isPro) R.string.settings_plan_pro_summary else R.string.settings_plan_free_summary,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -505,7 +514,11 @@ private fun PlanSummaryCard(state: SettingsUiState, onOpenSubscription: () -> Un
                 onClick = onOpenSubscription,
                 modifier = Modifier.fillMaxWidth().testTag("btn_open_subscription"),
             ) {
-                Text("Manage Plan & Pricing", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.settings_btn_manage_plan_pricing),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -523,7 +536,7 @@ private fun DisplaySettingsCard(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Observatory Theme & Units", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_theme_units_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     FilterChip(
@@ -531,7 +544,7 @@ private fun DisplaySettingsCard(
                         onClick = { onUpdateDisplay(mode, null, null, null, null) },
                         label = {
                             Text(
-                                text = mode.label.substringBefore(" "),
+                                text = stringResource(mode.chipLabelRes),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -541,29 +554,29 @@ private fun DisplaySettingsCard(
                 }
             }
             SettingSwitchRow(
-                title = "Material You Dynamic Color",
-                subtitle = "Blend system wallpaper tones instead of Observatory Gold",
+                title = stringResource(R.string.settings_dynamic_color_title),
+                subtitle = stringResource(R.string.settings_dynamic_color_sub),
                 checked = prefs.dynamicColorEnabled,
                 tag = "switch_dynamic_color",
                 onCheckedChange = { onUpdateDisplay(null, it, null, null, null) },
             )
             SettingSwitchRow(
-                title = "Metric Units (meters / km)",
-                subtitle = "Switch between metric meters and imperial feet",
+                title = stringResource(R.string.settings_metric_title),
+                subtitle = stringResource(R.string.settings_metric_sub),
                 checked = prefs.useMetricUnits,
                 tag = "switch_metric_units",
                 onCheckedChange = { onUpdateDisplay(null, null, it, null, null) },
             )
             SettingSwitchRow(
-                title = "24-Hour Astronomical Clock",
-                subtitle = "Display ephemeris times in 24h tabular format",
+                title = stringResource(R.string.settings_clock24_title),
+                subtitle = stringResource(R.string.settings_clock24_sub),
                 checked = prefs.use24HourTime,
                 tag = "switch_24h_time",
                 onCheckedChange = { onUpdateDisplay(null, null, null, it, null) },
             )
             SettingSwitchRow(
-                title = "Tactile Scrub Haptics",
-                subtitle = "Subtle detents every 15 minutes while scrubbing the sun arc",
+                title = stringResource(R.string.settings_haptics_title),
+                subtitle = stringResource(R.string.settings_haptics_sub),
                 checked = prefs.hapticsEnabled,
                 tag = "switch_haptics",
                 onCheckedChange = { onUpdateDisplay(null, null, null, null, it) },
@@ -584,24 +597,28 @@ private fun SensorCalibrationCard(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Compass & AR Calibration", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_calibration_title), style = MaterialTheme.typography.titleMedium)
             SettingSwitchRow(
-                title = "Simulated Compass Mode",
-                subtitle = "Use manual azimuth slider instead of hardware magnetometer",
+                title = stringResource(R.string.settings_sim_compass_title),
+                subtitle = stringResource(R.string.settings_sim_compass_sub),
                 checked = prefs.simulatedCompassEnabled,
                 tag = "switch_sim_compass",
                 onCheckedChange = { onUpdateSensors(it, null, null, null) },
             )
             SettingSwitchRow(
-                title = "Auto WMM2025 Declination",
-                subtitle = "Correct magnetic heading to True North offline",
+                title = stringResource(R.string.settings_auto_decl_title),
+                subtitle = stringResource(R.string.settings_auto_decl_sub),
                 checked = prefs.autoDeclinationEnabled,
                 tag = "switch_auto_decl",
                 onCheckedChange = { onUpdateSensors(null, it, null, null) },
             )
             if (!prefs.autoDeclinationEnabled) {
                 Text(
-                    text = "Manual Declination Offset: %+.1f°".format(prefs.manualDeclinationDeg),
+                    text =
+                    stringResource(
+                        R.string.settings_manual_decl_label,
+                        "%+.1f".format(prefs.manualDeclinationDeg),
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Slider(
@@ -611,7 +628,7 @@ private fun SensorCalibrationCard(
                 )
             }
             Text(
-                text = "AR Camera Field of View: ${prefs.arFovDegrees.roundToInt()}°",
+                text = stringResource(R.string.settings_ar_fov_label, prefs.arFovDegrees.roundToInt()),
                 style = MaterialTheme.typography.labelLarge,
             )
             Slider(
@@ -637,7 +654,7 @@ private fun DataAndPrivacyCard(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Data & Privacy", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_data_privacy_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onExportCsv,
@@ -645,7 +662,11 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Daily CSV", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_btn_daily_csv),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(
                     onClick = onExportJson,
@@ -653,14 +674,22 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("JSON Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_btn_json_backup),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onImportJsonClick, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Restore JSON", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_btn_restore_json),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(
                     onClick = onClearCache,
@@ -668,7 +697,11 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Clear Cache", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_btn_clear_cache),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -679,7 +712,7 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_btn_privacy), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 TextButton(
                     onClick = { onOpenLegalDoc(LegalDocumentType.TERMS_OF_SERVICE) },
@@ -687,7 +720,7 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(Icons.Rounded.Gavel, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_btn_terms), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -702,13 +735,17 @@ private fun AboutAndGrowthCard(
     onSendFeedback: () -> Unit,
     onOpenLicenses: () -> Unit,
 ) {
+    val channelLabel =
+        stringResource(
+            if (state.isFossBuild) R.string.distribution_channel_foss else R.string.distribution_channel_play,
+        )
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("About SolarArc", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onRateApp,
@@ -716,7 +753,7 @@ private fun AboutAndGrowthCard(
                 ) {
                     Icon(Icons.Rounded.StarRate, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Rate", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_btn_rate), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onShareApp,
@@ -724,7 +761,7 @@ private fun AboutAndGrowthCard(
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Share", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_btn_share), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onSendFeedback,
@@ -732,7 +769,7 @@ private fun AboutAndGrowthCard(
                 ) {
                     Icon(Icons.Rounded.Feedback, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Feedback", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_btn_feedback), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -742,7 +779,7 @@ private fun AboutAndGrowthCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "v${BuildConfig.VERSION_NAME} · ${state.distributionChannel}",
+                    text = "v${BuildConfig.VERSION_NAME} · $channelLabel",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -750,7 +787,7 @@ private fun AboutAndGrowthCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 TextButton(onClick = onOpenLicenses, modifier = Modifier.testTag("btn_oss_licenses")) {
-                    Text("Licenses")
+                    Text(stringResource(R.string.settings_btn_licenses))
                 }
             }
         }
@@ -778,21 +815,31 @@ private fun DeveloperPreviewCard(state: SettingsUiState, onTogglePro: (Boolean) 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Developer & Tier Preview",
+                    text = stringResource(R.string.settings_dev_preview_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Icon(
                     imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = if (expanded) "Collapse preview controls" else "Expand preview controls",
+                    contentDescription =
+                    stringResource(
+                        if (expanded) {
+                            R.string.settings_cd_collapse_preview
+                        } else {
+                            R.string.settings_cd_expand_preview
+                        },
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             AnimatedVisibility(visible = expanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SettingSwitchRow(
-                        title = "Preview Mode (Free <-> Pro)",
-                        subtitle = if (isPro) "PRO PREVIEW ACTIVE" else "FREE TIER",
+                        title = stringResource(R.string.settings_dev_preview_switch),
+                        subtitle =
+                        stringResource(
+                            if (isPro) R.string.plan_badge_pro_preview else R.string.plan_badge_free_tier,
+                        ),
                         checked = isPro,
                         tag = "switch_pro_preview",
                         onCheckedChange = onTogglePro,
@@ -832,7 +879,7 @@ private fun SettingSwitchRow(
 }
 
 private fun formatEpochTime(epochMs: Long): String {
-    val formatter = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US).withZone(ZoneId.systemDefault())
+    val formatter = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.getDefault()).withZone(ZoneId.systemDefault())
     return formatter.format(Instant.ofEpochMilli(epochMs))
 }
 

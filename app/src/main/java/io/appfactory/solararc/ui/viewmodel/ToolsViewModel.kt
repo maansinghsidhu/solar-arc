@@ -1,10 +1,12 @@
 package io.appfactory.solararc.ui.viewmodel
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.solararc.AppContainer
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.NotificationRule
 import io.appfactory.solararc.data.model.SavedLocation
 import io.appfactory.solararc.data.model.ShootPlan
@@ -31,10 +33,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-enum class ToolsSubTab(val label: String) {
-    SHADOW_PANEL("Shadow & Tilt"),
-    ALIGNMENT("Alignments"),
-    ALERTS("Alerts"),
+enum class ToolsSubTab(val label: String, @StringRes val labelRes: Int) {
+    SHADOW_PANEL("Shadow & Tilt", R.string.tools_subtab_shadow),
+    ALIGNMENT("Alignments", R.string.tools_subtab_alignment),
+    ALERTS("Alerts", R.string.tools_subtab_alerts),
 }
 
 data class ToolsUiState(
@@ -63,7 +65,7 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
     private val objectHeightMeters = MutableStateFlow(2.0)
     private val shadowMinute = MutableStateFlow(720)
     private val targetAzimuth = MutableStateFlow("299")
-    private val targetTitle = MutableStateFlow("Horizon Alignment")
+    private val targetTitle = MutableStateFlow(appContext.getString(R.string.tools_default_alignment_title))
     private val bodyFilter = MutableStateFlow(CelestialBodyFilter.SUN)
     private val alignmentMatches = MutableStateFlow<List<AlignmentMatch>>(emptyList())
     private val alertEvent = MutableStateFlow(SolarEventType.GOLDEN_HOUR_EVENING_START)
@@ -195,11 +197,11 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
                     )
                 statusMessage.value =
                     res.fold(
-                        onSuccess = { "Saved shoot plan (${matches.size} windows found)" },
-                        onFailure = { it.message ?: "SolarArc Pro required to save shoot plans" },
+                        onSuccess = { appContext.getString(R.string.status_saved_shoot_plan, matches.size) },
+                        onFailure = { it.message ?: appContext.getString(R.string.status_pro_required_plans) },
                     )
             } else {
-                statusMessage.value = "Found ${matches.size} alignment windows in next 180 days"
+                statusMessage.value = appContext.getString(R.string.status_found_alignments, matches.size)
             }
         }
     }
@@ -213,7 +215,10 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
                     plan != null -> container.shootPlanRepository.exportPlanToIcs(plan)
                     loc != null && state.alignmentResults.isNotEmpty() ->
                         IcsExporter.exportAlignmentMatches(
-                            title = state.targetTitleInput.ifBlank { "SolarArc Alignment" },
+                            title =
+                            state.targetTitleInput.ifBlank {
+                                appContext.getString(R.string.tools_default_ics_title)
+                            },
                             locationName = loc.name,
                             coordinate = loc.toGeoCoordinate(),
                             matches = state.alignmentResults,
@@ -221,7 +226,7 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
                     else -> null
                 }
             if (icsContent == null) {
-                statusMessage.value = "Run an alignment search first before exporting .ICS"
+                statusMessage.value = appContext.getString(R.string.status_ics_search_first)
             } else {
                 val ok =
                     ShareExportHelper.shareTextFile(
@@ -229,9 +234,12 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
                         fileName = "solararc_alignment.ics",
                         mimeType = "text/calendar",
                         content = icsContent,
-                        chooserTitle = "Export .ICS Shoot Schedule",
+                        chooserTitle = appContext.getString(R.string.chooser_export_ics),
                     )
-                statusMessage.value = if (ok) "Opened .ICS calendar share sheet" else "Prepared .ICS calendar export"
+                statusMessage.value =
+                    appContext.getString(
+                        if (ok) R.string.status_ics_opened else R.string.status_ics_prepared,
+                    )
             }
         }
     }
@@ -257,9 +265,11 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
             res.onSuccess {
                 val freshRules = container.notificationRuleRepository.rules.first()
                 SolarAlertScheduler.syncAlerts(appContext, freshRules)
-                statusMessage.value = "Scheduled ${it.eventType.label} alert (${it.leadMinutes}m lead)"
+                val eventName = appContext.getString(it.eventType.labelRes)
+                statusMessage.value =
+                    appContext.getString(R.string.status_alert_scheduled, eventName, it.leadMinutes)
             }.onFailure { err ->
-                statusMessage.value = err.message ?: "SolarArc Pro required for custom alerts"
+                statusMessage.value = err.message ?: appContext.getString(R.string.status_pro_required_alerts)
             }
         }
     }
@@ -280,7 +290,7 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
         if (unlockPro) {
             viewModelScope.launch {
                 container.entitlementRepository.setPreviewTier(AppTier.PRO)
-                statusMessage.value = "SolarArc Pro unlocked"
+                statusMessage.value = appContext.getString(R.string.status_pro_unlocked)
             }
         } else {
             statusMessage.value = message

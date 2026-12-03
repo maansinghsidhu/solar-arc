@@ -1,5 +1,7 @@
 package io.appfactory.solararc.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.solararc.R
 import kotlinx.serialization.Serializable
 import java.time.Duration
 import java.time.Instant
@@ -22,6 +24,18 @@ enum class PhotographicPhase(val displayLabel: String) {
     BLUE_HOUR("Blue Hour"),
     GOLDEN_HOUR("Golden Hour"),
     DAYLIGHT("Daylight"),
+    ;
+
+    @get:StringRes
+    val displayLabelRes: Int
+        get() = when (this) {
+            NIGHT -> R.string.phase_night
+            ASTRONOMICAL_TWILIGHT -> R.string.phase_astronomical_twilight
+            NAUTICAL_TWILIGHT -> R.string.phase_nautical_twilight
+            BLUE_HOUR -> R.string.phase_blue_hour
+            GOLDEN_HOUR -> R.string.phase_golden_hour
+            DAYLIGHT -> R.string.phase_daylight
+        }
 }
 
 @Serializable
@@ -42,6 +56,37 @@ enum class SolarEventType(val label: String) {
     ASTRONOMICAL_DUSK("Astronomical Dusk"),
     MOONRISE("Moonrise"),
     MOONSET("Moonset"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            ASTRONOMICAL_DAWN -> R.string.event_astronomical_dawn
+            NAUTICAL_DAWN -> R.string.event_nautical_dawn
+            CIVIL_DAWN -> R.string.event_civil_dawn
+            BLUE_HOUR_MORNING_START -> R.string.event_blue_hour_morning
+            GOLDEN_HOUR_MORNING_START -> R.string.event_golden_hour_morning
+            SUNRISE -> R.string.event_sunrise
+            GOLDEN_HOUR_MORNING_END -> R.string.event_golden_hour_morning_end
+            SOLAR_NOON -> R.string.event_solar_noon
+            GOLDEN_HOUR_EVENING_START -> R.string.event_golden_hour_evening
+            SUNSET -> R.string.event_sunset
+            BLUE_HOUR_EVENING_START -> R.string.event_blue_hour_evening
+            CIVIL_DUSK -> R.string.event_civil_dusk
+            NAUTICAL_DUSK -> R.string.event_nautical_dusk
+            ASTRONOMICAL_DUSK -> R.string.event_astronomical_dusk
+            MOONRISE -> R.string.event_moonrise
+            MOONSET -> R.string.event_moonset
+        }
+
+    @get:StringRes
+    val shortChipLabelRes: Int
+        get() = when (this) {
+            GOLDEN_HOUR_EVENING_START -> R.string.event_chip_golden_evening
+            GOLDEN_HOUR_MORNING_START -> R.string.event_chip_golden_morning
+            BLUE_HOUR_EVENING_START -> R.string.event_chip_blue_evening
+            else -> labelRes
+        }
 }
 
 data class SolarPosition(
@@ -113,6 +158,20 @@ enum class LunarPhaseType(val displayLabel: String) {
     WANING_GIBBOUS("Waning Gibbous"),
     LAST_QUARTER("Last Quarter"),
     WANING_CRESCENT("Waning Crescent"),
+    ;
+
+    @get:StringRes
+    val displayLabelRes: Int
+        get() = when (this) {
+            NEW_MOON -> R.string.lunar_new_moon
+            WAXING_CRESCENT -> R.string.lunar_waxing_crescent
+            FIRST_QUARTER -> R.string.lunar_first_quarter
+            WAXING_GIBBOUS -> R.string.lunar_waxing_gibbous
+            FULL_MOON -> R.string.lunar_full_moon
+            WANING_GIBBOUS -> R.string.lunar_waning_gibbous
+            LAST_QUARTER -> R.string.lunar_last_quarter
+            WANING_CRESCENT -> R.string.lunar_waning_crescent
+        }
 }
 
 data class LunarPosition(

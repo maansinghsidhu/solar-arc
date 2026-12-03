@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.solararc.R
 import io.appfactory.solararc.domain.math.MathUtils
 import io.appfactory.solararc.ui.theme.LocalSolarArcExtras
 import io.appfactory.solararc.ui.theme.SolarArcExtras
@@ -36,13 +38,14 @@ fun AstrolabeCompassDial(data: CompassDialData, modifier: Modifier = Modifier) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val primary = MaterialTheme.colorScheme.primary
     val textMeasurer = rememberTextMeasurer()
+    val dialDesc = stringResource(R.string.cd_astrolabe_dial)
 
     Canvas(
         modifier =
         modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .semantics { contentDescription = "2D Astrolabe compass dial showing sun and moon bearings" },
+            .semantics { contentDescription = dialDesc },
     ) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val outerR = size.minDimension * 0.44f
@@ -219,13 +222,14 @@ fun ShadowVectorCanvas(
     val onSurface = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val textMeasurer = rememberTextMeasurer()
+    val diagramDesc = stringResource(R.string.cd_shadow_diagram)
 
     Canvas(
         modifier =
         modifier
             .fillMaxWidth()
             .aspectRatio(1.4f)
-            .semantics { contentDescription = "Object shadow direction and length diagram" },
+            .semantics { contentDescription = diagramDesc },
     ) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val maxR = size.minDimension * 0.40f

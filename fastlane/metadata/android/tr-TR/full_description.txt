@@ -1,0 +1,23 @@
+SolarArc; fotoğrafçılar, doğa yürüyüşçüleri ve güneş enerjisi planlayıcıları için sıfır reklamlı ve zorunlu kayıt gerektirmeyen %100 çevrimdışı bir altın saat hesaplayıcı, güneş yolu pusulası ve ay gök günlüğü aracıdır.
+
+İster uzak bir dağ geçidinde altın saat ışığını keşfedin, ister şehirde mavi saat çekimi planlayın; SolarArc, Jean Meeus ve NOAA algoritmalarını kullanarak 1900’den 2100’e kadar her tarih için güneş ve ay yörüngelerini doğrudan cihazınızda hesaplar.
+
+ÜCRETSİZ SÜRÜM (%100 Çevrimdışı, Sıfır Reklam, Kayıt Duvarı Yok)
+• Çevrimdışı Altın Saat Hesaplayıcı: Sabah ve akşam altın saatleri, mavi saat, gün doğumu, gün batımı, güneş öğlesi ile sivil, denizcilik ve astronomik alacakaranlık zaman çizelgeleri.
+• Android için 2D Usturlap Güneş Pusulası: Gerçek zamanlı güneş ve ay azimutu, yüksekliği, doğuş/batış yön çizgileri ve WMM2025 jeomanyetik sapma düzeltmesi.
+• Canlı 24 Saatlik Yörünge Kaydırıcısı: Her 15 dakikada bir dokunsal titreşimle 24 saat boyunca güneş yüksekliği grafiğini akıcı şekilde kaydırın.
+• Çevrimdışı Ay Evreleri ve Gök Günlüğü: Geometrik gölgeli ay diski, aydınlanma yüzdesi, ay yaşı, süper ay bildirimi ve ay doğumu/batımı tahminleri.
+• 570+ Dünya Şehri + Özel İğneler: 570’ten fazla dünya şehri içeren çevrimdışı katalog, özel koordinat iğneleri ve isteğe bağlı cihaz GPS’i.
+• Glance Ana Ekran Widget’ı ve Kısayollar: Ana ekranınızdan bir sonraki Altın Saat veya Mavi Saate canlı geri sayım.
+• Açık Veri Dışa Aktarma: Günlük gök günlüğünü CSV olarak ve tam uygulama yedeğini JSON olarak dilediğiniz zaman dışa aktarın.
+
+SOLARARC PRO (Gelişmiş Fotoğrafçılık ve Planlama Paketi)
+• Canlı CameraX AR Gökyüzü Yayı: Saatlik güneş yayını, ay konumunu ve ufuk işaretlerini canlı kamera veya yıldızlı gökyüzü simülatörü üzerine yansıtın.
+• Gölge Uzunluğu ve Güneş Paneli Eğim İyileştirici: Nesne yüksekliğine göre gün boyu gölge uzunluğunu ve yönünü simüle edin, gündönümlerini karşılaştırın ve en verimli güneş paneli eğimini bulun.
+• Güneş ve Ay Hizalama Planlayıcı + .ICS Dışa Aktarma: Güneş veya ayın hedef açıyla hizalandığı tarihleri bulun ve .ICS takvim dosyası olarak dışa aktarın.
+• Özel Altın Saat ve Ay Doğumu Uyarıları: WorkManager ile konum bazlı, özelleştirilebilir ön süreli çevrimdışı hatırlatıcılar planlayın.
+
+GİZLİLİK VE SÜRÜMLER
+• Sıfır reklam, sıfır izleyici ve sıfır zorunlu kayıt.
+• FOSS sürümü hiçbir INTERNET izni istemez ve tamamen çevrimdışı çalışır.
+• Google Play sürümü, Ayarlar içinden tam Hesap Silme desteğiyle birlikte şifreli Firestore bulut yedeklemesi için isteğe bağlı Google veya E-posta girişi sunar.

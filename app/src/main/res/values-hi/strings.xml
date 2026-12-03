@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">सोलरआर्क</string>
+    <string name="widget_description">अगले गोल्डन या ब्लू आवर की लाइव उलटी गिनती और दैनिक सूर्योदय व सूर्यास्त का समय।</string>
+    <string name="shortcut_today_short">गोल्डन आवर</string>
+    <string name="shortcut_today_long">आज का गोल्डन आवर</string>
+    <string name="shortcut_compass_short">सूर्य कंपास</string>
+    <string name="shortcut_compass_long">सूर्य व चंद्र कंपास खोलें</string>
+    <string name="shortcut_tools_short">छाया कैल्क</string>
+    <string name="shortcut_tools_long">छाया और झुकाव कैलकुलेटर</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">आज</string>
+    <string name="nav_compass">कंपास</string>
+    <string name="nav_tools">उपकरण</string>
+    <string name="nav_settings">सेटिंग्स</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_select">चुनें</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_continue">जारी रखें</string>
+    <string name="action_back_to_settings">सेटिंग्स पर वापस जाएं</string>
+    <string name="action_show_password">पासवर्ड दिखाएं</string>
+    <string name="action_hide_password">पासवर्ड छिपाएं</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_language_title">भाषा</string>
+    <string name="settings_language_change">बदलें</string>
+    <string name="settings_language_dialog_title">भाषा चुनें</string>
+
+    <!-- Domain: PhotographicPhase -->
+    <string name="phase_night">रात्रि</string>
+    <string name="phase_astronomical_twilight">खगोलीय गोधूलि</string>
+    <string name="phase_nautical_twilight">समुद्री गोधूलि</string>
+    <string name="phase_blue_hour">ब्लू आवर</string>
+    <string name="phase_golden_hour">गोल्डन आवर</string>
+    <string name="phase_daylight">दिन का प्रकाश</string>
+
+    <!-- Domain: SolarEventType -->
+    <string name="event_astronomical_dawn">खगोलीय भोर</string>
+    <string name="event_nautical_dawn">समुद्री भोर</string>
+    <string name="event_civil_dawn">नागरिक भोर</string>
+    <string name="event_blue_hour_morning">सुबह का ब्लू आवर</string>
+    <string name="event_golden_hour_morning">सुबह का गोल्डन आवर</string>
+    <string name="event_sunrise">सूर्योदय</string>
+    <string name="event_golden_hour_morning_end">गोल्डन आवर समाप्त</string>
+    <string name="event_solar_noon">सौर मध्याह्न</string>
+    <string name="event_golden_hour_evening">शाम का गोल्डन आवर</string>
+    <string name="event_sunset">सूर्यास्त</string>
+    <string name="event_blue_hour_evening">शाम का ब्लू आवर</string>
+    <string name="event_civil_dusk">नागरिक सांझ</string>
+    <string name="event_nautical_dusk">समुद्री सांझ</string>
+    <string name="event_astronomical_dusk">खगोलीय सांझ</string>
+    <string name="event_moonrise">चंद्रोदय</string>
+    <string name="event_moonset">चंद्रास्त</string>
+    <string name="event_chip_golden_evening">शाम गोल्डन</string>
+    <string name="event_chip_golden_morning">सुबह गोल्डन</string>
+    <string name="event_chip_blue_evening">शाम ब्लू</string>
+
+    <!-- Domain: LunarPhaseType -->
+    <string name="lunar_new_moon">अमावस्या</string>
+    <string name="lunar_waxing_crescent">शुक्ल पक्ष बालचंद्र</string>
+    <string name="lunar_first_quarter">शुक्ल पक्ष प्रथम चतुर्थी</string>
+    <string name="lunar_waxing_gibbous">शुक्ल पक्ष वर्धमान</string>
+    <string name="lunar_full_moon">पूर्णिमा</string>
+    <string name="lunar_waning_gibbous">कृष्ण पक्ष क्षीयमाण</string>
+    <string name="lunar_last_quarter">कृष्ण पक्ष अंतिम चतुर्थी</string>
+    <string name="lunar_waning_crescent">कृष्ण पक्ष क्षीणचंद्र</string>
+
+    <!-- Domain: ThemeMode -->
+    <string name="theme_system">सिस्टम</string>
+    <string name="theme_dark">वेधशाला डार्क</string>
+    <string name="theme_light">चर्मपत्र लाइट</string>
+    <string name="theme_chip_system">सिस्टम</string>
+    <string name="theme_chip_dark">वेधशाला</string>
+    <string name="theme_chip_light">चर्मपत्र</string>
+
+    <!-- Domain: ProFeature -->
+    <string name="pro_feature_ar_title">लाइव कैमरा AR सूर्य-पथ</string>
+    <string name="pro_feature_ar_summary">CameraX और सेंसर फ्यूजन से वास्तविक परिदृश्य पर प्रति घंटे के सूर्य और चंद्र पथ को प्रोजेक्ट करें।</string>
+    <string name="pro_feature_shadow_title">छाया और सोलर-पैनल ऑप्टिमाइज़र</string>
+    <string name="pro_feature_shadow_summary">मौसमों के अनुसार सटीक छाया लंबाई/दिशा और सोलर-पैनल का सर्वोत्तम झुकाव निकालें।</string>
+    <string name="pro_feature_alignment_title">सूर्य व चंद्र संरेखण प्लानर</string>
+    <string name="pro_feature_alignment_summary">लक्षित दिगंश पर सूर्य या चंद्रमा के संरेखण की सटीक तिथियां खोजें और .ICS इवेंट निर्यात करें।</string>
+    <string name="pro_feature_alerts_title">कस्टम गोल्डन आवर व चंद्रोदय अलर्ट</string>
+    <string name="pro_feature_alerts_summary">सहेजे गए स्थान के अनुसार ऑफ़लाइन पूर्व-सूचना रिमाइंडर शेड्यूल करें।</string>
+
+    <!-- Domain: Celestial Bodies & Seasons -->
+    <string name="body_sun">सूर्य</string>
+    <string name="body_moon">चंद्रमा</string>
+    <string name="body_both">दोनों</string>
+    <string name="season_selected_date">चयनित तिथि</string>
+    <string name="season_march_equinox">मार्च विषुव</string>
+    <string name="season_june_solstice">जून संक्रांति</string>
+    <string name="season_december_solstice">दिसंबर संक्रांति</string>
+    <string name="panel_facing_south">दक्षिणमुखी (180°)</string>
+    <string name="panel_facing_north">उत्तरमुखी (0°)</string>
+
+    <!-- Canvas Content Descriptions -->
+    <string name="cd_orbit_chart">24 घंटे का सूर्य और चंद्र ऊंचाई आर्क चार्ट</string>
+    <string name="cd_moon_disk">चंद्र कला प्रदीप्ति डिस्क</string>
+    <string name="cd_astrolabe_dial">सूर्य और चंद्र दिगंश दिखाने वाला 2D एस्ट्रोलेब कंपास डायल</string>
+    <string name="cd_shadow_diagram">वस्तु की छाया दिशा और लंबाई आरेख</string>
+    <string name="cd_ar_overlay">AR आकाशीय पथ ओवरले</string>
+
+    <!-- Today Observatory Screen -->
+    <string name="today_computing_ephemeris">सूर्य और चंद्र पंचांग की गणना हो रही है...</string>
+    <string name="today_cd_select_location">स्थान चुनें</string>
+    <string name="today_loading">लोड हो रहा है...</string>
+    <string name="today_cd_prev_day">पिछला दिन</string>
+    <string name="today_cd_next_day">अगला दिन</string>
+    <string name="today_solar_polar_cycle">ध्रुवीय सौर चक्र</string>
+    <string name="today_countdown_in">%1$s में</string>
+    <string name="today_no_horizon_cross">क्षितिज पार नहीं</string>
+    <string name="today_cd_time_scrubber">दिन के समय का स्क्रबर</string>
+    <string name="today_live">लाइव</string>
+    <string name="today_jump_to_now">अभी पर जाएं</string>
+    <string name="today_metric_sun_azimuth">सूर्य दिगंश</string>
+    <string name="today_metric_sun_altitude">सूर्य ऊंचाई</string>
+    <string name="today_metric_daylight">दिन की अवधि</string>
+    <string name="today_card_twilights">फ़ोटोग्राफ़िक प्रकाश व गोधूलि</string>
+    <string name="today_lunar_illumination_day">%1$d%% प्रकाशित · दिन %2$s</string>
+    <string name="today_supermoon_badge">सुपरमून</string>
+    <string name="today_moon_az_alt">चंद्र दिगंश / ऊंचाई</string>
+
+    <!-- Location Picker Sheet -->
+    <string name="loc_sheet_title">वेधशाला स्थान</string>
+    <string name="loc_cd_search">शहर खोजें</string>
+    <string name="loc_search_placeholder">570+ विश्व शहर खोजें...</string>
+    <string name="loc_btn_gps">डिवाइस GPS</string>
+    <string name="loc_btn_custom_pin">कस्टम पिन</string>
+    <string name="loc_section_saved_pins">सहेजे गए पिन (%1$d)</string>
+    <string name="loc_section_world_catalog">विश्व शहर सूची</string>
+    <string name="loc_section_matches">परिणाम (%1$d)</string>
+    <string name="loc_cd_active">सक्रिय स्थान</string>
+    <string name="loc_cd_delete_pin">पिन हटाएं</string>
+    <string name="loc_badge_pin">पिन</string>
+    <string name="loc_dialog_title">निर्देशांक पिन जोड़ें</string>
+    <string name="loc_field_name">स्थान का नाम</string>
+    <string name="loc_field_lat">अक्षांश (-90 से 90)</string>
+    <string name="loc_field_lon">देशांतर (-180 से 180)</string>
+    <string name="loc_error_invalid_coords">मान्य अक्षांश (-90..90) और देशांतर (-180..180) दर्ज करें।</string>
+    <string name="loc_default_custom_name">कस्टम पिन</string>
+    <string name="loc_btn_save_pin">पिन सहेजें</string>
+
+    <!-- Compass & AR Screen -->
+    <string name="compass_mode_dial">2D एस्ट्रोलेब</string>
+    <string name="compass_mode_ar">AR आकाश-आर्क</string>
+    <string name="compass_mode_ar_pro">AR आकाश-आर्क (Pro)</string>
+    <string name="compass_time_scrub">समय स्क्रब: %1$s</string>
+    <string name="compass_cd_time_scrub">कंपास समय स्क्रब</string>
+    <string name="compass_heading_simulated">सिम्युलेटेड / मैनुअल दिशा</string>
+    <string name="compass_heading_true">वास्तविक उत्तर दिशा</string>
+    <string name="compass_declination">दिकपात</string>
+    <string name="compass_sun_summary">सूर्य %1$s · %2$s</string>
+    <string name="compass_btn_enable_camera">कैमरा चालू करें</string>
+    <string name="compass_btn_starfield">तारामंडल</string>
+    <string name="compass_btn_live_cam">लाइव कैमरा</string>
+    <string name="compass_badge_camerax">CAMERAX AR लाइव</string>
+    <string name="compass_badge_starfield">तारामंडल आकाश सिम्युलेटर</string>
+    <string name="compass_manual_azimuth">मैनुअल दिगंश अंशांकन (%1$d° mag)</string>
+    <string name="compass_cd_manual_azimuth">मैनुअल दिगंश अंशांकन</string>
+    <string name="compass_state_degrees">%1$d डिग्री</string>
+    <string name="compass_camera_pitch">कैमरा झुकाव (%1$d°)</string>
+    <string name="compass_cd_camera_pitch">कैमरा झुकाव</string>
+    <string name="compass_ar_lock_title">लाइव CameraX AR आकाश-आर्क ओवरले</string>
+    <string name="compass_ar_lock_summary">वास्तविक इमारतों या भू-भाग पर प्रति घंटे सूर्य पथ, गोधूलि वक्र और चंद्र स्थिति देखें।</string>
+    <string name="compass_btn_enable_pro">Pro पूर्वावलोकन मुफ्त चालू करें</string>
+
+    <!-- Tools Studio Screen -->
+    <string name="tools_subtab_shadow">छाया व झुकाव</string>
+    <string name="tools_subtab_alignment">संरेखण</string>
+    <string name="tools_subtab_alerts">अलर्ट</string>
+    <string name="tools_section_saved_plans">सहेजी गई शूट योजनाएं</string>
+    <string name="tools_cd_export_ics">.ICS निर्यात</string>
+    <string name="tools_cd_delete_plan">योजना हटाएं</string>
+    <string name="tools_btn_unlock_pro">Pro पूर्वावलोकन अनलॉक करें</string>
+    <string name="tools_shadow_title">वस्तु छाया सिम्युलेटर</string>
+    <string name="tools_shadow_height_meters">वस्तु की ऊंचाई (मीटर)</string>
+    <string name="tools_shadow_height_feet">वस्तु की ऊंचाई (फीट)</string>
+    <string name="tools_shadow_height_error">धनात्मक ऊंचाई दर्ज करें (जैसे 2.0)</string>
+    <string name="tools_shadow_eval_time">मूल्यांकन समय: %1$s</string>
+    <string name="tools_cd_shadow_time">छाया मूल्यांकन समय</string>
+    <string name="tools_metric_shadow_length">छाया लंबाई</string>
+    <string name="tools_metric_shadow_bearing">छाया दिशा</string>
+    <string name="tools_pro_preview_placeholder">Pro पूर्वावलोकन</string>
+    <string name="tools_panel_title">सोलर-पैनल झुकाव ऑप्टिमाइज़र</string>
+    <string name="tools_panel_facing">अनुशंसित दिशा</string>
+    <string name="tools_panel_annual_tilt">वार्षिक निश्चित झुकाव</string>
+    <string name="tools_panel_today_tilt">आज दोपहर झुकाव</string>
+    <string name="tools_panel_summer_winter">ग्रीष्म / शीत</string>
+    <string name="tools_panel_clear_sky_yield">स्पष्ट आकाश उत्पादन अनु.</string>
+    <string name="tools_panel_yield_unit">%1$s kWh/m²</string>
+    <string name="tools_seasonal_title">मौसमी मध्याह्न छाया तुलना</string>
+    <string name="tools_alignment_title">सूर्य व चंद्र संरेखण प्लानर</string>
+    <string name="tools_alignment_shoot_name">शूट नाम</string>
+    <string name="tools_alignment_target_az">लक्षित दिगंश (0–359°)</string>
+    <string name="tools_alignment_target_az_error">0 से 359.9° के बीच दिशा दर्ज करें</string>
+    <string name="tools_preset_east">पूर्व 90°</string>
+    <string name="tools_preset_west">पश्चिम 270°</string>
+    <string name="tools_preset_nyc">NYC 299°</string>
+    <string name="tools_btn_find_save">खोजें और सहेजें</string>
+    <string name="tools_btn_ics">.ICS</string>
+    <string name="tools_alerts_title">कस्टम गोल्डन आवर व चंद्रोदय अलर्ट</string>
+    <string name="tools_alert_lead_chip">%1$dm पहले</string>
+    <string name="tools_alert_schedule_btn">%1$s के लिए नियम शेड्यूल करें</string>
+    <string name="tools_alert_default_loc">स्थान</string>
+    <string name="tools_alert_rule_title">%1$s (%2$dm पहले)</string>
+    <string name="tools_alert_rule_next">%1$s · अगला: %2$s</string>
+    <string name="tools_cd_delete_alert">अलर्ट हटाएं</string>
+    <string name="tools_alert_permission_required">अलर्ट शेड्यूल करने के लिए सूचना अनुमति आवश्यक है।</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_foss_vault_title">ऑफ़लाइन वेधशाला वॉल्ट</string>
+    <string name="settings_foss_vault_body" formatted="false">100% ऑफ़लाइन FOSS संस्करण। शून्य नेटवर्क अनुरोध, शून्य ट्रैकर। अपने सहेजे गए स्थान, योजनाएं और अलर्ट नियम कभी भी स्थानीय रूप से बैकअप करें।</string>
+    <string name="settings_btn_local_backup">स्थानीय बैकअप</string>
+    <string name="settings_btn_restore_file">फ़ाइल पुनर्स्थापित</string>
+    <string name="settings_account_sync_title">खाता और क्लाउड सिंक</string>
+    <string name="settings_account_sync_body">वैकल्पिक क्लाउड बैकअप आपके पिन किए गए निर्देशांक, शूट प्लान और प्राथमिकताएं डिवाइसों के बीच सुरक्षित रखता है। मुख्य टूल हमेशा ऑफ़लाइन चलते हैं।</string>
+    <string name="settings_btn_sign_in_create">साइन इन / खाता बनाएं</string>
+    <string name="settings_btn_sync_now">अभी सिंक करें</string>
+    <string name="settings_btn_syncing">सिंक हो रहा है...</string>
+    <string name="settings_btn_restore_cloud">क्लाउड पुनर्स्थापित</string>
+    <string name="settings_btn_logout">लॉग आउट</string>
+    <string name="settings_btn_delete_account">खाता हटाएं</string>
+    <string name="settings_last_synced">अंतिम सिंक: %1$s</string>
+    <string name="settings_not_synced">अभी सिंक नहीं हुआ — अभी सिंक करें टैप करें</string>
+    <string name="plan_badge_pro_active">PRO सक्रिय</string>
+    <string name="plan_badge_pro_preview">PRO पूर्वावलोकन सक्रिय</string>
+    <string name="plan_badge_free_tier">निःशुल्क स्तर</string>
+    <string name="plan_badge_free_plan">निःशुल्क प्लान</string>
+    <string name="plan_name_pro">SolarArc Pro</string>
+    <string name="plan_name_free">SolarArc मुफ़्त</string>
+    <string name="settings_plan_pro_summary">लाइव AR आकाश-आर्क, छाया व सोलर झुकाव ऑप्टिमाइज़र, संरेखण प्लानर और कस्टम अलर्ट अनलॉक हैं।</string>
+    <string name="settings_plan_free_summary">मुफ़्त बनाम Pro सुविधाओं की तुलना करें, प्लान देखें या खरीदारी पुनर्स्थापित करें।</string>
+    <string name="settings_btn_manage_plan_pricing">प्लान और मूल्य प्रबंधित करें</string>
+    <string name="settings_theme_units_title">वेधशाला थीम व इकाइयां</string>
+    <string name="settings_dynamic_color_title">Material You डायनामिक रंग</string>
+    <string name="settings_dynamic_color_sub">वेधशाला गोल्ड के बजाय सिस्टम वॉलपेपर के रंग मिलाएं</string>
+    <string name="settings_metric_title">मीट्रिक इकाइयां (मीटर / किमी)</string>
+    <string name="settings_metric_sub">मीट्रिक मीटर और इंपीरियल फीट के बीच स्विच करें</string>
+    <string name="settings_clock24_title">24-घंटे खगोलीय घड़ी</string>
+    <string name="settings_clock24_sub">पंचांग समय को 24 घंटे सारणीबद्ध प्रारूप में दिखाएं</string>
+    <string name="settings_haptics_title">स्पर्श स्क्रब हैप्टिक्स</string>
+    <string name="settings_haptics_sub">सूर्य आर्क स्क्रब करते समय हर 15 मिनट पर सूक्ष्म कंपन</string>
+    <string name="settings_calibration_title">कंपास व AR अंशांकन</string>
+    <string name="settings_sim_compass_title">सिम्युलेटेड कंपास मोड</string>
+    <string name="settings_sim_compass_sub">हार्डवेयर मैग्नेटोमीटर के बजाय मैनुअल दिगंश स्लाइडर उपयोग करें</string>
+    <string name="settings_auto_decl_title">ऑटो WMM2025 दिकपात</string>
+    <string name="settings_auto_decl_sub">चुंबकीय दिशा को ऑफ़लाइन वास्तविक उत्तर में सुधारें</string>
+    <string name="settings_manual_decl_label">मैनुअल दिकपात ऑफ़सेट: %1$s°</string>
+    <string name="settings_ar_fov_label">AR कैमरा दृश्य क्षेत्र: %1$d°</string>
+    <string name="settings_data_privacy_title">डेटा व गोपनीयता</string>
+    <string name="settings_btn_daily_csv">दैनिक CSV</string>
+    <string name="settings_btn_json_backup">JSON बैकअप</string>
+    <string name="settings_btn_restore_json">JSON पुनर्स्थापित</string>
+    <string name="settings_btn_clear_cache">कैश साफ़ करें</string>
+    <string name="settings_btn_privacy">गोपनीयता नीति</string>
+    <string name="settings_btn_terms">सेवा की शर्तें</string>
+    <string name="settings_about_title">SolarArc के बारे में</string>
+    <string name="settings_btn_rate">रेट करें</string>
+    <string name="settings_btn_share">साझा करें</string>
+    <string name="settings_btn_feedback">प्रतिक्रिया</string>
+    <string name="settings_btn_licenses">लाइसेंस</string>
+    <string name="settings_dev_preview_title">डेवलपर व टियर पूर्वावलोकन</string>
+    <string name="settings_cd_collapse_preview">पूर्वावलोकन नियंत्रण समेटें</string>
+    <string name="settings_cd_expand_preview">पूर्वावलोकन नियंत्रण खोलें</string>
+    <string name="settings_dev_preview_switch">पूर्वावलोकन मोड (मुफ़्त &lt;-&gt; Pro)</string>
+    <string name="distribution_channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="distribution_channel_play">Google Play</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_monthly_title">मासिक</string>
+    <string name="sub_monthly_price">$3.99 / माह</string>
+    <string name="sub_monthly_sub">लचीली मासिक सदस्यता</string>
+    <string name="sub_yearly_title">वार्षिक</string>
+    <string name="sub_yearly_price">$24.99 / वर्ष</string>
+    <string name="sub_yearly_sub">सभी Pro टूल + क्लाउड सिंक</string>
+    <string name="sub_yearly_badge" formatted="false">48% बचत</string>
+    <string name="sub_lifetime_title">आजीवन</string>
+    <string name="sub_lifetime_price">$49.99 एक बार</string>
+    <string name="sub_lifetime_sub">एक बार भुगतान, हमेशा के लिए उपयोग</string>
+    <string name="sub_topbar_title">SolarArc प्लान और Pro टूल</string>
+    <string name="sub_status_pro_body">सभी फ़ील्ड उपकरण अनलॉक: लाइव CameraX AR आकाश-आर्क, छाया व सोलर झुकाव ऑप्टिमाइज़र, .ICS निर्यात वाला संरेखण प्लानर और कस्टम अलर्ट।</string>
+    <string name="sub_status_free_body">मुख्य ऑफ़लाइन पंचांग, गोल्डन व ब्लू आवर स्क्रबर, 2D एस्ट्रोलेब कंपास और Glance विजेट हमेशा मुफ़्त हैं। Pro उपकरणों के लिए अपग्रेड करें।</string>
+    <string name="sub_choose_plan">अपना प्लान चुनें</string>
+    <string name="sub_comparison_title">मुफ़्त बनाम SolarArc Pro</string>
+    <string name="sub_comparison_free_header" formatted="false">मुफ़्त में शामिल (100% ऑफ़लाइन)</string>
+    <string name="sub_free_feat_1">NOAA / Jean Meeus सूर्य व चंद्र पंचांग (1900–2100)</string>
+    <string name="sub_free_feat_2">हैप्टिक स्क्रब के साथ गोल्डन आवर, ब्लू आवर और गोधूलि समयरेखा</string>
+    <string name="sub_free_feat_3">2D एस्ट्रोलेब कंपास डायल + WMM2025 भू-चुंबकीय दिकपात</string>
+    <string name="sub_free_feat_4">574+ विश्व शहर, कस्टम निर्देशांक पिन व Glance विजेट</string>
+    <string name="sub_comparison_pro_header">SOLARARC PRO में अनलॉक</string>
+    <string name="sub_pro_feat_row">%1$s — %2$s</string>
+    <string name="sub_preview_foss_note">ओपन-सोर्स बिल्ड में Pro सुविधाओं का स्थानीय पूर्वावलोकन निःशुल्क शामिल है।</string>
+    <string name="sub_preview_play_note">Google Play बिलिंग लॉन्च से पहले पूर्वावलोकन में है — अभी %1$s Pro टूल मुफ़्त आज़माएं।</string>
+    <string name="sub_cta_switch_free">निःशुल्क प्लान पर स्विच करें</string>
+    <string name="sub_cta_upgrade">अपग्रेड करें (%1$s)</string>
+    <string name="sub_cta_try_preview">Pro मुफ़्त पूर्वावलोकन आज़माएं</string>
+    <string name="sub_btn_restore">पुनर्स्थापित</string>
+    <string name="sub_btn_manage_plan">प्लान प्रबंधित करें</string>
+
+    <!-- Account & Cache Dialogs -->
+    <string name="dialog_logout_title">क्लाउड सिंक से लॉग आउट करें?</string>
+    <string name="dialog_logout_body">आपके सहेजे गए स्थान, संरेखण योजनाएं और अलर्ट नियम इस डिवाइस पर सुरक्षित रहेंगे। दोबारा साइन इन करने तक क्लाउड सिंक रुका रहेगा।</string>
+    <string name="dialog_delete_step1_title">क्लाउड खाता हटाएं?</string>
+    <string name="dialog_delete_step1_body">अपना खाता हटाने से हमारे सर्वर से आपकी SolarArc साइन-इन प्रोफ़ाइल और सभी सिंक किए गए क्लाउड बैकअप स्थायी रूप से हट जाते हैं। स्थानीय डेटा डिवाइस पर ऑफ़लाइन सुरक्षित रहता है।</string>
+    <string name="dialog_delete_step2_title">स्थायी विलोपन की पुष्टि करें</string>
+    <string name="dialog_delete_step2_body">यह क्रिया पूर्ववत नहीं की जा सकती। आपका लॉगिन हटाए जाने से पहले आपके खाते के सभी क्लाउड बैकअप और प्राथमिकताएं स्थायी रूप से मिटा दी जाएंगी।</string>
+    <string name="dialog_delete_deleting">हटाया जा रहा है...</string>
+    <string name="dialog_delete_permanently">स्थायी रूप से हटाएं</string>
+    <string name="dialog_delete_keep">खाता रखें</string>
+    <string name="dialog_reauth_title">हटाने के लिए पहचान सत्यापित करें</string>
+    <string name="dialog_reauth_default_target">वर्तमान खाता</string>
+    <string name="dialog_reauth_body">आपकी सुरक्षा के लिए, क्लाउड डेटा और खाता स्थायी रूप से मिटाने से पहले कृपया पुनः प्रमाणित करें (%1$s)।</string>
+    <string name="dialog_reauth_current_password">वर्तमान पासवर्ड</string>
+    <string name="dialog_reauth_verify_delete">सत्यापित करें और हटाएं</string>
+    <string name="dialog_reauth_continue_google">Google के साथ जारी रखें</string>
+    <string name="dialog_clear_cache_title">निर्यात कैश साफ़ करें?</string>
+    <string name="dialog_clear_cache_body">साझा करने के लिए तैयार की गई अस्थायी CSV, ICS और JSON फ़ाइलों को हटाता है। आपके सहेजे गए स्थान, योजनाएं और अलर्ट प्रभावित नहीं होते।</string>
+
+    <!-- Legal Documents -->
+    <string name="legal_privacy_title">गोपनीयता नीति</string>
+    <string name="legal_terms_title">सेवा की शर्तें</string>
+    <string name="legal_licenses_title">ओपन-सोर्स लाइसेंस</string>
+    <string name="legal_privacy_h1">ऑफ़लाइन-प्रथम पंचांग</string>
+    <string name="legal_privacy_b1" formatted="false">सभी सौर, चंद्र, गोधूलि, छाया, संरेखण और WMM2025 भू-चुंबकीय गणनाएं आपके डिवाइस पर 100% स्थानीय रूप से चलती हैं। SolarArc में कोई विज्ञापन या तृतीय-पक्ष ट्रैकर नहीं है।</string>
+    <string name="legal_privacy_h2">डिवाइस सेंसर व अनुमतियां</string>
+    <string name="legal_privacy_b2">स्थान (वैकल्पिक) केवल डिवाइस पर आपके निर्देशांक पिन करने के लिए उपयोग होता है। कैमरा (वैकल्पिक, Pro) बिना कोई छवि रिकॉर्ड या अपलोड किए स्थानीय लाइव AR पूर्वावलोकन चलाता है।</string>
+    <string name="legal_privacy_h3_foss">FOSS संस्करण अलगाव</string>
+    <string name="legal_privacy_b3_foss">यह FOSS संस्करण कोई INTERNET अनुमति नहीं मांगता और इसमें कोई Firebase या Google Play Services SDK नहीं है। निर्यात और JSON बैकअप पूरी तरह आपके नियंत्रण में रहते हैं।</string>
+    <string name="legal_privacy_h3_play">वैकल्पिक क्लाउड सिंक और खाता हटाना</string>
+    <string name="legal_privacy_b3_play">Google या ईमेल/पासवर्ड से साइन इन करना पूरी तरह वैकल्पिक है। साइन इन होने पर केवल आपके सहेजे गए स्थान, शूट प्लान, अलर्ट नियम और प्रदर्शन सेटिंग्स आपके निजी SolarArc क्लाउड डेटाबेस में सिंक होती हैं। आप सेटिंग्स -&gt; खाता -&gt; खाता हटाएं से डेटा निर्यात या खाता स्थायी रूप से हटा सकते हैं।</string>
+    <string name="legal_terms_h1">ओपन-सोर्स लाइसेंस</string>
+    <string name="legal_terms_b1">SolarArc को Apache License Version 2.0 के अंतर्गत वितरित किया गया है। मुख्य पंचांग एल्गोरिदम फ़ोटोग्राफ़ी, आउटडोर योजना और शैक्षिक संदर्भ के लिए प्रदान किए गए हैं।</string>
+    <string name="legal_terms_h2">खगोलीय व नेविगेशन अस्वीकरण</string>
+    <string name="legal_terms_b2">कंपास की दिशा डिवाइस मैग्नेटोमीटर अंशांकन और स्थानीय चुंबकीय हस्तक्षेप पर निर्भर करती है। क्षेत्र में हमेशा भू-भाग, मौसम और सुरक्षा स्थितियों की स्वयं जांच करें।</string>
+    <string name="legal_terms_h3">सदस्यताएं और वैकल्पिक खरीदारी</string>
+    <string name="legal_terms_b3">मुख्य ऑफ़लाइन पंचांग, 2D कंपास और विजेट बिना किसी विज्ञापन के निःशुल्क रहते हैं। Google Play पर वैकल्पिक Pro अपग्रेड को Google Play Subscriptions के माध्यम से कभी भी प्रबंधित या रद्द किया जा सकता है।</string>
+    <string name="legal_licenses_h1">खगोलीय व भू-चुंबकीय मॉडल</string>
+    <string name="legal_licenses_b1">Jean Meeus खगोलीय एल्गोरिदम / NOAA सौर समीकरण (1900–2100) और NOAA/NCEI विश्व चुंबकीय मॉडल (WMM2025) गोलाकार हार्मोनिक गुणांक।</string>
+    <string name="legal_licenses_h2">Android और Kotlin लाइब्रेरी</string>
+    <string name="legal_licenses_b2">Jetpack Compose, Material 3, Room, DataStore, Glance AppWidgets, WorkManager, CameraX और Kotlinx Coroutines &amp; Serialization (Apache License 2.0)।</string>
+    <string name="legal_licenses_h3">टाइपोग्राफ़ी</string>
+    <string name="legal_licenses_b3">Space Grotesk, IBM Plex Sans और JetBrains Mono (SIL Open Font License 1.1)।</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_title">वेधशाला क्लाउड सिंक</string>
+    <string name="auth_hero_create">वेधशाला खाता बनाएं</string>
+    <string name="auth_hero_sync">अपनी वेधशाला सिंक करें</string>
+    <string name="auth_hero_subtitle" formatted="false">सहेजे गए स्थान, संरेखण शूट प्लान और कस्टम अलर्ट बैकअप करें। मुख्य सूर्य व चंद्र उपकरण हमेशा 100% ऑफ़लाइन काम करते हैं।</string>
+    <string name="auth_preview_notice">स्थानीय पूर्वावलोकन मोड: इस बिल्ड में क्लाउड क्रेडेंशियल डिवाइस पर स्थानीय रूप से चलते हैं।</string>
+    <string name="auth_btn_google">Google के साथ जारी रखें</string>
+    <string name="auth_btn_offline">ऑफ़लाइन जारी रखें (खाता आवश्यक नहीं)</string>
+    <string name="auth_or_email">या ईमेल से जारी रखें</string>
+    <string name="auth_tab_signin">साइन इन</string>
+    <string name="auth_tab_signup">खाता बनाएं</string>
+    <string name="auth_field_display_name">प्रदर्शित नाम (वैकल्पिक)</string>
+    <string name="auth_btn_forgot_password">पासवर्ड भूल गए?</string>
+    <string name="auth_btn_signin_email">ईमेल से साइन इन करें</string>
+    <string name="auth_field_email">ईमेल पता</string>
+    <string name="auth_error_email">मान्य ईमेल पता दर्ज करें</string>
+    <string name="auth_field_password">पासवर्ड</string>
+    <string name="auth_error_password">न्यूनतम 6 अक्षर आवश्यक हैं</string>
+    <string name="auth_reset_title">पासवर्ड रीसेट करें</string>
+    <string name="auth_reset_body">पासवर्ड रीसेट लिंक प्राप्त करने के लिए अपने SolarArc खाते का ईमेल पता दर्ज करें।</string>
+    <string name="auth_reset_btn_send">लिंक भेजें</string>
+
+    <!-- Widget & Alerts -->
+    <string name="widget_solar_transit">सौर पारगमन</string>
+    <string name="widget_polar_window">ध्रुवीय अवधि</string>
+    <string name="widget_countdown_hm">%1$dघं %2$dमि में</string>
+    <string name="widget_countdown_m">%1$dमि में</string>
+    <string name="widget_rise">उदय %1$s</string>
+    <string name="widget_set">अस्त %1$s</string>
+    <string name="alert_default_location">सहेजा गया स्थान</string>
+    <string name="alert_default_event">गोल्डन आवर</string>
+    <string name="alert_body_lead">%2$s में %1$s %3$d मिनट में शुरू होगा।</string>
+    <string name="alert_body_now">%2$s में अभी %1$s चल रहा है।</string>
+    <string name="alert_notif_title">सोलरआर्क · %1$s</string>
+    <string name="alert_channel_name">गोल्डन आवर व चंद्रोदय अलर्ट</string>
+    <string name="alert_channel_desc">आपके सहेजे गए निर्देशांकों से परिकलित ऑफ़लाइन रिमाइंडर।</string>
+
+    <!-- ViewModel Status & Errors -->
+    <string name="status_active_location_set">सक्रिय स्थान %1$s पर सेट किया गया</string>
+    <string name="status_pinned_custom">कस्टम निर्देशांक पिन किए गए</string>
+    <string name="status_location_perm_denied">स्थान अनुमति अस्वीकृत। 570+ शहर खोजें या कस्टम पिन जोड़ें।</string>
+    <string name="status_no_gps_fix">अभी कोई कैश्ड GPS फ़िक्स उपलब्ध नहीं है। बाहर प्रयास करें या शहर चुनें।</string>
+    <string name="gps_default_nearest_name">GPS स्थिति</string>
+    <string name="gps_location_name_fmt">GPS (%1$s)</string>
+    <string name="status_gps_updated">डिवाइस GPS से निर्देशांक अपडेट किए गए</string>
+    <string name="tools_default_alignment_title">क्षितिज संरेखण</string>
+    <string name="tools_default_ics_title">SolarArc संरेखण</string>
+    <string name="status_saved_shoot_plan">शूट योजना सहेजी गई (%1$d विंडो मिलीं)</string>
+    <string name="status_pro_required_plans">शूट योजनाएं सहेजने के लिए SolarArc Pro आवश्यक है</string>
+    <string name="status_found_alignments">अगले 180 दिनों में %1$d संरेखण विंडो मिलीं</string>
+    <string name="status_ics_search_first">.ICS निर्यात करने से पहले संरेखण खोज चलाएं</string>
+    <string name="chooser_export_ics">.ICS शूट शेड्यूल निर्यात करें</string>
+    <string name="status_ics_opened">.ICS कैलेंडर शेयर शीट खोली गई</string>
+    <string name="status_ics_prepared">.ICS कैलेंडर निर्यात तैयार किया गया</string>
+    <string name="status_alert_scheduled">%1$s अलर्ट शेड्यूल किया गया (%2$dm पहले)</string>
+    <string name="status_pro_required_alerts">कस्टम अलर्ट के लिए SolarArc Pro आवश्यक है</string>
+    <string name="status_pro_unlocked">SolarArc Pro अनलॉक हो गया</string>
+    <string name="status_pro_unlocked_all">SolarArc Pro अनलॉक — सभी टूल सक्रिय</string>
+    <string name="status_switched_free">निःशुल्क स्तर पर स्विच किया गया</string>
+    <string name="status_pro_restored">SolarArc Pro अधिकार पुनर्स्थापित</string>
+    <string name="status_no_active_purchases">इस Google Play खाते के लिए कोई सक्रिय SolarArc Pro खरीदारी नहीं मिली</string>
+    <string name="status_no_prior_purchases">कोई पिछली खरीदारी नहीं मिली। नीचे Pro पूर्वावलोकन आज़माएं।</string>
+    <string name="status_imported_items">%1$d सहेजे गए आइटम आयात किए गए</string>
+    <string name="status_invalid_backup_json">अमान्य बैकअप JSON प्रारूप</string>
+    <string name="status_signed_out">साइन आउट किया गया। आपके स्थानीय स्थान और योजनाएं इस डिवाइस पर सुरक्षित हैं।</string>
+    <string name="status_account_deleted">खाता और क्लाउड डेटा हटाया गया। ऑफ़लाइन मोड में वापस आ गए।</string>
+    <string name="status_select_location_first">पहले एक सक्रिय स्थान चुनें</string>
+    <string name="chooser_export_csv">सौर पंचांग CSV निर्यात करें</string>
+    <string name="status_csv_exported">%1$s दैनिक पंचांग CSV निर्यात किया गया</string>
+    <string name="status_csv_failed">CSV निर्यात के लिए शेयर शीट नहीं खुल सकी</string>
+    <string name="chooser_export_json">SolarArc JSON बैकअप निर्यात करें</string>
+    <string name="status_json_exported">SolarArc JSON बैकअप निर्यात किया गया</string>
+    <string name="status_json_failed">JSON बैकअप के लिए शेयर शीट नहीं खुल सकी</string>
+    <string name="status_cache_cleared">%1$d कैश्ड निर्यात फ़ाइलें साफ़ की गईं</string>
+    <string name="status_cache_clean">निर्यात कैश पहले से साफ़ है</string>
+    <string name="share_app_subject">SolarArc — गोल्डन आवर व सूर्य कंपास</string>
+    <string name="share_app_text" formatted="false">SolarArc आज़माएं — Android के लिए 100% ऑफ़लाइन सूर्य, चंद्र और गोल्डन आवर पंचांग, एस्ट्रोलेब कंपास व छाया प्लानर: https://github.com/maansinghsidhu/solar-arc</string>
+    <string name="chooser_share_app">SolarArc साझा करें</string>
+    <string name="status_share_failed">शेयर शीट नहीं खुल सकी</string>
+    <string name="status_preview_sync_saved">पूर्वावलोकन सिंक सहेजा गया (%1$d आइटम)</string>
+    <string name="status_cloud_sync_saved">क्लाउड बैकअप सिंक हो गया (%1$d आइटम)</string>
+    <string name="status_cloud_sync_failed">क्लाउड सिंक विफल रहा</string>
+    <string name="status_cloud_no_backup">इस खाते के लिए अभी कोई क्लाउड बैकअप नहीं मिला</string>
+    <string name="status_cloud_restored">क्लाउड बैकअप से %1$d आइटम पुनर्स्थापित</string>
+    <string name="status_cloud_bad_format">क्लाउड बैकअप प्रारूप पढ़ा नहीं जा सका</string>
+    <string name="status_cloud_restore_failed">क्लाउड बैकअप पुनर्स्थापित नहीं किया जा सका</string>
+    <string name="status_signed_in_as">%1$s के रूप में साइन इन</string>
+    <string name="error_google_signin">Google साइन-इन पूरा नहीं हो सका।</string>
+    <string name="error_email_signin">साइन इन करने में असमर्थ।</string>
+    <string name="status_welcome_user">SolarArc में स्वागत है, %1$s</string>
+    <string name="error_email_signup">खाता बनाने में असमर्थ।</string>
+    <string name="status_password_reset_sent">%1$s पर रीसेट लिंक भेजा गया</string>
+    <string name="error_password_reset">पासवर्ड रीसेट ईमेल नहीं भेजा जा सका।</string>
+</resources>

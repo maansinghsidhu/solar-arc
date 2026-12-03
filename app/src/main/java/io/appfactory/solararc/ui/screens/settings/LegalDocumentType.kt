@@ -1,5 +1,6 @@
 package io.appfactory.solararc.ui.screens.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -12,19 +13,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.R
 
-enum class LegalDocumentType(val title: String) {
-    PRIVACY_POLICY("Privacy Policy"),
-    TERMS_OF_SERVICE("Terms of Service"),
-    OPEN_SOURCE_LICENSES("Open-Source Licenses"),
+enum class LegalDocumentType(val title: String, @StringRes val titleRes: Int) {
+    PRIVACY_POLICY("Privacy Policy", R.string.legal_privacy_title),
+    TERMS_OF_SERVICE("Terms of Service", R.string.legal_terms_title),
+    OPEN_SOURCE_LICENSES("Open-Source Licenses", R.string.legal_licenses_title),
 }
 
 @Composable
 fun LegalDocumentDialog(docType: LegalDocumentType, isFossBuild: Boolean, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(docType.title) },
+        title = { Text(stringResource(docType.titleRes)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -38,7 +41,7 @@ fun LegalDocumentDialog(docType: LegalDocumentType, isFossBuild: Boolean, onDism
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
         },
     )
 }
@@ -46,71 +49,48 @@ fun LegalDocumentDialog(docType: LegalDocumentType, isFossBuild: Boolean, onDism
 @Composable
 private fun PrivacyPolicyContent(isFossBuild: Boolean) {
     LegalSection(
-        heading = "Offline-First Ephemeris",
-        body =
-        "All solar, lunar, twilight, shadow, alignment, and WMM2025 geomagnetic calculations run 100% locally " +
-            "on your device. SolarArc contains zero ads and zero third-party ad trackers.",
+        heading = stringResource(R.string.legal_privacy_h1),
+        body = stringResource(R.string.legal_privacy_b1),
     )
     LegalSection(
-        heading = "Device Sensors & Permissions",
-        body =
-        "Location (optional) is used strictly on-device to pin your current coordinates. Camera (optional, Pro) " +
-            "powers the live AR sky-arc preview locally without recording or uploading images.",
+        heading = stringResource(R.string.legal_privacy_h2),
+        body = stringResource(R.string.legal_privacy_b2),
     )
     LegalSection(
-        heading = if (isFossBuild) "FOSS Edition Isolation" else "Optional Cloud Sync & Account Deletion",
-        body =
-        if (isFossBuild) {
-            "This FOSS edition requests zero INTERNET permission and contains zero Firebase or Google Play " +
-                "Services SDKs. Exports and JSON backups stay completely under your control."
-        } else {
-            "Signing in with Google or Email/Password is completely optional. When signed in, only your saved " +
-                "locations, shoot plans, alert rules, and display preferences are synced to your private " +
-                "isolated SolarArc cloud database. You can export your data or permanently delete your account " +
-                "and all cloud data at any time in Settings -> Account -> Delete Account."
-        },
+        heading = stringResource(if (isFossBuild) R.string.legal_privacy_h3_foss else R.string.legal_privacy_h3_play),
+        body = stringResource(if (isFossBuild) R.string.legal_privacy_b3_foss else R.string.legal_privacy_b3_play),
     )
 }
 
 @Composable
 private fun TermsOfServiceContent() {
     LegalSection(
-        heading = "Open-Source License",
-        body =
-        "SolarArc is distributed under the Apache License, Version 2.0. Core ephemeris algorithms are provided " +
-            "for photography, outdoor planning, and educational reference.",
+        heading = stringResource(R.string.legal_terms_h1),
+        body = stringResource(R.string.legal_terms_b1),
     )
     LegalSection(
-        heading = "Astronomical & Navigational Disclaimer",
-        body =
-        "Compass headings depend on device magnetometer calibration and local magnetic interference. Always " +
-            "verify terrain, weather, and safety conditions in the field.",
+        heading = stringResource(R.string.legal_terms_h2),
+        body = stringResource(R.string.legal_terms_b2),
     )
     LegalSection(
-        heading = "Subscriptions & Optional Purchases",
-        body =
-        "Core offline ephemeris, 2D compass, and widget features remain free with zero ads. Optional Pro " +
-            "upgrades on Google Play can be managed or cancelled anytime via Google Play Subscriptions.",
+        heading = stringResource(R.string.legal_terms_h3),
+        body = stringResource(R.string.legal_terms_b3),
     )
 }
 
 @Composable
 private fun OpenSourceLicensesContent() {
     LegalSection(
-        heading = "Astronomical & Geomagnetic Models",
-        body =
-        "Jean Meeus Astronomical Algorithms / NOAA Solar Equations (1900–2100) and NOAA/NCEI World Magnetic " +
-            "Model (WMM2025) spherical harmonic coefficients.",
+        heading = stringResource(R.string.legal_licenses_h1),
+        body = stringResource(R.string.legal_licenses_b1),
     )
     LegalSection(
-        heading = "Android & Kotlin Libraries",
-        body =
-        "Jetpack Compose, Material 3, Room, DataStore, Glance AppWidgets, WorkManager, CameraX, and Kotlinx " +
-            "Coroutines & Serialization (Apache License 2.0).",
+        heading = stringResource(R.string.legal_licenses_h2),
+        body = stringResource(R.string.legal_licenses_b2),
     )
     LegalSection(
-        heading = "Typography",
-        body = "Space Grotesk, IBM Plex Sans, and JetBrains Mono (SIL Open Font License 1.1).",
+        heading = stringResource(R.string.legal_licenses_h3),
+        body = stringResource(R.string.legal_licenses_b3),
     )
 }
 

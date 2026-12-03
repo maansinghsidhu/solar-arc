@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -71,6 +72,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.repository.EphemerisSnapshot
 import io.appfactory.solararc.domain.math.ArCameraConfig
 import io.appfactory.solararc.domain.math.ArCameraPose
@@ -154,7 +156,13 @@ private fun CompassModeSwitcher(arModeSelected: Boolean, arUnlocked: Boolean, on
         FilterChip(
             selected = !arModeSelected,
             onClick = { onSelectMode(false) },
-            label = { Text("2D Astrolabe", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = {
+                Text(
+                    stringResource(R.string.compass_mode_dial),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
             leadingIcon = {
                 Icon(Icons.Rounded.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
             },
@@ -165,7 +173,10 @@ private fun CompassModeSwitcher(arModeSelected: Boolean, arUnlocked: Boolean, on
             onClick = { onSelectMode(true) },
             label = {
                 Text(
-                    text = if (arUnlocked) "AR Sky-Arc" else "AR Sky-Arc (Pro)",
+                    text =
+                    stringResource(
+                        if (arUnlocked) R.string.compass_mode_ar else R.string.compass_mode_ar_pro,
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -224,14 +235,19 @@ private fun DialViewportCard(
                     rollDeg = compass.rollDeg,
                 ),
             )
-            Text(text = "Time Scrub: $timeLabel", style = MaterialTheme.typography.labelLarge)
+            val timeLabel = Formatters.formatMinuteOfDay(state.scrubMinuteOfDay, state.preferences.use24HourTime)
+            val scrubCd = stringResource(R.string.compass_cd_time_scrub)
+            Text(
+                text = stringResource(R.string.compass_time_scrub, timeLabel),
+                style = MaterialTheme.typography.labelLarge,
+            )
             Slider(
                 value = state.scrubMinuteOfDay.toFloat(),
                 onValueChange = { onScrubMinute(it.roundToInt()) },
                 valueRange = 0f..1439f,
                 modifier =
                 Modifier.fillMaxWidth().semantics {
-                    contentDescription = "Compass time scrub"
+                    contentDescription = scrubCd
                     stateDescription = timeLabel
                 },
             )
@@ -254,7 +270,10 @@ private fun CompassHeadingReadoutCard(compass: CompassReading, isSimulated: Bool
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
-                    text = if (isSimulated) "SIMULATED / MANUAL HEADING" else "TRUE NORTH HEADING",
+                    text =
+                    stringResource(
+                        if (isSimulated) R.string.compass_heading_simulated else R.string.compass_heading_true,
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
@@ -269,7 +288,7 @@ private fun CompassHeadingReadoutCard(compass: CompassReading, isSimulated: Bool
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "DECLINATION",
+                    text = stringResource(R.string.compass_declination),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -304,8 +323,11 @@ private fun ArSkyViewportCard(state: ObservatoryUiState, compass: CompassReading
     val snapshot = state.snapshot ?: return
     val effectivePitch = if (state.isCompassSimulated) manualPitchDeg.toDouble() else compass.pitchDeg
     val sunSummary =
-        "Sun ${Formatters.formatAzimuth(snapshot.activeSolarPosition.azimuthDeg)} · " +
-            Formatters.formatElevation(snapshot.activeSolarPosition.elevationDeg)
+        stringResource(
+            R.string.compass_sun_summary,
+            Formatters.formatAzimuth(snapshot.activeSolarPosition.azimuthDeg),
+            Formatters.formatElevation(snapshot.activeSolarPosition.elevationDeg),
+        )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -376,11 +398,13 @@ private fun ArViewportControlsRow(
             Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             val btnText =
-                when {
-                    !hasCameraPerm -> "Enable Camera"
-                    useLiveCamera -> "Starfield"
-                    else -> "Live Cam"
-                }
+                stringResource(
+                    when {
+                        !hasCameraPerm -> R.string.compass_btn_enable_camera
+                        useLiveCamera -> R.string.compass_btn_starfield
+                        else -> R.string.compass_btn_live_cam
+                    },
+                )
             Text(btnText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -411,7 +435,10 @@ private fun ArViewportBox(state: ObservatoryUiState, pose: ArCameraPose, liveCam
             color = Color(0xAA0B1020),
         ) {
             Text(
-                text = if (liveCameraActive) "CAMERAX AR LIVE" else "STARFIELD SKY SIMULATOR",
+                text =
+                stringResource(
+                    if (liveCameraActive) R.string.compass_badge_camerax else R.string.compass_badge_starfield,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color(0xFFFDE68A),
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -469,8 +496,9 @@ private fun ArSkyOverlayCanvas(
     val snapshot = state.snapshot ?: return
     val extras = DarkSolarExtras
     val textMeasurer = rememberTextMeasurer()
+    val arOverlayDesc = stringResource(R.string.cd_ar_overlay)
 
-    Canvas(modifier = modifier.semantics { contentDescription = "AR sky trajectory overlay" }) {
+    Canvas(modifier = modifier.semantics { contentDescription = arOverlayDesc }) {
         drawArHorizonAndMarkers(textMeasurer, pose, config, extras)
         drawArSunTrajectory(snapshot, pose, config, extras)
         drawArActiveBodies(snapshot, pose, config, extras)
@@ -588,8 +616,11 @@ private fun ManualHeadingCalibrationCard(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val magDeg = compass.magneticAzimuthDeg.roundToInt()
+            val magCd = stringResource(R.string.compass_cd_manual_azimuth)
+            val magState = stringResource(R.string.compass_state_degrees, magDeg)
             Text(
-                text = "Manual Azimuth Calibration (${compass.magneticAzimuthDeg.roundToInt()}° mag)",
+                text = stringResource(R.string.compass_manual_azimuth, magDeg),
                 style = MaterialTheme.typography.labelLarge,
             )
             Slider(
@@ -600,21 +631,27 @@ private fun ManualHeadingCalibrationCard(
                 Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = "Manual azimuth calibration"
-                        stateDescription = "${compass.magneticAzimuthDeg.roundToInt()} degrees"
+                        contentDescription = magCd
+                        stateDescription = magState
                     }
                     .testTag("slider_sim_heading"),
             )
             if (showPitchControl) {
-                Text("Camera Pitch Tilt (${manualPitchDeg.roundToInt()}°)", style = MaterialTheme.typography.labelLarge)
+                val pitchDeg = manualPitchDeg.roundToInt()
+                val pitchCd = stringResource(R.string.compass_cd_camera_pitch)
+                val pitchState = stringResource(R.string.compass_state_degrees, pitchDeg)
+                Text(
+                    stringResource(R.string.compass_camera_pitch, pitchDeg),
+                    style = MaterialTheme.typography.labelLarge,
+                )
                 Slider(
                     value = manualPitchDeg,
                     onValueChange = onPitchChange,
                     valueRange = -20f..75f,
                     modifier =
                     Modifier.fillMaxWidth().semantics {
-                        contentDescription = "Camera pitch tilt"
-                        stateDescription = "${manualPitchDeg.roundToInt()} degrees"
+                        contentDescription = pitchCd
+                        stateDescription = pitchState
                     },
                 )
             }
@@ -624,8 +661,6 @@ private fun ManualHeadingCalibrationCard(
 
 @Composable
 private fun ProArLockCard(onEnablePro: () -> Unit) {
-    val summary =
-        "Project hourly sun trajectories, twilight curves, and moon positions over live buildings or terrain."
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -637,16 +672,16 @@ private fun ProArLockCard(onEnablePro: () -> Unit) {
             horizontalAlignment = Alignment.Start,
         ) {
             Icon(Icons.Rounded.ViewInAr, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text("Live CameraX AR Sky-Arc Overlay", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.compass_ar_lock_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = summary,
+                text = stringResource(R.string.compass_ar_lock_summary),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onEnablePro, modifier = Modifier.testTag("btn_unlock_ar_pro")) {
                 Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Enable Pro Preview Free")
+                Text(stringResource(R.string.compass_btn_enable_pro))
             }
         }
     }

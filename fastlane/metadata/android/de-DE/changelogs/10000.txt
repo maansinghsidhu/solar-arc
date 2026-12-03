@@ -1,0 +1,7 @@
+Erstveröffentlichung v1.0.0 von SolarArc:
+- 100 % offline NOAA/Jean-Meeus Sonnen- & Mondephemeriden (1900–2100)
+- 24h-Sonnenbogen-Regler, Goldene/Blaue-Stunde-Countdown & Mondphasenscheibe
+- 2D-Astrolabium-Kompass mit geomagnetischer Deklination nach WMM2025
+- 574 Weltstädte, eigene Koordinaten-Pins, Glance-Widget & App-Shortcuts
+- Pro-Suite: AR-Himmelsbogen, Schatten-/Solarmodul-Optimierer, .ICS-Planer & Alarme
+- Keine Werbung, keine Tracker, volle lokale Privatsphäre

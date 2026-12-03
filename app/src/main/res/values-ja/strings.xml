@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ソーラーアーク</string>
+    <string name="widget_description">次のゴールデンアワー・ブルーアワーまでのカウントダウンと日の出・日の入り時刻を表示します。</string>
+    <string name="shortcut_today_short">ゴールデンアワー</string>
+    <string name="shortcut_today_long">今日のゴールデンアワー</string>
+    <string name="shortcut_compass_short">太陽コンパス</string>
+    <string name="shortcut_compass_long">太陽・月コンパスを開く</string>
+    <string name="shortcut_tools_short">影計算</string>
+    <string name="shortcut_tools_long">影の長さ・パネル角度計算</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">今日</string>
+    <string name="nav_compass">コンパス</string>
+    <string name="nav_tools">ツール</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_select">選択</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_continue">続行</string>
+    <string name="action_back_to_settings">設定に戻る</string>
+    <string name="action_show_password">パスワードを表示</string>
+    <string name="action_hide_password">パスワードを非表示</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">システムのデフォルト</string>
+    <string name="settings_language_title">言語</string>
+    <string name="settings_language_change">変更</string>
+    <string name="settings_language_dialog_title">言語を選択</string>
+
+    <!-- Domain: PhotographicPhase -->
+    <string name="phase_night">夜</string>
+    <string name="phase_astronomical_twilight">天文薄明</string>
+    <string name="phase_nautical_twilight">航海薄明</string>
+    <string name="phase_blue_hour">ブルーアワー</string>
+    <string name="phase_golden_hour">ゴールデンアワー</string>
+    <string name="phase_daylight">昼間</string>
+
+    <!-- Domain: SolarEventType -->
+    <string name="event_astronomical_dawn">天文薄明開始</string>
+    <string name="event_nautical_dawn">航海薄明開始</string>
+    <string name="event_civil_dawn">市民薄明開始</string>
+    <string name="event_blue_hour_morning">朝のブルーアワー</string>
+    <string name="event_golden_hour_morning">朝のゴールデンアワー</string>
+    <string name="event_sunrise">日の出</string>
+    <string name="event_golden_hour_morning_end">ゴールデンアワー終了</string>
+    <string name="event_solar_noon">南中時刻</string>
+    <string name="event_golden_hour_evening">夕方のゴールデンアワー</string>
+    <string name="event_sunset">日の入り</string>
+    <string name="event_blue_hour_evening">夕方のブルーアワー</string>
+    <string name="event_civil_dusk">市民薄明終了</string>
+    <string name="event_nautical_dusk">航海薄明終了</string>
+    <string name="event_astronomical_dusk">天文薄明終了</string>
+    <string name="event_moonrise">月の出</string>
+    <string name="event_moonset">月の入り</string>
+    <string name="event_chip_golden_evening">夕方ゴールデン</string>
+    <string name="event_chip_golden_morning">朝ゴールデン</string>
+    <string name="event_chip_blue_evening">夕方ブルー</string>
+
+    <!-- Domain: LunarPhaseType -->
+    <string name="lunar_new_moon">新月</string>
+    <string name="lunar_waxing_crescent">三日月（満ちていく）</string>
+    <string name="lunar_first_quarter">上弦の月</string>
+    <string name="lunar_waxing_gibbous">十三夜月</string>
+    <string name="lunar_full_moon">満月</string>
+    <string name="lunar_waning_gibbous">寝待月</string>
+    <string name="lunar_last_quarter">下弦の月</string>
+    <string name="lunar_waning_crescent">有明月（欠けていく）</string>
+
+    <!-- Domain: ThemeMode -->
+    <string name="theme_system">システム</string>
+    <string name="theme_dark">天文台ダーク</string>
+    <string name="theme_light">羊皮紙ライト</string>
+    <string name="theme_chip_system">システム</string>
+    <string name="theme_chip_dark">天文台</string>
+    <string name="theme_chip_light">羊皮紙</string>
+
+    <!-- Domain: ProFeature -->
+    <string name="pro_feature_ar_title">ライブカメラ AR 太陽軌道</string>
+    <string name="pro_feature_ar_summary">CameraXとセンサー融合で、実際の風景上に時間ごとの太陽・月軌道をAR投影します。</string>
+    <string name="pro_feature_shadow_title">影の長さ＆ソーラー角度最適化</string>
+    <string name="pro_feature_shadow_summary">季節ごとの正確な影の長さと方位、最適な太陽光パネルの傾斜角を算出します。</string>
+    <string name="pro_feature_alignment_title">太陽＆月 アライメント計画</string>
+    <string name="pro_feature_alignment_summary">指定した方位角に太陽や月が重なる正確な日時を検索し、.ICS形式で書き出せます。</string>
+    <string name="pro_feature_alerts_title">ゴールデンアワー＆月の出アラート</string>
+    <string name="pro_feature_alerts_summary">保存地点ごとに事前通知時間を設定し、オフラインでリマインダーを通知します。</string>
+
+    <!-- Domain: Celestial Bodies & Seasons -->
+    <string name="body_sun">太陽</string>
+    <string name="body_moon">月</string>
+    <string name="body_both">両方</string>
+    <string name="season_selected_date">選択日</string>
+    <string name="season_march_equinox">春分</string>
+    <string name="season_june_solstice">夏至</string>
+    <string name="season_december_solstice">冬至</string>
+    <string name="panel_facing_south">真南 (180°)</string>
+    <string name="panel_facing_north">真北 (0°)</string>
+
+    <!-- Canvas Content Descriptions -->
+    <string name="cd_orbit_chart">24時間の太陽と月の高度弧グラフ</string>
+    <string name="cd_moon_disk">月相の輝面図</string>
+    <string name="cd_astrolabe_dial">太陽と月の方位を示す2Dアストロラーベコンパス</string>
+    <string name="cd_shadow_diagram">物体の影の方向と長さの図</string>
+    <string name="cd_ar_overlay">AR天体軌道オーバーレイ</string>
+
+    <!-- Today Observatory Screen -->
+    <string name="today_computing_ephemeris">太陽と月の天体暦を計算中...</string>
+    <string name="today_cd_select_location">地点を選択</string>
+    <string name="today_loading">読み込み中...</string>
+    <string name="today_cd_prev_day">前日</string>
+    <string name="today_cd_next_day">翌日</string>
+    <string name="today_solar_polar_cycle">極夜・白夜サイクル</string>
+    <string name="today_countdown_in">あと %1$s</string>
+    <string name="today_no_horizon_cross">地平線通過なし</string>
+    <string name="today_cd_time_scrubber">時刻スライダー</string>
+    <string name="today_live">現在時刻</string>
+    <string name="today_jump_to_now">現在へ戻る</string>
+    <string name="today_metric_sun_azimuth">太陽方位角</string>
+    <string name="today_metric_sun_altitude">太陽高度</string>
+    <string name="today_metric_daylight">日照時間</string>
+    <string name="today_card_twilights">撮影光線と薄明タイムライン</string>
+    <string name="today_lunar_illumination_day">月面照度 %1$d%% · 月齢 %2$s日</string>
+    <string name="today_supermoon_badge">スーパームーン</string>
+    <string name="today_moon_az_alt">月の方位 / 高度</string>
+
+    <!-- Location Picker Sheet -->
+    <string name="loc_sheet_title">観測地点</string>
+    <string name="loc_cd_search">都市を検索</string>
+    <string name="loc_search_placeholder">世界の主要570+都市を検索...</string>
+    <string name="loc_btn_gps">端末のGPS</string>
+    <string name="loc_btn_custom_pin">カスタムピン</string>
+    <string name="loc_section_saved_pins">保存済み地点 (%1$d)</string>
+    <string name="loc_section_world_catalog">世界の都市カタログ</string>
+    <string name="loc_section_matches">一致 (%1$d)</string>
+    <string name="loc_cd_active">現在の地点</string>
+    <string name="loc_cd_delete_pin">地点を削除</string>
+    <string name="loc_badge_pin">選択</string>
+    <string name="loc_dialog_title">座標ピンを追加</string>
+    <string name="loc_field_name">地点名</string>
+    <string name="loc_field_lat">緯度 (-90〜90)</string>
+    <string name="loc_field_lon">経度 (-180〜180)</string>
+    <string name="loc_error_invalid_coords">有効な緯度 (-90..90) と経度 (-180..180) を入力してください。</string>
+    <string name="loc_default_custom_name">カスタムピン</string>
+    <string name="loc_btn_save_pin">ピンを保存</string>
+
+    <!-- Compass & AR Screen -->
+    <string name="compass_mode_dial">2Dアストロラーベ</string>
+    <string name="compass_mode_ar">AR空軌道</string>
+    <string name="compass_mode_ar_pro">AR空軌道 (Pro)</string>
+    <string name="compass_time_scrub">設定時刻: %1$s</string>
+    <string name="compass_cd_time_scrub">コンパスの時刻スライダー</string>
+    <string name="compass_heading_simulated">シミュレート / 手動方位</string>
+    <string name="compass_heading_true">真北方位</string>
+    <string name="compass_declination">磁気偏角</string>
+    <string name="compass_sun_summary">太陽 %1$s · %2$s</string>
+    <string name="compass_btn_enable_camera">カメラを有効化</string>
+    <string name="compass_btn_starfield">星空モード</string>
+    <string name="compass_btn_live_cam">ライブカメラ</string>
+    <string name="compass_badge_camerax">CAMERAX AR ライブ</string>
+    <string name="compass_badge_starfield">星空シミュレーター</string>
+    <string name="compass_manual_azimuth">手動方位角キャリブレーション (%1$d° mag)</string>
+    <string name="compass_cd_manual_azimuth">手動方位角キャリブレーション</string>
+    <string name="compass_state_degrees">%1$d度</string>
+    <string name="compass_camera_pitch">カメラ仰角 (%1$d°)</string>
+    <string name="compass_cd_camera_pitch">カメラ仰角</string>
+    <string name="compass_ar_lock_title">ライブ CameraX AR 空軌道オーバーレイ</string>
+    <string name="compass_ar_lock_summary">時間ごとの太陽軌道、薄明曲線、月の位置を実際の建物や地形に重ねて表示します。</string>
+    <string name="compass_btn_enable_pro">Proプレビューを無料で有効化</string>
+
+    <!-- Tools Studio Screen -->
+    <string name="tools_subtab_shadow">影と傾斜角</string>
+    <string name="tools_subtab_alignment">アライメント</string>
+    <string name="tools_subtab_alerts">アラート</string>
+    <string name="tools_section_saved_plans">保存済み撮影プラン</string>
+    <string name="tools_cd_export_ics">.ICSを書き出す</string>
+    <string name="tools_cd_delete_plan">プランを削除</string>
+    <string name="tools_btn_unlock_pro">Proプレビューを解除</string>
+    <string name="tools_shadow_title">物体シャドウシミュレーター</string>
+    <string name="tools_shadow_height_meters">物体の高さ (メートル)</string>
+    <string name="tools_shadow_height_feet">物体の高さ (フィート)</string>
+    <string name="tools_shadow_height_error">正の高さを入力してください (例: 2.0)</string>
+    <string name="tools_shadow_eval_time">評価時刻: %1$s</string>
+    <string name="tools_cd_shadow_time">影の評価時刻</string>
+    <string name="tools_metric_shadow_length">影の長さ</string>
+    <string name="tools_metric_shadow_bearing">影の方位</string>
+    <string name="tools_pro_preview_placeholder">Proプレビュー</string>
+    <string name="tools_panel_title">太陽光パネル傾斜角最適化</string>
+    <string name="tools_panel_facing">推奨向き</string>
+    <string name="tools_panel_annual_tilt">年間固定最適角</string>
+    <string name="tools_panel_today_tilt">今日の南中最適角</string>
+    <string name="tools_panel_summer_winter">夏 / 冬</string>
+    <string name="tools_panel_clear_sky_yield">晴天時発電量目安</string>
+    <string name="tools_panel_yield_unit">%1$s kWh/m²</string>
+    <string name="tools_seasonal_title">季節別・南中時の影の長さ比較</string>
+    <string name="tools_alignment_title">太陽＆月 アライメント計画</string>
+    <string name="tools_alignment_shoot_name">撮影プラン名</string>
+    <string name="tools_alignment_target_az">目標方位角 (0–359°)</string>
+    <string name="tools_alignment_target_az_error">0〜359.9°の方位を入力してください</string>
+    <string name="tools_preset_east">東 90°</string>
+    <string name="tools_preset_west">西 270°</string>
+    <string name="tools_preset_nyc">NYC 299°</string>
+    <string name="tools_btn_find_save">検索して保存</string>
+    <string name="tools_btn_ics">.ICS</string>
+    <string name="tools_alerts_title">ゴールデンアワー＆月の出アラート</string>
+    <string name="tools_alert_lead_chip">%1$d分前</string>
+    <string name="tools_alert_schedule_btn">%1$s にルールを予約</string>
+    <string name="tools_alert_default_loc">地点</string>
+    <string name="tools_alert_rule_title">%1$s (%2$d分前)</string>
+    <string name="tools_alert_rule_next">%1$s · 次回: %2$s</string>
+    <string name="tools_cd_delete_alert">アラートを削除</string>
+    <string name="tools_alert_permission_required">アラートを予約するには通知権限が必要です。</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_foss_vault_title">オフライン観測データ保管庫</string>
+    <string name="settings_foss_vault_body" formatted="false">100%オフラインのFOSS版です。通信やトラッカーは一切ありません。保存した地点や撮影プラン、アラートをいつでもローカルにバックアップできます。</string>
+    <string name="settings_btn_local_backup">ローカル保存</string>
+    <string name="settings_btn_restore_file">ファイル復元</string>
+    <string name="settings_account_sync_title">アカウント＆クラウド同期</string>
+    <string name="settings_account_sync_body">任意のクラウドバックアップで座標やプラン、設定を端末間で同期します。基本機能は常にオフラインで動作します。</string>
+    <string name="settings_btn_sign_in_create">ログイン / アカウント作成</string>
+    <string name="settings_btn_sync_now">今すぐ同期</string>
+    <string name="settings_btn_syncing">同期中...</string>
+    <string name="settings_btn_restore_cloud">クラウド復元</string>
+    <string name="settings_btn_logout">ログアウト</string>
+    <string name="settings_btn_delete_account">アカウント削除</string>
+    <string name="settings_last_synced">最終同期: %1$s</string>
+    <string name="settings_not_synced">未同期 —「今すぐ同期」をタップ</string>
+    <string name="plan_badge_pro_active">PRO 有効</string>
+    <string name="plan_badge_pro_preview">PRO プレビュー有効</string>
+    <string name="plan_badge_free_tier">無料版</string>
+    <string name="plan_badge_free_plan">無料プラン</string>
+    <string name="plan_name_pro">SolarArc Pro</string>
+    <string name="plan_name_free">SolarArc 無料版</string>
+    <string name="settings_plan_pro_summary">ライブAR空軌道、影＆パネル傾斜最適化、アライメント計画、カスタムアラートが利用可能です。</string>
+    <string name="settings_plan_free_summary">無料版とPro版の機能比較、プラン確認、購入の復元を行います。</string>
+    <string name="settings_btn_manage_plan_pricing">プランと価格を管理</string>
+    <string name="settings_theme_units_title">テーマと単位</string>
+    <string name="settings_dynamic_color_title">Material You ダイナミックカラー</string>
+    <string name="settings_dynamic_color_sub">天文台ゴールドの代わりに壁紙の色調を使用</string>
+    <string name="settings_metric_title">メートル法 (m / km)</string>
+    <string name="settings_metric_sub">メートルとフィートを切り替えます</string>
+    <string name="settings_clock24_title">24時間天文時計</string>
+    <string name="settings_clock24_sub">天体時刻を24時間等幅形式で表示</string>
+    <string name="settings_haptics_title">触覚スクラブフィードバック</string>
+    <string name="settings_haptics_sub">太陽弧をドラッグする際15分ごとに振動</string>
+    <string name="settings_calibration_title">コンパス＆ARキャリブレーション</string>
+    <string name="settings_sim_compass_title">シミュレートコンパスモード</string>
+    <string name="settings_sim_compass_sub">磁気センサーの代わりに手動方位スライダーを使用</string>
+    <string name="settings_auto_decl_title">WMM2025 自動磁気偏角補正</string>
+    <string name="settings_auto_decl_sub">オフラインで磁北を真北に補正します</string>
+    <string name="settings_manual_decl_label">手動偏角オフセット: %1$s°</string>
+    <string name="settings_ar_fov_label">ARカメラ視野角 (FOV): %1$d°</string>
+    <string name="settings_data_privacy_title">データとプライバシー</string>
+    <string name="settings_btn_daily_csv">日次CSV</string>
+    <string name="settings_btn_json_backup">JSON保存</string>
+    <string name="settings_btn_restore_json">JSON復元</string>
+    <string name="settings_btn_clear_cache">キャッシュ削除</string>
+    <string name="settings_btn_privacy">プライバシーポリシー</string>
+    <string name="settings_btn_terms">利用規約</string>
+    <string name="settings_about_title">SolarArc について</string>
+    <string name="settings_btn_rate">評価</string>
+    <string name="settings_btn_share">共有</string>
+    <string name="settings_btn_feedback">要望</string>
+    <string name="settings_btn_licenses">ライセンス</string>
+    <string name="settings_dev_preview_title">開発者＆ティアプレビュー</string>
+    <string name="settings_cd_collapse_preview">プレビュー設定を折りたたむ</string>
+    <string name="settings_cd_expand_preview">プレビュー設定を展開する</string>
+    <string name="settings_dev_preview_switch">プレビューモード (無料 &lt;-&gt; Pro)</string>
+    <string name="distribution_channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="distribution_channel_play">Google Play</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_monthly_title">月額プラン</string>
+    <string name="sub_monthly_price">$3.99 / 月</string>
+    <string name="sub_monthly_sub">いつでも解約可能な月額プラン</string>
+    <string name="sub_yearly_title">年額プラン</string>
+    <string name="sub_yearly_price">$24.99 / 年</string>
+    <string name="sub_yearly_sub">全Proツール＋クラウド同期</string>
+    <string name="sub_yearly_badge" formatted="false">48% お得</string>
+    <string name="sub_lifetime_title">買い切り</string>
+    <string name="sub_lifetime_price">$49.99 一回払い</string>
+    <string name="sub_lifetime_sub">一度の支払いで永久に利用可能</string>
+    <string name="sub_topbar_title">SolarArc プラン＆Proツール</string>
+    <string name="sub_status_pro_body">すべてのツールが解除済み：ライブCameraX AR空軌道、影＆パネル傾斜最適化、.ICS書き出し対応アライメント計画、カスタムアラート。</string>
+    <string name="sub_status_free_body">オフライン天体暦、ゴールデン＆ブルーアワースライダー、2Dアストロラーベコンパス、Glanceウィジェットは永久無料です。Proツールも体験できます。</string>
+    <string name="sub_choose_plan">プランを選択</string>
+    <string name="sub_comparison_title">無料版 vs SolarArc Pro</string>
+    <string name="sub_comparison_free_header" formatted="false">無料版に含まれる機能 (100% オフライン)</string>
+    <string name="sub_free_feat_1">NOAA / Jean Meeus 太陽・月天体暦 (1900–2100)</string>
+    <string name="sub_free_feat_2">ゴールデンアワー・ブルーアワー＆薄明タイムライン（触覚操作）</string>
+    <string name="sub_free_feat_3">2Dアストロラーベコンパス＋WMM2025地磁気偏角補正</string>
+    <string name="sub_free_feat_4">世界574+都市データベース、カスタムピン＆Glanceウィジェット</string>
+    <string name="sub_comparison_pro_header">SOLARARC PRO で解除される機能</string>
+    <string name="sub_pro_feat_row">%1$s — %2$s</string>
+    <string name="sub_preview_foss_note">オープンソース版にはPro機能のローカルプレビューが無料で含まれます。</string>
+    <string name="sub_preview_play_note">Google Play 課金は公開前プレビュー中です。今すぐ %1$s のProツールを無料でお試しください。</string>
+    <string name="sub_cta_switch_free">無料プランへ戻す</string>
+    <string name="sub_cta_upgrade">アップグレード (%1$s)</string>
+    <string name="sub_cta_try_preview">Pro無料プレビューを試す</string>
+    <string name="sub_btn_restore">復元</string>
+    <string name="sub_btn_manage_plan">プラン管理</string>
+
+    <!-- Account & Cache Dialogs -->
+    <string name="dialog_logout_title">クラウド同期からログアウトしますか？</string>
+    <string name="dialog_logout_body">保存された地点、アライメント計画、アラートルールはこの端末に安全に保持されます。再ログインするまでクラウド同期は停止します。</string>
+    <string name="dialog_delete_step1_title">クラウドアカウントを削除しますか？</string>
+    <string name="dialog_delete_step1_body">アカウントを削除すると、SolarArcのログイン情報とサーバー上のクラウドバックアップが完全に消去されます。端末内のローカルデータはアンインストールしない限り残ります。</string>
+    <string name="dialog_delete_step2_title">完全削除の確認</string>
+    <string name="dialog_delete_step2_body">この操作は取り消せません。ログイン情報が削除される前に、アカウント配下のすべてのクラウドバックアップと設定が完全に消去されます。</string>
+    <string name="dialog_delete_deleting">削除中...</string>
+    <string name="dialog_delete_permanently">完全に削除</string>
+    <string name="dialog_delete_keep">アカウントを残す</string>
+    <string name="dialog_reauth_title">削除のための本人確認</string>
+    <string name="dialog_reauth_default_target">現在のアカウント</string>
+    <string name="dialog_reauth_body">安全のため、クラウドデータとアカウントを完全削除する前に再認証 (%1$s) を行ってください。</string>
+    <string name="dialog_reauth_current_password">現在のパスワード</string>
+    <string name="dialog_reauth_verify_delete">確認して削除</string>
+    <string name="dialog_reauth_continue_google">Googleで続行</string>
+    <string name="dialog_clear_cache_title">書き出しキャッシュを削除しますか？</string>
+    <string name="dialog_clear_cache_body">共有用に作成された一時的なCSV、ICS、JSONファイルを削除します。保存された地点、計画、アラートには影響しません。</string>
+
+    <!-- Legal Documents -->
+    <string name="legal_privacy_title">プライバシーポリシー</string>
+    <string name="legal_terms_title">利用規約</string>
+    <string name="legal_licenses_title">オープンソースライセンス</string>
+    <string name="legal_privacy_h1">オフライン最優先の天体暦</string>
+    <string name="legal_privacy_b1" formatted="false">太陽・月・薄明・影・アライメント・WMM2025地磁気計算はすべて端末内で100%ローカル処理されます。広告やサードパーティのトラッカーは一切含まれません。</string>
+    <string name="legal_privacy_h2">端末センサーと権限</string>
+    <string name="legal_privacy_b2">位置情報（任意）は現在地の座標特定のみに端末内で使用されます。カメラ（任意・Pro）はライブARプレビュー表示のみを行い、画像を保存または送信しません。</string>
+    <string name="legal_privacy_h3_foss">FOSS版の独立性</string>
+    <string name="legal_privacy_b3_foss">このFOSS版はINTERNET権限を一切要求せず、FirebaseやGoogle Play開発者サービスSDKを含みません。エクスポートやJSONバックアップは完全にユーザーの管理下に置かれます。</string>
+    <string name="legal_privacy_h3_play">任意のクラウド同期とアカウント削除</string>
+    <string name="legal_privacy_b3_play">Googleまたはメールでのサインインは完全に任意です。サインイン時のみ、地点・撮影計画・アラート・表示設定が分離されたSolarArcクラウドDBに同期されます。設定 -&gt; アカウント -&gt; アカウント削除からいつでも完全削除できます。</string>
+    <string name="legal_terms_h1">オープンソースライセンス</string>
+    <string name="legal_terms_b1">SolarArcはApache License Version 2.0の下で配布されています。天体暦アルゴリズムは写真撮影・アウトドア計画・教育参考用として提供されます。</string>
+    <string name="legal_terms_h2">天文・ナビゲーション免責事項</string>
+    <string name="legal_terms_b2">コンパス方位は端末の地磁気センサー較正や周囲の磁気干渉に左右されます。現地では必ず地形・天候・安全状況を直接確認してください。</string>
+    <string name="legal_terms_h3">サブスクリプションと任意購入</string>
+    <string name="legal_terms_b3">基本のオフライン天体暦、2Dコンパス、ウィジェットは広告なしで無料です。Google Play上の任意のProアップグレードはGoogle Playの定期購入からいつでも管理・解約できます。</string>
+    <string name="legal_licenses_h1">天文・地磁気モデル</string>
+    <string name="legal_licenses_b1">Jean Meeus 天文アルゴリズム / NOAA太陽方程式 (1900–2100) および NOAA/NCEI 世界磁気モデル (WMM2025) 球面調和係数。</string>
+    <string name="legal_licenses_h2">Android &amp; Kotlin ライブラリ</string>
+    <string name="legal_licenses_b2">Jetpack Compose, Material 3, Room, DataStore, Glance AppWidgets, WorkManager, CameraX, Kotlinx Coroutines &amp; Serialization (Apache License 2.0)。</string>
+    <string name="legal_licenses_h3">タイポグラフィ</string>
+    <string name="legal_licenses_b3">Space Grotesk, IBM Plex Sans, JetBrains Mono (SIL Open Font License 1.1)。</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_title">観測所クラウド同期</string>
+    <string name="auth_hero_create">観測所アカウント作成</string>
+    <string name="auth_hero_sync">観測所を同期</string>
+    <string name="auth_hero_subtitle" formatted="false">保存した地点、アライメント計画、カスタムアラートをバックアップします。太陽・月ツールは常に100%オフラインで動作します。</string>
+    <string name="auth_preview_notice">ローカルプレビューモード：このビルドでは認証処理が端末内でローカル実行されます。</string>
+    <string name="auth_btn_google">Googleで続行</string>
+    <string name="auth_btn_offline">オフラインで続行（アカウント不要）</string>
+    <string name="auth_or_email">またはメールで続行</string>
+    <string name="auth_tab_signin">ログイン</string>
+    <string name="auth_tab_signup">アカウント作成</string>
+    <string name="auth_field_display_name">表示名（任意）</string>
+    <string name="auth_btn_forgot_password">パスワードをお忘れですか？</string>
+    <string name="auth_btn_signin_email">メールでログイン</string>
+    <string name="auth_field_email">メールアドレス</string>
+    <string name="auth_error_email">有効なメールアドレスを入力してください</string>
+    <string name="auth_field_password">パスワード</string>
+    <string name="auth_error_password">6文字以上必要です</string>
+    <string name="auth_reset_title">パスワード再設定</string>
+    <string name="auth_reset_body">SolarArcアカウントのメールアドレスを入力すると、再設定リンクを送信します。</string>
+    <string name="auth_reset_btn_send">リンクを送信</string>
+
+    <!-- Widget & Alerts -->
+    <string name="widget_solar_transit">太陽南中</string>
+    <string name="widget_polar_window">極域時間帯</string>
+    <string name="widget_countdown_hm">あと %1$d時間 %2$d分</string>
+    <string name="widget_countdown_m">あと %1$d分</string>
+    <string name="widget_rise">出 %1$s</string>
+    <string name="widget_set">入 %1$s</string>
+    <string name="alert_default_location">保存された地点</string>
+    <string name="alert_default_event">ゴールデンアワー</string>
+    <string name="alert_body_lead">%2$s の %1$s まであと %3$d 分です。</string>
+    <string name="alert_body_now">%2$s で %1$s が始まりました。</string>
+    <string name="alert_notif_title">ソーラーアーク · %1$s</string>
+    <string name="alert_channel_name">ゴールデンアワー＆月の出アラート</string>
+    <string name="alert_channel_desc">保存された座標から計算されたオフライン通知です。</string>
+
+    <!-- ViewModel Status & Errors -->
+    <string name="status_active_location_set">観測地点を %1$s に設定しました</string>
+    <string name="status_pinned_custom">カスタム座標をピン留めしました</string>
+    <string name="status_location_perm_denied">位置情報権限が拒否されました。570+都市を検索するかカスタムピンを追加してください。</string>
+    <string name="status_no_gps_fix">キャッシュされたGPS測位がありません。屋外で試すか都市を選択してください。</string>
+    <string name="gps_default_nearest_name">GPS位置</string>
+    <string name="gps_location_name_fmt">GPS (%1$s)</string>
+    <string name="status_gps_updated">端末のGPSから座標を更新しました</string>
+    <string name="tools_default_alignment_title">水平線アライメント</string>
+    <string name="tools_default_ics_title">SolarArc アライメント</string>
+    <string name="status_saved_shoot_plan">撮影プランを保存しました（%1$d 件の候補）</string>
+    <string name="status_pro_required_plans">プランの保存には SolarArc Pro が必要です</string>
+    <string name="status_found_alignments">今後180日間で %1$d 件の一致ウィンドウが見つかりました</string>
+    <string name="status_ics_search_first">.ICS を書き出す前にアライメント検索を実行してください</string>
+    <string name="chooser_export_ics">.ICS 撮影予定を共有</string>
+    <string name="status_ics_opened">.ICS カレンダー共有シートを開きました</string>
+    <string name="status_ics_prepared">.ICS カレンダー出力を準備しました</string>
+    <string name="status_alert_scheduled">%1$s のアラートを予約しました（%2$d分前）</string>
+    <string name="status_pro_required_alerts">カスタムアラートには SolarArc Pro が必要です</string>
+    <string name="status_pro_unlocked">SolarArc Pro が解除されました</string>
+    <string name="status_pro_unlocked_all">SolarArc Pro 解除済み — すべてのツールが有効です</string>
+    <string name="status_switched_free">無料版に切り替えました</string>
+    <string name="status_pro_restored">SolarArc Pro の権利を復元しました</string>
+    <string name="status_no_active_purchases">この Google Play アカウントで有効な SolarArc Pro 購入が見つかりません</string>
+    <string name="status_no_prior_purchases">以前の購入履歴が見つかりません。下のProプレビューをお試しください。</string>
+    <string name="status_imported_items">%1$d 件の保存データをインポートしました</string>
+    <string name="status_invalid_backup_json">バックアップJSON形式が無効です</string>
+    <string name="status_signed_out">ログアウトしました。ローカルの地点とプランは端末に保持されます。</string>
+    <string name="status_account_deleted">アカウントとクラウドデータを削除し、オフラインモードに戻りました。</string>
+    <string name="status_select_location_first">先に観測地点を選択してください</string>
+    <string name="chooser_export_csv">太陽天体暦 CSV を書き出す</string>
+    <string name="status_csv_exported">%1$s の日次天体暦 CSV を書き出しました</string>
+    <string name="status_csv_failed">CSV書き出しの共有シートを開けませんでした</string>
+    <string name="chooser_export_json">SolarArc JSON バックアップを書き出す</string>
+    <string name="status_json_exported">SolarArc JSON バックアップを書き出しました</string>
+    <string name="status_json_failed">JSON書き出しの共有シートを開けませんでした</string>
+    <string name="status_cache_cleared">%1$d 件のキャッシュファイルを削除しました</string>
+    <string name="status_cache_clean">書き出しキャッシュはすでに空です</string>
+    <string name="share_app_subject">SolarArc — ゴールデンアワー＆太陽コンパス</string>
+    <string name="share_app_text" formatted="false">SolarArc をチェック — 100%オフラインの太陽・月・ゴールデンアワー天体暦、アストロラーベコンパス、影シミュレーター: https://github.com/maansinghsidhu/solar-arc</string>
+    <string name="chooser_share_app">SolarArc を共有</string>
+    <string name="status_share_failed">共有シートを開けませんでした</string>
+    <string name="status_preview_sync_saved">プレビュー同期を保存しました（%1$d 件）</string>
+    <string name="status_cloud_sync_saved">クラウドバックアップを同期しました（%1$d 件）</string>
+    <string name="status_cloud_sync_failed">クラウド同期に失敗しました</string>
+    <string name="status_cloud_no_backup">このアカウントのクラウドバックアップはまだありません</string>
+    <string name="status_cloud_restored">クラウドから %1$d 件を復元しました</string>
+    <string name="status_cloud_bad_format">クラウドバックアップ形式を読み取れませんでした</string>
+    <string name="status_cloud_restore_failed">クラウドバックアップを復元できませんでした</string>
+    <string name="status_signed_in_as">%1$s としてログインしました</string>
+    <string name="error_google_signin">Google ログインを完了できませんでした。</string>
+    <string name="error_email_signin">ログインできませんでした。</string>
+    <string name="status_welcome_user">SolarArc へようこそ、%1$s さん</string>
+    <string name="error_email_signup">アカウントを作成できませんでした。</string>
+    <string name="status_password_reset_sent">%1$s に再設定リンクを送信しました</string>
+    <string name="error_password_reset">再設定メールを送信できませんでした。</string>
+</resources>

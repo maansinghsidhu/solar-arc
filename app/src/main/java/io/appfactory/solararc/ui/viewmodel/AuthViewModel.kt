@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.solararc.AppContainer
+import io.appfactory.solararc.R
 import io.appfactory.solararc.platform.AccountState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +24,7 @@ data class AuthUiState(
     val statusMessage: String? = null,
 )
 
-class AuthViewModel(private val container: AppContainer) : ViewModel() {
+class AuthViewModel(private val container: AppContainer, private val appContext: Context? = null) : ViewModel() {
     private val isBusy = MutableStateFlow(false)
     private val errorMessage = MutableStateFlow<String?>(null)
     private val statusMessage = MutableStateFlow<String?>(null)
@@ -60,10 +61,14 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
             container.accountAuthRepository
                 .signInWithGoogle(activity)
                 .onSuccess {
-                    statusMessage.value = "Signed in as ${it.displayName}"
+                    statusMessage.value =
+                        appContext?.getString(R.string.status_signed_in_as, it.displayName)
+                            ?: "Signed in as ${it.displayName}"
                     onSuccess()
                 }.onFailure { err ->
-                    errorMessage.value = err.message ?: "Google Sign-In could not be completed."
+                    errorMessage.value =
+                        err.message ?: appContext?.getString(R.string.error_google_signin)
+                            ?: "Google Sign-In could not be completed."
                 }
             isBusy.value = false
         }
@@ -76,10 +81,14 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
             container.accountAuthRepository
                 .signInWithEmail(email, password)
                 .onSuccess {
-                    statusMessage.value = "Signed in as ${it.displayName}"
+                    statusMessage.value =
+                        appContext?.getString(R.string.status_signed_in_as, it.displayName)
+                            ?: "Signed in as ${it.displayName}"
                     onSuccess()
                 }.onFailure { err ->
-                    errorMessage.value = err.message ?: "Unable to sign in."
+                    errorMessage.value =
+                        err.message ?: appContext?.getString(R.string.error_email_signin)
+                            ?: "Unable to sign in."
                 }
             isBusy.value = false
         }
@@ -92,10 +101,14 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
             container.accountAuthRepository
                 .signUpWithEmail(displayName, email, password)
                 .onSuccess {
-                    statusMessage.value = "Welcome to SolarArc, ${it.displayName}"
+                    statusMessage.value =
+                        appContext?.getString(R.string.status_welcome_user, it.displayName)
+                            ?: "Welcome to SolarArc, ${it.displayName}"
                     onSuccess()
                 }.onFailure { err ->
-                    errorMessage.value = err.message ?: "Unable to create account."
+                    errorMessage.value =
+                        err.message ?: appContext?.getString(R.string.error_email_signup)
+                            ?: "Unable to create account."
                 }
             isBusy.value = false
         }
@@ -108,9 +121,13 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
             container.accountAuthRepository
                 .sendPasswordReset(email)
                 .onSuccess {
-                    statusMessage.value = "Password reset link sent to ${email.trim()}"
+                    statusMessage.value =
+                        appContext?.getString(R.string.status_password_reset_sent, email.trim())
+                            ?: "Password reset link sent to ${email.trim()}"
                 }.onFailure { err ->
-                    errorMessage.value = err.message ?: "Could not send password reset email."
+                    errorMessage.value =
+                        err.message ?: appContext?.getString(R.string.error_password_reset)
+                            ?: "Could not send password reset email."
                 }
             isBusy.value = false
         }
@@ -125,12 +142,11 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     companion object {
-        fun factory(
-            container: AppContainer,
-            @Suppress("UNUSED_PARAMETER") context: Context,
-        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = AuthViewModel(container) as T
-        }
+        fun factory(container: AppContainer, context: Context): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    AuthViewModel(container, context.applicationContext) as T
+            }
     }
 }

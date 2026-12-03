@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.solararc.AppContainer
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.ThemeMode
 import io.appfactory.solararc.data.model.UserPreferences
 import io.appfactory.solararc.domain.math.SolarEphemerisEngine
@@ -97,7 +98,10 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
             container.entitlementRepository.setPreviewTier(nextTier)
             asyncFlags.value =
                 asyncFlags.value.copy(
-                    status = if (enabled) "SolarArc Pro unlocked — all tools active" else "Switched to Free tier",
+                    status =
+                    appContext.getString(
+                        if (enabled) R.string.status_pro_unlocked_all else R.string.status_switched_free,
+                    ),
                 )
         }
     }
@@ -105,16 +109,16 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
     fun restorePurchases() {
         viewModelScope.launch {
             container.entitlementRepository.refreshEntitlements()
-            val msg =
+            val msgRes =
                 when {
                     container.entitlementRepository.tier.value == AppTier.PRO ->
-                        "SolarArc Pro entitlement restored"
+                        R.string.status_pro_restored
                     container.entitlementRepository.isBillingLive ->
-                        "No active SolarArc Pro purchases found for this Google Play account"
+                        R.string.status_no_active_purchases
                     else ->
-                        "No prior Play Store purchases found. Try Pro Preview below to explore Pro tools."
+                        R.string.status_no_prior_purchases
                 }
-            asyncFlags.value = asyncFlags.value.copy(status = msg)
+            asyncFlags.value = asyncFlags.value.copy(status = appContext.getString(msgRes))
         }
     }
 
@@ -174,8 +178,8 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
             val res = container.backupRepository.importBackupJson(rawJson)
             val msg =
                 res.fold(
-                    onSuccess = { count -> "Imported $count saved items" },
-                    onFailure = { "Invalid backup JSON format" },
+                    onSuccess = { count -> appContext.getString(R.string.status_imported_items, count) },
+                    onFailure = { appContext.getString(R.string.status_invalid_backup_json) },
                 )
             asyncFlags.value = asyncFlags.value.copy(status = msg)
         }
@@ -186,9 +190,9 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
             asyncFlags.value = asyncFlags.value.copy(syncBusy = true)
             val msg =
                 if (restore) {
-                    performCloudRestore(container)
+                    performCloudRestore(container, appContext)
                 } else {
-                    performCloudPush(container, uiState.value.preferences)
+                    performCloudPush(container, uiState.value.preferences, appContext)
                 }
             asyncFlags.value = asyncFlags.value.copy(syncBusy = false, status = msg)
         }
@@ -200,7 +204,7 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
             container.userPreferences.setLastCloudSyncEpochMs(null)
             asyncFlags.value =
                 asyncFlags.value.copy(
-                    status = "Signed out. Your local locations and plans stay safe on this device.",
+                    status = appContext.getString(R.string.status_signed_out),
                 )
         }
     }
@@ -221,7 +225,7 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
                             authBusy = false,
                             pendingReauth = null,
                             deleteError = null,
-                            status = "Account and cloud data deleted. Returned to offline mode.",
+                            status = appContext.getString(R.string.status_account_deleted),
                         )
                     container.userPreferences.setLastCloudSyncEpochMs(null)
                 }
@@ -265,7 +269,7 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
 
 private suspend fun runCsvExport(container: AppContainer, appContext: Context): String {
     val loc = container.locationRepository.activeLocation.firstOrNull()
-        ?: return "Select an active location first"
+        ?: return appContext.getString(R.string.status_select_location_first)
     val zone = loc.resolveZoneId()
     val summary = SolarEphemerisEngine.calculateDay(LocalDate.now(zone), loc.toGeoCoordinate(), zone)
     val csv = container.backupRepository.exportDailyEphemerisCsv(summary)
@@ -275,9 +279,13 @@ private suspend fun runCsvExport(container: AppContainer, appContext: Context): 
             fileName = "solararc_${loc.id}_${summary.date}.csv",
             mimeType = "text/csv",
             content = csv,
-            chooserTitle = "Export Solar Ephemeris CSV",
+            chooserTitle = appContext.getString(R.string.chooser_export_csv),
         )
-    return if (ok) "Exported ${loc.name} daily ephemeris CSV" else "Could not open share sheet for CSV export"
+    return if (ok) {
+        appContext.getString(R.string.status_csv_exported, loc.name)
+    } else {
+        appContext.getString(R.string.status_csv_failed)
+    }
 }
 
 private suspend fun runJsonBackupExport(container: AppContainer, appContext: Context): String {
@@ -288,31 +296,33 @@ private suspend fun runJsonBackupExport(container: AppContainer, appContext: Con
             fileName = "solararc_backup.json",
             mimeType = "application/json",
             content = json,
-            chooserTitle = "Export SolarArc JSON Backup",
+            chooserTitle = appContext.getString(R.string.chooser_export_json),
         )
-    return if (ok) "Exported SolarArc JSON backup" else "Could not open share sheet for JSON backup"
+    return appContext.getString(if (ok) R.string.status_json_exported else R.string.status_json_failed)
 }
 
 private fun runClearCache(appContext: Context): String {
     val removed = ShareExportHelper.clearExportCache(appContext)
-    return if (removed > 0) "Cleared $removed cached export file(s)" else "Export cache is already clean"
+    return if (removed > 0) {
+        appContext.getString(R.string.status_cache_cleared, removed)
+    } else {
+        appContext.getString(R.string.status_cache_clean)
+    }
 }
 
 private fun runShareApp(appContext: Context): String? {
-    val shareText =
-        "Check out SolarArc — 100% offline sun, moon & golden-hour ephemeris, astrolabe compass, " +
-            "and shadow planner for Android: https://github.com/maansinghsidhu/solar-arc"
+    val shareText = appContext.getString(R.string.share_app_text)
     val ok =
         ShareExportHelper.sharePlainText(
             context = appContext,
-            subject = "SolarArc — Golden Hour & Sun Compass",
+            subject = appContext.getString(R.string.share_app_subject),
             text = shareText,
-            chooserTitle = "Share SolarArc",
+            chooserTitle = appContext.getString(R.string.chooser_share_app),
         )
-    return if (ok) null else "Could not open share sheet"
+    return if (ok) null else appContext.getString(R.string.status_share_failed)
 }
 
-private suspend fun performCloudPush(container: AppContainer, prefs: UserPreferences): String {
+private suspend fun performCloudPush(container: AppContainer, prefs: UserPreferences, appContext: Context): String {
     val payload = container.backupRepository.exportBackupPayload()
     val prefsMap = buildSyncPreferencesMap(prefs)
     val res = container.accountAuthRepository.syncCloudBackup(payload.json, payload.itemCount, prefsMap)
@@ -320,29 +330,29 @@ private suspend fun performCloudPush(container: AppContainer, prefs: UserPrefere
         onSuccess = { syncResult ->
             container.userPreferences.setLastCloudSyncEpochMs(syncResult.syncedAtEpochMs)
             if (syncResult.isPreview) {
-                "Preview sync saved (${syncResult.itemCount} items)"
+                appContext.getString(R.string.status_preview_sync_saved, syncResult.itemCount)
             } else {
-                "Cloud backup synced (${syncResult.itemCount} items)"
+                appContext.getString(R.string.status_cloud_sync_saved, syncResult.itemCount)
             }
         },
-        onFailure = { it.message ?: "Cloud sync failed" },
+        onFailure = { it.message ?: appContext.getString(R.string.status_cloud_sync_failed) },
     )
 }
 
-private suspend fun performCloudRestore(container: AppContainer): String {
+private suspend fun performCloudRestore(container: AppContainer, appContext: Context): String {
     val res = container.accountAuthRepository.restoreCloudBackup()
     return res.fold(
         onSuccess = { json ->
             if (json.isNullOrBlank()) {
-                "No cloud backup found yet for this account"
+                appContext.getString(R.string.status_cloud_no_backup)
             } else {
                 container.backupRepository.importBackupJson(json).fold(
-                    onSuccess = { count -> "Restored $count items from cloud backup" },
-                    onFailure = { "Cloud backup format could not be read" },
+                    onSuccess = { count -> appContext.getString(R.string.status_cloud_restored, count) },
+                    onFailure = { appContext.getString(R.string.status_cloud_bad_format) },
                 )
             }
         },
-        onFailure = { it.message ?: "Could not restore cloud backup" },
+        onFailure = { it.message ?: appContext.getString(R.string.status_cloud_restore_failed) },
     )
 }
 

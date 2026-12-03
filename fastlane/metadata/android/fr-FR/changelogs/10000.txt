@@ -1,0 +1,7 @@
+Sortie initiale v1.0.0 de SolarArc :
+- Éphémérides solaires et lunaires NOAA/Jean Meeus 100 % hors ligne (1900–2100)
+- Courbe solaire 24h, compte à rebours heure dorée/bleue et disque lunaire
+- Boussole astrolabe 2D avec déclinaison géomagnétique WMM2025
+- 574 villes mondiales, repères manuels, widget Glance et raccourcis
+- Suite Pro : superposition AR céleste, simulateur d’ombres/panneaux, export .ICS et alertes
+- Zéro pub, zéro traceur, confidentialité locale totale

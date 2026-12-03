@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سولار آرك</string>
+    <string name="widget_description">عد تنازلي مباشر للساعة الذهبية أو الساعة الزرقاء القادمة مع أوقات الشروق والغروب اليومية.</string>
+    <string name="shortcut_today_short">الساعة الذهبية</string>
+    <string name="shortcut_today_long">الساعة الذهبية اليوم</string>
+    <string name="shortcut_compass_short">بوصلة الشمس</string>
+    <string name="shortcut_compass_long">فتح بوصلة الشمس والقمر</string>
+    <string name="shortcut_tools_short">حاسبة الظل</string>
+    <string name="shortcut_tools_long">حاسبة الظل وميل الألواح</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">اليوم</string>
+    <string name="nav_compass">البوصلة</string>
+    <string name="nav_tools">الأدوات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_select">اختيار</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_back_to_settings">العودة إلى الإعدادات</string>
+    <string name="action_show_password">إظهار كلمة المرور</string>
+    <string name="action_hide_password">إخفاء كلمة المرور</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">لغة النظام الافتراضية</string>
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_change">تغيير</string>
+    <string name="settings_language_dialog_title">اختر اللغة</string>
+
+    <!-- Domain: PhotographicPhase -->
+    <string name="phase_night">الليل</string>
+    <string name="phase_astronomical_twilight">الشفق الفلكي</string>
+    <string name="phase_nautical_twilight">الشفق البحري</string>
+    <string name="phase_blue_hour">الساعة الزرقاء</string>
+    <string name="phase_golden_hour">الساعة الذهبية</string>
+    <string name="phase_daylight">ضوء النهار</string>
+
+    <!-- Domain: SolarEventType -->
+    <string name="event_astronomical_dawn">الفجر الفلكي</string>
+    <string name="event_nautical_dawn">الفجر البحري</string>
+    <string name="event_civil_dawn">الفجر المدني</string>
+    <string name="event_blue_hour_morning">الساعة الزرقاء الصباحية</string>
+    <string name="event_golden_hour_morning">الساعة الذهبية الصباحية</string>
+    <string name="event_sunrise">شروق الشمس</string>
+    <string name="event_golden_hour_morning_end">نهاية الساعة الذهبية</string>
+    <string name="event_solar_noon">الزوال الشمسي</string>
+    <string name="event_golden_hour_evening">الساعة الذهبية المسائية</string>
+    <string name="event_sunset">غروب الشمس</string>
+    <string name="event_blue_hour_evening">الساعة الزرقاء المسائية</string>
+    <string name="event_civil_dusk">الغسق المدني</string>
+    <string name="event_nautical_dusk">الغسق البحري</string>
+    <string name="event_astronomical_dusk">الغسق الفلكي</string>
+    <string name="event_moonrise">شروق القمر</string>
+    <string name="event_moonset">غروب القمر</string>
+    <string name="event_chip_golden_evening">ذهبية مساءً</string>
+    <string name="event_chip_golden_morning">ذهبية صباحاً</string>
+    <string name="event_chip_blue_evening">زرقاء مساءً</string>
+
+    <!-- Domain: LunarPhaseType -->
+    <string name="lunar_new_moon">محاق</string>
+    <string name="lunar_waxing_crescent">هلال متزايد</string>
+    <string name="lunar_first_quarter">تربيع أول</string>
+    <string name="lunar_waxing_gibbous">أحدب متزايد</string>
+    <string name="lunar_full_moon">بدر</string>
+    <string name="lunar_waning_gibbous">أحدب متناقص</string>
+    <string name="lunar_last_quarter">تربيع أخير</string>
+    <string name="lunar_waning_crescent">هلال متناقص</string>
+
+    <!-- Domain: ThemeMode -->
+    <string name="theme_system">النظام</string>
+    <string name="theme_dark">مرصد داكن</string>
+    <string name="theme_light">رق فاتح</string>
+    <string name="theme_chip_system">النظام</string>
+    <string name="theme_chip_dark">المرصد</string>
+    <string name="theme_chip_light">الرق</string>
+
+    <!-- Domain: ProFeature -->
+    <string name="pro_feature_ar_title">مسار الشمس بالواقع المعزز عبر الكاميرا</string>
+    <string name="pro_feature_ar_summary">اسقط أقواس الشمس والقمر بالساعة فوق المشاهد الحقيقية باستخدام CameraX ودمج المستشعرات.</string>
+    <string name="pro_feature_shadow_title">محسّن الظل والألواح الشمسية</string>
+    <string name="pro_feature_shadow_summary">احسب طول الظل واتجاهه بدقة عبر الفصول بالإضافة إلى زاوية الميل المثلى للألواح الشمسية.</string>
+    <string name="pro_feature_alignment_title">مخطط اصطفاف الشمس والقمر</string>
+    <string name="pro_feature_alignment_summary">اكتشف التواريخ الدقيقة التي يصطف فيها الشمس أو القمر مع سمت مستهدف وصدّر أحداث .ICS.</string>
+    <string name="pro_feature_alerts_title">تنبيهات مخصصة للساعة الذهبية وشروق القمر</string>
+    <string name="pro_feature_alerts_summary">جدول تذكيرات دون اتصال بوقت مسبق قابل للتخصيص لكل موقع محفوظ.</string>
+
+    <!-- Domain: Celestial Bodies & Seasons -->
+    <string name="body_sun">الشمس</string>
+    <string name="body_moon">القمر</string>
+    <string name="body_both">كلاهما</string>
+    <string name="season_selected_date">التاريخ المحدد</string>
+    <string name="season_march_equinox">اعتدال مارس</string>
+    <string name="season_june_solstice">انقلاب يونيو</string>
+    <string name="season_december_solstice">انقلاب ديسمبر</string>
+    <string name="panel_facing_south">نحو الجنوب تماماً (180°)</string>
+    <string name="panel_facing_north">نحو الشمال تماماً (0°)</string>
+
+    <!-- Canvas Content Descriptions -->
+    <string name="cd_orbit_chart">مخطط قوس ارتفاع الشمس والقمر خلال 24 ساعة</string>
+    <string name="cd_moon_disk">قرص إضاءة طور القمر</string>
+    <string name="cd_astrolabe_dial">قرص بوصلة الإسطرلاب ثنائي الأبعاد يعرض اتجاهي الشمس والقمر</string>
+    <string name="cd_shadow_diagram">مخطط اتجاه وطول ظل الجسم</string>
+    <string name="cd_ar_overlay">طبقة الواقع المعزز لمسار السماء</string>
+
+    <!-- Today Observatory Screen -->
+    <string name="today_computing_ephemeris">جاري حساب التقويم الفلكي للشمس والقمر...</string>
+    <string name="today_cd_select_location">اختيار الموقع</string>
+    <string name="today_loading">جاري التحميل...</string>
+    <string name="today_cd_prev_day">اليوم السابق</string>
+    <string name="today_cd_next_day">اليوم التالي</string>
+    <string name="today_solar_polar_cycle">الدورة الشمسية القطبية</string>
+    <string name="today_countdown_in">خلال %1$s</string>
+    <string name="today_no_horizon_cross">لا يعبر الأفق</string>
+    <string name="today_cd_time_scrubber">شريط تمرير وقت اليوم</string>
+    <string name="today_live">مباشر</string>
+    <string name="today_jump_to_now">الانتقال للآن</string>
+    <string name="today_metric_sun_azimuth">سمت الشمس</string>
+    <string name="today_metric_sun_altitude">ارتفاع الشمس</string>
+    <string name="today_metric_daylight">طول النهار</string>
+    <string name="today_card_twilights">إضاءة التصوير والشفق</string>
+    <string name="today_lunar_illumination_day">إضاءة %1$d%% · عمر القمر %2$s يوم</string>
+    <string name="today_supermoon_badge">قمر عملاق</string>
+    <string name="today_moon_az_alt">سمت / ارتفاع القمر</string>
+
+    <!-- Location Picker Sheet -->
+    <string name="loc_sheet_title">مواقع المرصد</string>
+    <string name="loc_cd_search">بحث عن المدن</string>
+    <string name="loc_search_placeholder">ابحث في أكثر من 570 مدينة...</string>
+    <string name="loc_btn_gps">GPS الجهاز</string>
+    <string name="loc_btn_custom_pin">دبوس مخصص</string>
+    <string name="loc_section_saved_pins">المواقع المحفوظة (%1$d)</string>
+    <string name="loc_section_world_catalog">دليل مدن العالم</string>
+    <string name="loc_section_matches">النتائج (%1$d)</string>
+    <string name="loc_cd_active">الموقع النشط</string>
+    <string name="loc_cd_delete_pin">حذف الدبوس</string>
+    <string name="loc_badge_pin">تثبيت</string>
+    <string name="loc_dialog_title">إضافة دبوس إحداثيات</string>
+    <string name="loc_field_name">اسم الموقع</string>
+    <string name="loc_field_lat">خط العرض (-90 إلى 90)</string>
+    <string name="loc_field_lon">خط الطول (-180 إلى 180)</string>
+    <string name="loc_error_invalid_coords">أدخل خط عرض (-90..90) وخط طول (-180..180) صحيحين.</string>
+    <string name="loc_default_custom_name">دبوس مخصص</string>
+    <string name="loc_btn_save_pin">حفظ الدبوس</string>
+
+    <!-- Compass & AR Screen -->
+    <string name="compass_mode_dial">إسطرلاب 2D</string>
+    <string name="compass_mode_ar">قوس السماء AR</string>
+    <string name="compass_mode_ar_pro">قوس السماء AR (Pro)</string>
+    <string name="compass_time_scrub">الوقت المحدد: %1$s</string>
+    <string name="compass_cd_time_scrub">تمرير وقت البوصلة</string>
+    <string name="compass_heading_simulated">اتجاه محاكى / يدوي</string>
+    <string name="compass_heading_true">اتجاه الشمال الحقيقي</string>
+    <string name="compass_declination">الانحراف المغناطيسي</string>
+    <string name="compass_sun_summary">الشمس %1$s · %2$s</string>
+    <string name="compass_btn_enable_camera">تفعيل الكاميرا</string>
+    <string name="compass_btn_starfield">السماء النجمية</string>
+    <string name="compass_btn_live_cam">كاميرا مباشرة</string>
+    <string name="compass_badge_camerax">CAMERAX AR مباشر</string>
+    <string name="compass_badge_starfield">محاكي السماء النجمية</string>
+    <string name="compass_manual_azimuth">معايرة السمت اليدوية (%1$d° مغناطيسي)</string>
+    <string name="compass_cd_manual_azimuth">معايرة السمت اليدوية</string>
+    <string name="compass_state_degrees">%1$d درجة</string>
+    <string name="compass_camera_pitch">إمالة الكاميرا (%1$d°)</string>
+    <string name="compass_cd_camera_pitch">إمالة الكاميرا</string>
+    <string name="compass_ar_lock_title">طبقة قوس السماء المباشرة بالواقع المعزز</string>
+    <string name="compass_ar_lock_summary">اعرض مسارات الشمس بالساعة ومنحنيات الشفق وموقع القمر فوق المباني أو التضاريس الحقيقية.</string>
+    <string name="compass_btn_enable_pro">تفعيل معاينة Pro مجاناً</string>
+
+    <!-- Tools Studio Screen -->
+    <string name="tools_subtab_shadow">الظل والميل</string>
+    <string name="tools_subtab_alignment">الاصطفاف</string>
+    <string name="tools_subtab_alerts">التنبيهات</string>
+    <string name="tools_section_saved_plans">خطط التصوير المحفوظة</string>
+    <string name="tools_cd_export_ics">تصدير .ICS</string>
+    <string name="tools_cd_delete_plan">حذف الخطة</string>
+    <string name="tools_btn_unlock_pro">فتح معاينة Pro</string>
+    <string name="tools_shadow_title">محاكي ظل الأجسام</string>
+    <string name="tools_shadow_height_meters">ارتفاع الجسم (متر)</string>
+    <string name="tools_shadow_height_feet">ارتفاع الجسم (قدم)</string>
+    <string name="tools_shadow_height_error">أدخل ارتفاعاً موجباً (مثل 2.0)</string>
+    <string name="tools_shadow_eval_time">وقت التقييم: %1$s</string>
+    <string name="tools_cd_shadow_time">وقت تقييم الظل</string>
+    <string name="tools_metric_shadow_length">طول الظل</string>
+    <string name="tools_metric_shadow_bearing">اتجاه الظل</string>
+    <string name="tools_pro_preview_placeholder">معاينة Pro</string>
+    <string name="tools_panel_title">محسّن ميل الألواح الشمسية</string>
+    <string name="tools_panel_facing">الاتجاه الموصى به</string>
+    <string name="tools_panel_annual_tilt">الميل السنوي الثابت</string>
+    <string name="tools_panel_today_tilt">ميل الظهر اليوم</string>
+    <string name="tools_panel_summer_winter">الصيف / الشتاء</string>
+    <string name="tools_panel_clear_sky_yield">تقدير إنتاج السماء الصافية</string>
+    <string name="tools_panel_yield_unit">%1$s kWh/m²</string>
+    <string name="tools_seasonal_title">مقارنة ظل الظهر الموسمية</string>
+    <string name="tools_alignment_title">مخطط اصطفاف الشمس والقمر</string>
+    <string name="tools_alignment_shoot_name">اسم جلسة التصوير</string>
+    <string name="tools_alignment_target_az">السمت المستهدف (0–359°)</string>
+    <string name="tools_alignment_target_az_error">أدخل زاوية اتجاه بين 0 و 359.9°</string>
+    <string name="tools_preset_east">شرق 90°</string>
+    <string name="tools_preset_west">غرب 270°</string>
+    <string name="tools_preset_nyc">نيويورك 299°</string>
+    <string name="tools_btn_find_save">بحث وحفظ</string>
+    <string name="tools_btn_ics">.ICS</string>
+    <string name="tools_alerts_title">تنبيهات الساعة الذهبية وشروق القمر</string>
+    <string name="tools_alert_lead_chip">قبل %1$d د</string>
+    <string name="tools_alert_schedule_btn">جدولة قاعدة لـ %1$s</string>
+    <string name="tools_alert_default_loc">الموقع</string>
+    <string name="tools_alert_rule_title">%1$s (قبل %2$d د)</string>
+    <string name="tools_alert_rule_next">%1$s · التالي: %2$s</string>
+    <string name="tools_cd_delete_alert">حذف التنبيه</string>
+    <string name="tools_alert_permission_required">إذن الإشعارات مطلوب لجدولة التنبيهات.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_foss_vault_title">خزينة المرصد دون اتصال</string>
+    <string name="settings_foss_vault_body" formatted="false">إصدار FOSS يعمل 100% دون إنترنت. صفر طلبات شبكة، صفر متتبعات. انسخ مواقعك وخططك وقواعد التنبيه احتياطياً محلياً في أي وقت.</string>
+    <string name="settings_btn_local_backup">نسخ محلي</string>
+    <string name="settings_btn_restore_file">استعادة ملف</string>
+    <string name="settings_account_sync_title">الحساب والمزامنة السحابية</string>
+    <string name="settings_account_sync_body">النسخ السحابي الاختياري يحفظ إحداثياتك وخططك وتفضيلاتك بأمان عبر الأجهزة. الأدوات الأساسية تعمل دائماً دون اتصال.</string>
+    <string name="settings_btn_sign_in_create">تسجيل الدخول / إنشاء حساب</string>
+    <string name="settings_btn_sync_now">مزامنة الآن</string>
+    <string name="settings_btn_syncing">جاري المزامنة...</string>
+    <string name="settings_btn_restore_cloud">استعادة السحابة</string>
+    <string name="settings_btn_logout">تسجيل الخروج</string>
+    <string name="settings_btn_delete_account">حذف الحساب</string>
+    <string name="settings_last_synced">آخر مزامنة: %1$s</string>
+    <string name="settings_not_synced">لم تتم المزامنة بعد — اضغط مزامنة الآن</string>
+    <string name="plan_badge_pro_active">PRO نشط</string>
+    <string name="plan_badge_pro_preview">معاينة PRO نشطة</string>
+    <string name="plan_badge_free_tier">المستوى المجاني</string>
+    <string name="plan_badge_free_plan">الخطة المجانية</string>
+    <string name="plan_name_pro">SolarArc Pro</string>
+    <string name="plan_name_free">SolarArc المجاني</string>
+    <string name="settings_plan_pro_summary">تم فتح قوس السماء AR المباشر، ومحسّن الظل وميل الألواح، ومخطط الاصطفاف، والتنبيهات المخصصة.</string>
+    <string name="settings_plan_free_summary">قارن بين الميزات المجانية وPro، أو اعرض الخطط أو استعد المشتريات.</string>
+    <string name="settings_btn_manage_plan_pricing">إدارة الخطة والأسعار</string>
+    <string name="settings_theme_units_title">مظهر المرصد والوحدات</string>
+    <string name="settings_dynamic_color_title">ألوان Material You الديناميكية</string>
+    <string name="settings_dynamic_color_sub">مزج ألوان خلفية النظام بدلاً من ذهب المرصد</string>
+    <string name="settings_metric_title">الوحدات المترية (متر / كم)</string>
+    <string name="settings_metric_sub">التبديل بين المتر المتري والقدم الإمبراطوري</string>
+    <string name="settings_clock24_title">الساعة الفلكية 24 ساعة</string>
+    <string name="settings_clock24_sub">عرض أوقات التقويم الفلكي بصيغة جدولية 24 ساعة</string>
+    <string name="settings_haptics_title">اهتزاز التمرير اللمسي</string>
+    <string name="settings_haptics_sub">نبضات لمسية خفيفة كل 15 دقيقة أثناء تمرير قوس الشمس</string>
+    <string name="settings_calibration_title">معايرة البوصلة والواقع المعزز</string>
+    <string name="settings_sim_compass_title">وضع البوصلة المحاكاة</string>
+    <string name="settings_sim_compass_sub">استخدم شريط السمت اليدوي بدلاً من مستشعر المغناطيسية</string>
+    <string name="settings_auto_decl_title">انحراف WMM2025 التلقائي</string>
+    <string name="settings_auto_decl_sub">تصحيح الاتجاه المغناطيسي إلى الشمال الحقيقي دون اتصال</string>
+    <string name="settings_manual_decl_label">إزاحة الانحراف اليدوية: %1$s°</string>
+    <string name="settings_ar_fov_label">مجال رؤية كاميرا AR: %1$d°</string>
+    <string name="settings_data_privacy_title">البيانات والخصوصية</string>
+    <string name="settings_btn_daily_csv">CSV يومي</string>
+    <string name="settings_btn_json_backup">نسخ JSON</string>
+    <string name="settings_btn_restore_json">استعادة JSON</string>
+    <string name="settings_btn_clear_cache">مسح التخزين المؤقت</string>
+    <string name="settings_btn_privacy">سياسة الخصوصية</string>
+    <string name="settings_btn_terms">شروط الخدمة</string>
+    <string name="settings_about_title">حول SolarArc</string>
+    <string name="settings_btn_rate">تقييم</string>
+    <string name="settings_btn_share">مشاركة</string>
+    <string name="settings_btn_feedback">ملاحظات</string>
+    <string name="settings_btn_licenses">التراخيص</string>
+    <string name="settings_dev_preview_title">معاينة المطور والمستوى</string>
+    <string name="settings_cd_collapse_preview">طي عناصر تحكم المعاينة</string>
+    <string name="settings_cd_expand_preview">توسيع عناصر تحكم المعاينة</string>
+    <string name="settings_dev_preview_switch">وضع المعاينة (مجاني &lt;-&gt; Pro)</string>
+    <string name="distribution_channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="distribution_channel_play">Google Play</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_monthly_title">شهري</string>
+    <string name="sub_monthly_price">$3.99 / شهر</string>
+    <string name="sub_monthly_sub">اشتراك شهري مرن</string>
+    <string name="sub_yearly_title">سنوي</string>
+    <string name="sub_yearly_price">$24.99 / سنة</string>
+    <string name="sub_yearly_sub">جميع أدوات Pro + مزامنة سحابية</string>
+    <string name="sub_yearly_badge" formatted="false">وفّر 48%</string>
+    <string name="sub_lifetime_title">مدى الحياة</string>
+    <string name="sub_lifetime_price">$49.99 مرة واحدة</string>
+    <string name="sub_lifetime_sub">ادفع مرة واحدة وامتلكه للأبد</string>
+    <string name="sub_topbar_title">خطة SolarArc وأدوات Pro</string>
+    <string name="sub_status_pro_body">جميع الأدوات الميدانية مفتوحة: قوس السماء CameraX AR المباشر، ومحسّن الظل وميل الألواح، ومخطط الاصطفاف مع تصدير .ICS، والتنبيهات المخصصة.</string>
+    <string name="sub_status_free_body">التقويم الفلكي الأساسي دون اتصال، وشريط الساعة الذهبية والزرقاء، وبوصلة الإسطرلاب 2D، وودجة Glance مجانية للأبد. قم بالترقية لأدوات Pro.</string>
+    <string name="sub_choose_plan">اختر خطتك</string>
+    <string name="sub_comparison_title">المجاني مقابل SolarArc Pro</string>
+    <string name="sub_comparison_free_header" formatted="false">مشمول مجاناً (100% دون اتصال)</string>
+    <string name="sub_free_feat_1">حسابات الشمس والقمر NOAA / Jean Meeus (1900–2100)</string>
+    <string name="sub_free_feat_2">مخطط الساعة الذهبية والزرقاء والشفق مع استجابة لمسية</string>
+    <string name="sub_free_feat_3">قرص بوصلة الإسطرلاب 2D + انحراف WMM2025 المغناطيسي</string>
+    <string name="sub_free_feat_4">574+ مدينة عالمية، ودبابيس إحداثيات مخصصة وودجة Glance</string>
+    <string name="sub_comparison_pro_header">متاح في SOLARARC PRO</string>
+    <string name="sub_pro_feat_row">%1$s — %2$s</string>
+    <string name="sub_preview_foss_note">تتضمن الإصدارات مفتوحة المصدر معاينة محلية لميزات Pro مجاناً.</string>
+    <string name="sub_preview_play_note">فوترة Google Play في وضع المعاينة قبل الإطلاق — جرّب أدوات %1$s Pro مجاناً الآن.</string>
+    <string name="sub_cta_switch_free">التبديل إلى الخطة المجانية</string>
+    <string name="sub_cta_upgrade">ترقية (%1$s)</string>
+    <string name="sub_cta_try_preview">تجربة معاينة Pro مجاناً</string>
+    <string name="sub_btn_restore">استعادة</string>
+    <string name="sub_btn_manage_plan">إدارة الخطة</string>
+
+    <!-- Account & Cache Dialogs -->
+    <string name="dialog_logout_title">تسجيل الخروج من المزامنة السحابية؟</string>
+    <string name="dialog_logout_body">تبقى مواقعك المحفوظة وخطط الاصطفاف وقواعد التنبيه آمنة على هذا الجهاز. ستتوقف المزامنة السحابية حتى تسجل الدخول مرة أخرى.</string>
+    <string name="dialog_delete_step1_title">حذف الحساب السحابي؟</string>
+    <string name="dialog_delete_step1_body">يؤدي حذف حسابك إلى إزالة ملف تسجيل الدخول في SolarArc وجميع النسخ السحابية المتزامنة نهائياً من خوادمنا. تظل البيانات المحلية دون اتصال ما لم تحذف التطبيق.</string>
+    <string name="dialog_delete_step2_title">تأكيد الحذف النهائي</string>
+    <string name="dialog_delete_step2_body">لا يمكن التراجع عن هذا الإجراء. سيتم مسح جميع النسخ السحابية والتفضيلات المرتبطة بحسابك نهائياً قبل حذف تسجيل دخولك.</string>
+    <string name="dialog_delete_deleting">جاري الحذف...</string>
+    <string name="dialog_delete_permanently">حذف نهائي</string>
+    <string name="dialog_delete_keep">الاحتفاظ بالحساب</string>
+    <string name="dialog_reauth_title">تأكيد الهوية للحذف</string>
+    <string name="dialog_reauth_default_target">الحساب الحالي</string>
+    <string name="dialog_reauth_body">لأمانك، يرجى إعادة المصادقة (%1$s) قبل مسح بياناتك السحابية وحسابك نهائياً.</string>
+    <string name="dialog_reauth_current_password">كلمة المرور الحالية</string>
+    <string name="dialog_reauth_verify_delete">تحقق واحذف</string>
+    <string name="dialog_reauth_continue_google">المتابعة عبر Google</string>
+    <string name="dialog_clear_cache_title">مسح ذاكرة التصدير المؤقتة؟</string>
+    <string name="dialog_clear_cache_body">يزيل ملفات CSV وICS وJSON المؤقتة المعدة للمشاركة. لن تتأثر مواقعك المحفوظة وخططك وتنبيهاتك.</string>
+
+    <!-- Legal Documents -->
+    <string name="legal_privacy_title">سياسة الخصوصية</string>
+    <string name="legal_terms_title">شروط الخدمة</string>
+    <string name="legal_licenses_title">تراخيص المصادر المفتوحة</string>
+    <string name="legal_privacy_h1">تقويم فلكي دون اتصال أولاً</string>
+    <string name="legal_privacy_b1" formatted="false">تعمل جميع حسابات الشمس والقمر والشفق والظل والاصطفاف والانحراف المغناطيسي WMM2025 محلياً بنسبة 100% على جهازك. لا يحتوي SolarArc على أي إعلانات أو متتبعات خارجية.</string>
+    <string name="legal_privacy_h2">مستشعرات الجهاز والأذونات</string>
+    <string name="legal_privacy_b2">يُستخدم الموقع (اختياري) على الجهاز فقط لتثبيت إحداثياتك الحالية. وتعمل الكاميرا (اختياري، Pro) لمعاينة الواقع المعزز محلياً دون تسجيل أو رفع أي صور.</string>
+    <string name="legal_privacy_h3_foss">عزل إصدار FOSS</string>
+    <string name="legal_privacy_b3_foss">لا يطلب إصدار FOSS أي إذن INTERNET ولا يحتوي على حزم Firebase أو خدمات Google Play. تبقى التصديرات ونسخ JSON تحت سيطرتك الكاملة.</string>
+    <string name="legal_privacy_h3_play">المزامنة السحابية الاختيارية وحذف الحساب</string>
+    <string name="legal_privacy_b3_play">تسجيل الدخول عبر Google أو البريد الإلكتروني اختياري تماماً. عند تسجيل الدخول، تُزامَن فقط المواقع المحفوظة والخطط والتنبيهات والتفضيلات إلى قاعدة بيانات SolarArc المعزولة. يمكنك تصدير بياناتك أو حذف حسابك نهائياً من الإعدادات -&gt; الحساب -&gt; حذف الحساب.</string>
+    <string name="legal_terms_h1">ترخيص المصدر المفتوح</string>
+    <string name="legal_terms_b1">يُوزع SolarArc بموجب ترخيص Apache الإصدار 2.0. تُقدم خوارزميات التقويم الفلكي للتصوير والتخطيط الخارجي والمرجع التعليمي.</string>
+    <string name="legal_terms_h2">إخلاء مسؤولية فلكي وملاحي</string>
+    <string name="legal_terms_b2">تعتمد اتجاهات البوصلة على معايرة مقياس المغناطيسية في الجهاز والتداخل المغناطيسي المحلي. تحقق دائماً من التضاريس والطقس وشروط السلامة ميدانياً.</string>
+    <string name="legal_terms_h3">الاشتراكات والمشتريات الاختيارية</string>
+    <string name="legal_terms_b3">تبقى الحسابات الفلكية الأساسية والبوصلة ثنائية الأبعاد والودجة مجانية دون إعلانات. يمكن إدارة ترقيات Pro الاختيارية على Google Play أو إلغاؤها في أي وقت عبر اشتراكات Google Play.</string>
+    <string name="legal_licenses_h1">النماذج الفلكية والمغناطيسية</string>
+    <string name="legal_licenses_b1">خوارزميات جان ميوس الفلكية / معادلات NOAA الشمسية (1900–2100) ومعاملات التوافقيات الكروية للنموذج المغناطيسي العالمي (WMM2025) من NOAA/NCEI.</string>
+    <string name="legal_licenses_h2">مكتبات Android وKotlin</string>
+    <string name="legal_licenses_b2">Jetpack Compose وMaterial 3 وRoom وDataStore وGlance AppWidgets وWorkManager وCameraX وKotlinx Coroutines &amp; Serialization (ترخيص Apache 2.0).</string>
+    <string name="legal_licenses_h3">الخطوط</string>
+    <string name="legal_licenses_b3">Space Grotesk وIBM Plex Sans وJetBrains Mono (ترخيص SIL Open Font License 1.1).</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_title">مزامنة المرصد السحابية</string>
+    <string name="auth_hero_create">إنشاء حساب مرصد</string>
+    <string name="auth_hero_sync">مزامنة مرصدك</string>
+    <string name="auth_hero_subtitle" formatted="false">انسخ مواقعك المحفوظة وخطط التصوير والتنبيهات المخصصة احتياطياً. تعمل أدوات الشمس والقمر الأساسية دائماً دون اتصال بنسبة 100%.</string>
+    <string name="auth_preview_notice">وضع المعاينة المحلية: تعمل بيانات الاعتماد السحابية محلياً على الجهاز في هذا الإصدار.</string>
+    <string name="auth_btn_google">المتابعة عبر Google</string>
+    <string name="auth_btn_offline">المتابعة دون اتصال (دون حساب)</string>
+    <string name="auth_or_email">أو المتابعة بالبريد الإلكتروني</string>
+    <string name="auth_tab_signin">تسجيل الدخول</string>
+    <string name="auth_tab_signup">إنشاء حساب</string>
+    <string name="auth_field_display_name">اسم العرض (اختياري)</string>
+    <string name="auth_btn_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="auth_btn_signin_email">الدخول بالبريد الإلكتروني</string>
+    <string name="auth_field_email">البريد الإلكتروني</string>
+    <string name="auth_error_email">أدخل عنوان بريد إلكتروني صحيحاً</string>
+    <string name="auth_field_password">كلمة المرور</string>
+    <string name="auth_error_password">مطلوب 6 أحرف على الأقل</string>
+    <string name="auth_reset_title">إعادة تعيين كلمة المرور</string>
+    <string name="auth_reset_body">أدخل البريد الإلكتروني لحساب SolarArc لتلقي رابط إعادة تعيين كلمة المرور.</string>
+    <string name="auth_reset_btn_send">إرسال الرابط</string>
+
+    <!-- Widget & Alerts -->
+    <string name="widget_solar_transit">العبور الشمسي</string>
+    <string name="widget_polar_window">نافذة قطبية</string>
+    <string name="widget_countdown_hm">خلال %1$dس %2$dد</string>
+    <string name="widget_countdown_m">خلال %1$dد</string>
+    <string name="widget_rise">شروق %1$s</string>
+    <string name="widget_set">غروب %1$s</string>
+    <string name="alert_default_location">الموقع المحفوظ</string>
+    <string name="alert_default_event">الساعة الذهبية</string>
+    <string name="alert_body_lead">يبدأ %1$s في %2$s خلال %3$d دقيقة.</string>
+    <string name="alert_body_now">يحدث %1$s الآن في %2$s.</string>
+    <string name="alert_notif_title">سولار آرك · %1$s</string>
+    <string name="alert_channel_name">تنبيهات الساعة الذهبية والقمر</string>
+    <string name="alert_channel_desc">تذكيرات دون اتصال محسوبة من إحداثياتك المحفوظة.</string>
+
+    <!-- ViewModel Status & Errors -->
+    <string name="status_active_location_set">تم تعيين الموقع النشط إلى %1$s</string>
+    <string name="status_pinned_custom">تم تثبيت الإحداثيات المخصصة</string>
+    <string name="status_location_perm_denied">تم رفض إذن الموقع. ابحث في 570+ مدينة أو أضف دبوس إحداثيات مخصصاً.</string>
+    <string name="status_no_gps_fix">لا تتوفر إشارة GPS مخزنة بعد. جرّب في الخارج أو اختر مدينة.</string>
+    <string name="gps_default_nearest_name">موقع GPS</string>
+    <string name="gps_location_name_fmt">GPS (%1$s)</string>
+    <string name="status_gps_updated">تم تحديث الإحداثيات من GPS الجهاز</string>
+    <string name="tools_default_alignment_title">اصطفاف الأفق</string>
+    <string name="tools_default_ics_title">اصطفاف SolarArc</string>
+    <string name="status_saved_shoot_plan">تم حفظ خطة التصوير (وُجدت %1$d نافذة)</string>
+    <string name="status_pro_required_plans">يتطلب حفظ خطط التصوير SolarArc Pro</string>
+    <string name="status_found_alignments">تم العثور على %1$d نافذة اصطفاف خلال 180 يوماً</string>
+    <string name="status_ics_search_first">نفّذ بحث اصطفاف أولاً قبل تصدير .ICS</string>
+    <string name="chooser_export_ics">تصدير جدول التصوير .ICS</string>
+    <string name="status_ics_opened">تم فتح نافذة مشاركة تقويم .ICS</string>
+    <string name="status_ics_prepared">تم تجهيز تصدير تقويم .ICS</string>
+    <string name="status_alert_scheduled">تمت جدولة تنبيه %1$s (قبل %2$d د)</string>
+    <string name="status_pro_required_alerts">التنبيهات المخصصة تتطلب SolarArc Pro</string>
+    <string name="status_pro_unlocked">تم فتح SolarArc Pro</string>
+    <string name="status_pro_unlocked_all">تم فتح SolarArc Pro — جميع الأدوات نشطة</string>
+    <string name="status_switched_free">تم التبديل إلى المستوى المجاني</string>
+    <string name="status_pro_restored">تمت استعادة صلاحية SolarArc Pro</string>
+    <string name="status_no_active_purchases">لم يتم العثور على مشتريات SolarArc Pro نشطة لحساب Google Play هذا</string>
+    <string name="status_no_prior_purchases">لم يتم العثور على مشتريات سابقة. جرّب معاينة Pro أدناه.</string>
+    <string name="status_imported_items">تم استيراد %1$d عنصر محفوظ</string>
+    <string name="status_invalid_backup_json">تنسيق نسخة JSON الاحتياطية غير صالح</string>
+    <string name="status_signed_out">تم تسجيل الخروج. تبقى مواقعك وخططك المحلية آمنة على هذا الجهاز.</string>
+    <string name="status_account_deleted">تم حذف الحساب والبيانات السحابية. العودة إلى وضع عدم الاتصال.</string>
+    <string name="status_select_location_first">اختر موقعاً نشطاً أولاً</string>
+    <string name="chooser_export_csv">تصدير تقويم الشمس CSV</string>
+    <string name="status_csv_exported">تم تصدير CSV اليومي لـ %1$s</string>
+    <string name="status_csv_failed">تعذر فتح نافذة المشاركة لتصدير CSV</string>
+    <string name="chooser_export_json">تصدير نسخة JSON من SolarArc</string>
+    <string name="status_json_exported">تم تصدير نسخة JSON الاحتياطية لـ SolarArc</string>
+    <string name="status_json_failed">تعذر فتح نافذة المشاركة لنسخة JSON</string>
+    <string name="status_cache_cleared">تم مسح %1$d ملف تصدير مؤقت</string>
+    <string name="status_cache_clean">ذاكرة التصدير المؤقتة نظيفة بالفعل</string>
+    <string name="share_app_subject">SolarArc — الساعة الذهبية وبوصلة الشمس</string>
+    <string name="share_app_text" formatted="false">جرّب SolarArc — تقويم فلكي 100% دون اتصال للشمس والقمر والساعة الذهبية وبوصلة إسطرلاب وحاسبة ظل لنظام أندرويد: https://github.com/maansinghsidhu/solar-arc</string>
+    <string name="chooser_share_app">مشاركة SolarArc</string>
+    <string name="status_share_failed">تعذر فتح نافذة المشاركة</string>
+    <string name="status_preview_sync_saved">تم حفظ مزامنة المعاينة (%1$d عنصر)</string>
+    <string name="status_cloud_sync_saved">تمت مزامنة النسخة السحابية (%1$d عنصر)</string>
+    <string name="status_cloud_sync_failed">فشلت المزامنة السحابية</string>
+    <string name="status_cloud_no_backup">لا توجد نسخة سحابية لهذا الحساب بعد</string>
+    <string name="status_cloud_restored">تمت استعادة %1$d عنصر من النسخة السحابية</string>
+    <string name="status_cloud_bad_format">تعذر قراءة تنسيق النسخة السحابية</string>
+    <string name="status_cloud_restore_failed">تعذرت استعادة النسخة السحابية</string>
+    <string name="status_signed_in_as">تم تسجيل الدخول باسم %1$s</string>
+    <string name="error_google_signin">تعذر إكمال تسجيل الدخول عبر Google.</string>
+    <string name="error_email_signin">تعذر تسجيل الدخول.</string>
+    <string name="status_welcome_user">مرحباً بك في SolarArc، %1$s</string>
+    <string name="error_email_signup">تعذر إنشاء الحساب.</string>
+    <string name="status_password_reset_sent">تم إرسال رابط إعادة التعيين إلى %1$s</string>
+    <string name="error_password_reset">تعذر إرسال بريد إعادة تعيين كلمة المرور.</string>
+</resources>

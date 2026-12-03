@@ -26,10 +26,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.R
 import io.appfactory.solararc.platform.AuthMethod
 import io.appfactory.solararc.platform.DeleteAccountResult
 
@@ -37,25 +39,22 @@ import io.appfactory.solararc.platform.DeleteAccountResult
 fun LogoutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Log Out of Cloud Sync?") },
+        title = { Text(stringResource(R.string.dialog_logout_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    "Your saved locations, alignment plans, and alert rules stay safe on this device. " +
-                        "Cloud backup sync will pause until you sign in again.",
-                )
+                Text(stringResource(R.string.dialog_logout_body))
             }
         },
         confirmButton = {
             Button(onClick = onConfirm, modifier = Modifier.testTag("btn_confirm_logout")) {
-                Text("Log Out")
+                Text(stringResource(R.string.settings_btn_logout))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -100,17 +99,13 @@ fun DeleteAccountFlowDialog(
 private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Cloud Account?") },
+        title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    "Deleting your account permanently removes your SolarArc sign-in profile and all " +
-                        "synced cloud backups from our servers. Local on-device data remains offline unless " +
-                        "you uninstall the app.",
-                )
+                Text(stringResource(R.string.dialog_delete_step1_body))
             }
         },
         confirmButton = {
@@ -123,11 +118,11 @@ private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
                 ),
                 modifier = Modifier.testTag("btn_delete_step_one_continue"),
             ) {
-                Text("Continue")
+                Text(stringResource(R.string.action_continue))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -136,16 +131,13 @@ private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
 private fun DeleteStepTwoDialog(errorMessage: String?, isBusy: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Confirm Permanent Deletion") },
+        title = { Text(stringResource(R.string.dialog_delete_step2_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    "This action cannot be undone. All cloud-synced backups and preferences under your " +
-                        "account will be permanently erased before your login is deleted.",
-                )
+                Text(stringResource(R.string.dialog_delete_step2_body))
                 errorMessage?.let { err ->
                     Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -162,11 +154,15 @@ private fun DeleteStepTwoDialog(errorMessage: String?, isBusy: Boolean, onConfir
                 ),
                 modifier = Modifier.testTag("btn_delete_step_two_confirm"),
             ) {
-                Text(if (isBusy) "Deleting..." else "Delete Permanently")
+                Text(
+                    stringResource(
+                        if (isBusy) R.string.dialog_delete_deleting else R.string.dialog_delete_permanently,
+                    ),
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Keep Account") }
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.dialog_delete_keep)) }
         },
     )
 }
@@ -186,28 +182,33 @@ private fun ReauthDeleteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Verify Identity to Delete") },
+        title = { Text(stringResource(R.string.dialog_reauth_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val displayTarget = pendingReauth.email.ifBlank { "current account" }
-                Text(
-                    "For your security, please re-authenticate ($displayTarget) " +
-                        "before your cloud data and account are permanently erased.",
-                )
+                val displayTarget =
+                    pendingReauth.email.ifBlank { stringResource(R.string.dialog_reauth_default_target) }
+                Text(stringResource(R.string.dialog_reauth_body, displayTarget))
                 if (isEmail) {
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Current Password") },
+                        label = { Text(stringResource(R.string.dialog_reauth_current_password)) },
                         trailingIcon = {
                             IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
                                     imageVector =
                                     if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = if (showPassword) "Hide password" else "Show password",
+                                    contentDescription =
+                                    stringResource(
+                                        if (showPassword) {
+                                            R.string.action_hide_password
+                                        } else {
+                                            R.string.action_show_password
+                                        },
+                                    ),
                                 )
                             }
                         },
@@ -236,11 +237,15 @@ private fun ReauthDeleteDialog(
                 ),
                 modifier = Modifier.testTag("btn_confirm_reauth_delete"),
             ) {
-                Text(if (isEmail) "Verify & Delete" else "Continue with Google")
+                Text(
+                    stringResource(
+                        if (isEmail) R.string.dialog_reauth_verify_delete else R.string.dialog_reauth_continue_google,
+                    ),
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Cancel") }
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -249,20 +254,15 @@ private fun ReauthDeleteDialog(
 fun ClearCacheConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Clear Export Cache?") },
-        text = {
-            Text(
-                "Removes temporary CSV, ICS, and JSON files prepared for sharing. Your saved locations, " +
-                    "shoot plans, and alerts are not affected.",
-            )
-        },
+        title = { Text(stringResource(R.string.dialog_clear_cache_title)) },
+        text = { Text(stringResource(R.string.dialog_clear_cache_body)) },
         confirmButton = {
             Button(onClick = onConfirm, modifier = Modifier.testTag("btn_confirm_clear_cache")) {
-                Text("Clear Cache")
+                Text(stringResource(R.string.settings_btn_clear_cache))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

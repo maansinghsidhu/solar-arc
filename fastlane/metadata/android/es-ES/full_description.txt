@@ -1,0 +1,23 @@
+SolarArc es una calculadora de hora dorada, brújula de trayectoria solar y herramienta de efemérides lunares 100 % sin conexión para fotógrafos, senderistas y planificadores solares, sin anuncios ni registro obligatorio.
+
+Tanto si buscas luz dorada en un puerto de montaña remoto como si planificas una sesión de hora azul en la ciudad, SolarArc calcula trayectorias solares y lunares precisas para cualquier fecha entre 1900 y 2100 directamente en tu dispositivo usando los algoritmos de Jean Meeus y la NOAA.
+
+NIVEL GRATUITO (100 % Sin Conexión, Cero Anuncios, Sin Muro de Registro)
+• Calculadora de Hora Dorada Offline: Horarios exactos de hora dorada matutina y vespertina, hora azul, amanecer, atardecer, mediodía solar y crepúsculos civil, náutico y astronómico.
+• Brújula de Trayectoria Solar para Android: Brújula astrolabio 2D interactiva con acimut y elevación del sol y la luna en tiempo real, rumbos de salida/puesta y declinación geomagnética WMM2025.
+• Arco de Tiempo Interactivo: Desliza suavemente por las 24 horas en un gráfico orbital con vibración háptica cada 15 minutos.
+• Fases Lunares y Efemérides Offline: Geometría de disco lunar iluminado, porcentaje de iluminación, edad lunar, alertas de superluna y predicciones de salida y puesta de la luna.
+• Más de 570 Ciudades Mundiales + Pines Personalizados: Base de datos offline con más de 570 ciudades y lugares icónicos, además de pines por coordenadas manuales y GPS opcional.
+• Widget Glance y Accesos Directos: Cuenta regresiva en vivo hasta la próxima Hora Dorada o Hora Azul desde tu pantalla de inicio.
+• Exportación Abierta de Datos: Exporta curvas diarias en CSV y copias completas en JSON cuando quieras.
+
+SOLARARC PRO (Suite Avanzada de Fotografía y Planificación)
+• Superposición AR CameraX en Vivo: Proyecta el arco solar por hora, la luna y los marcadores cardinales sobre la cámara en vivo o el cielo estelar simulado.
+• Calculadora de Sombras y Ángulo Solar: Introduce la altura de cualquier objeto para simular la longitud y rumbo exactos de su sombra, comparar solsticios/equinoccios y optimizar la inclinación de paneles solares.
+• Planificador de Alineación Sol/Luna + Exportación .ICS: Encuentra fechas exactas en las que el sol o la luna se alinean con un acimut objetivo y exporta tus ventanas de disparo como archivos de calendario .ICS.
+• Alertas Personalizadas de Hora Dorada y Luna: Programa recordatorios offline con antelación configurable por ubicación mediante WorkManager.
+
+PRIVACIDAD Y EDICIONES
+• Cero anuncios, cero rastreadores y cero registro obligatorio.
+• La edición FOSS solicita cero permiso INTERNET y funciona completamente sin conexión.
+• La edición Google Play admite inicio de sesión opcional con Google o Correo/Contraseña para copia cifrada en Firestore, con eliminación completa de cuenta desde Ajustes.
