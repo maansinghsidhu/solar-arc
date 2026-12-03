@@ -796,6 +796,7 @@ private fun AboutAndGrowthCard(
 
 @Composable
 private fun DeveloperPreviewCard(state: SettingsUiState, onTogglePro: (Boolean) -> Unit) {
+    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
     var expanded by rememberSaveable { mutableStateOf(false) }
     val isPro = state.tier == AppTier.PRO
 
