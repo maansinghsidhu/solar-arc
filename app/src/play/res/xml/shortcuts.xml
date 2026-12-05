@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="golden_hour_today"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_sun"
+        android:shortcutShortLabel="@string/shortcut_today_short"
+        android:shortcutLongLabel="@string/shortcut_today_long">
+        <intent
+            android:action="io.appfactory.solararc.action.OPEN_TODAY"
+            android:targetClass="io.appfactory.solararc.MainActivity"
+            android:targetPackage="com.solararc" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="sun_compass"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_compass"
+        android:shortcutShortLabel="@string/shortcut_compass_short"
+        android:shortcutLongLabel="@string/shortcut_compass_long">
+        <intent
+            android:action="io.appfactory.solararc.action.OPEN_COMPASS"
+            android:targetClass="io.appfactory.solararc.MainActivity"
+            android:targetPackage="com.solararc" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="shadow_calc"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_shadow"
+        android:shortcutShortLabel="@string/shortcut_tools_short"
+        android:shortcutLongLabel="@string/shortcut_tools_long">
+        <intent
+            android:action="io.appfactory.solararc.action.OPEN_TOOLS"
+            android:targetClass="io.appfactory.solararc.MainActivity"
+            android:targetPackage="com.solararc" />
+    </shortcut>
+</shortcuts>
