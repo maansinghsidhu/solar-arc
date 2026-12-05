@@ -439,4 +439,10 @@
     <string name="error_email_signup">Hesap oluşturulamadı.</string>
     <string name="status_password_reset_sent">%1$s adresine sıfırlama bağlantısı gönderildi</string>
     <string name="error_password_reset">Şifre sıfırlama e-postası gönderilemedi.</string>
+    <string name="legal_btn_privacy_web">Çevrimiçi Gizlilik Politikasını Görüntüle</string>
+    <string name="dialog_delete_web_link">Çevrimiçi Hesap Silme Rehberi</string>
+    <string name="status_open_url_failed">Bağlantı açılamadı. Ziyaret edin: %1$s</string>
+    <string name="status_backup_empty">Seçilen yedekleme dosyası boş</string>
+    <string name="status_backup_too_large">Yedekleme dosyası 2 MB sınırını aşıyor</string>
+    <string name="status_backup_read_failed">Seçilen yedekleme dosyası okunamadı</string>
 </resources>

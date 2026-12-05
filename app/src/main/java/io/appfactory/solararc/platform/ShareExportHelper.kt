@@ -2,33 +2,34 @@ package io.appfactory.solararc.platform
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import java.io.File
 
 object ShareExportHelper {
-    fun shareTextFile(
-        context: Context,
-        fileName: String,
-        mimeType: String,
-        content: String,
-        chooserTitle: String,
-    ): Boolean = runCatching {
+    fun prepareTextFile(context: Context, fileName: String, content: String): Uri? = runCatching {
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
         val outFile = File(exportDir, fileName)
         outFile.writeText(content, Charsets.UTF_8)
+        FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            outFile,
+        )
+    }.getOrNull()
 
-        val uri =
-            FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                outFile,
-            )
-
+    fun launchFileShareChooser(
+        context: Context,
+        uri: Uri,
+        mimeType: String,
+        previewText: String,
+        chooserTitle: String,
+    ): Boolean = runCatching {
         val sendIntent =
             Intent(Intent.ACTION_SEND).apply {
                 type = mimeType
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, content.take(4_000))
+                putExtra(Intent.EXTRA_TEXT, previewText.take(4_000))
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
@@ -39,6 +40,23 @@ object ShareExportHelper {
         context.startActivity(chooser)
         true
     }.getOrDefault(false)
+
+    fun shareTextFile(
+        context: Context,
+        fileName: String,
+        mimeType: String,
+        content: String,
+        chooserTitle: String,
+    ): Boolean {
+        val uri = prepareTextFile(context, fileName, content) ?: return false
+        return launchFileShareChooser(
+            context = context,
+            uri = uri,
+            mimeType = mimeType,
+            previewText = content,
+            chooserTitle = chooserTitle,
+        )
+    }
 
     fun sharePlainText(context: Context, subject: String, text: String, chooserTitle: String): Boolean = runCatching {
         val sendIntent =

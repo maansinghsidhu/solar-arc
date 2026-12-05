@@ -244,6 +244,7 @@ class DataLayerAndEntitlementsTest {
 
         val backupRepo =
             BackupRepository(
+                database = db,
                 locationDao = db.savedLocationDao(),
                 shootPlanDao = db.shootPlanDao(),
                 notificationRuleDao = db.notificationRuleDao(),

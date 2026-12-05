@@ -1,9 +1,12 @@
 package io.appfactory.solararc.ui.viewmodel
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.solararc.AppContainer
 import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.SavedLocation
@@ -16,14 +19,17 @@ import io.appfactory.solararc.platform.GpsLocationHelper
 import io.appfactory.solararc.platform.ProFeature
 import io.appfactory.solararc.platform.ProFeatureGate
 import io.appfactory.solararc.platform.widget.SolarArcWidgetUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -43,10 +49,16 @@ data class ObservatoryUiState(
     val statusBanner: String? = null,
 )
 
-class ObservatoryViewModel(private val container: AppContainer, private val appContext: Context) : ViewModel() {
-    private val selectedDate = MutableStateFlow(LocalDate.now())
-    private val scrubMinute = MutableStateFlow(currentMinuteOfDay())
-    private val isLiveNow = MutableStateFlow(true)
+class ObservatoryViewModel(
+    private val container: AppContainer,
+    private val appContext: Context,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
+) : ViewModel() {
+    private val selectedDate =
+        savedStateHandle.getStateFlow(KEY_SELECTED_DATE, LocalDate.now().toString())
+            .map { iso -> runCatching { LocalDate.parse(iso) }.getOrDefault(LocalDate.now()) }
+    private val scrubMinute = savedStateHandle.getStateFlow(KEY_SCRUB_MINUTE, currentMinuteOfDay())
+    private val isLiveNow = savedStateHandle.getStateFlow(KEY_IS_LIVE_NOW, true)
     private val cityQuery = MutableStateFlow("")
     private val statusBanner = MutableStateFlow<String?>(null)
     private val snapshotState = MutableStateFlow<EphemerisSnapshot?>(null)
@@ -64,6 +76,7 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
     private val citySearchFlow =
         cityQuery
             .map { q -> q to container.worldCityCatalog.search(q, limit = 25) }
+            .flowOn(Dispatchers.Default)
             .distinctUntilChanged()
 
     val uiState: StateFlow<ObservatoryUiState> =
@@ -151,17 +164,17 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
         if (jumpToNow) {
             val zone = snapshotState.value?.location?.resolveZoneId() ?: ZoneId.systemDefault()
             val now = ZonedDateTime.now(zone)
-            selectedDate.value = now.toLocalDate()
-            scrubMinute.value = now.hour * 60 + now.minute
-            isLiveNow.value = true
+            savedStateHandle[KEY_SELECTED_DATE] = now.toLocalDate().toString()
+            savedStateHandle[KEY_SCRUB_MINUTE] = now.hour * 60 + now.minute
+            savedStateHandle[KEY_IS_LIVE_NOW] = true
         } else {
             date?.let {
-                selectedDate.value = it
-                isLiveNow.value = false
+                savedStateHandle[KEY_SELECTED_DATE] = it.toString()
+                savedStateHandle[KEY_IS_LIVE_NOW] = false
             }
             minuteOfDay?.let {
-                scrubMinute.value = it.coerceIn(0, 1439)
-                isLiveNow.value = false
+                savedStateHandle[KEY_SCRUB_MINUTE] = it.coerceIn(0, 1439)
+                savedStateHandle[KEY_IS_LIVE_NOW] = false
             }
         }
     }
@@ -195,9 +208,11 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
             val clampedLon = lonDeg.coerceIn(-180.0, 180.0)
             val resolvedTz =
                 timezoneId.trim().ifBlank {
-                    container.worldCityCatalog.findNearest(clampedLat, clampedLon, limit = 1)
-                        .firstOrNull()
-                        ?.timezoneId ?: ZoneId.systemDefault().id
+                    withContext(Dispatchers.Default) {
+                        container.worldCityCatalog.findNearest(clampedLat, clampedLon, limit = 1)
+                            .firstOrNull()
+                            ?.timezoneId
+                    } ?: ZoneId.systemDefault().id
                 }
             container.locationRepository.addCustomLocation(
                 name = name,
@@ -220,7 +235,10 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
             if (coord == null) {
                 statusBanner.value = appContext.getString(R.string.status_no_gps_fix)
             } else {
-                val nearest = container.worldCityCatalog.findNearest(coord.latitudeDeg, coord.longitudeDeg, limit = 1)
+                val nearest =
+                    withContext(Dispatchers.Default) {
+                        container.worldCityCatalog.findNearest(coord.latitudeDeg, coord.longitudeDeg, limit = 1)
+                    }
                 val tz = nearest.firstOrNull()?.timezoneId ?: ZoneId.systemDefault().id
                 val nearestName =
                     nearest.firstOrNull()?.name ?: appContext.getString(R.string.gps_default_nearest_name)
@@ -255,6 +273,10 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
     )
 
     companion object {
+        private const val KEY_SELECTED_DATE = "obs_selected_date"
+        private const val KEY_SCRUB_MINUTE = "obs_scrub_minute"
+        private const val KEY_IS_LIVE_NOW = "obs_is_live_now"
+
         private fun currentMinuteOfDay(): Int {
             val now = ZonedDateTime.now()
             return now.hour * 60 + now.minute
@@ -262,6 +284,14 @@ class ObservatoryViewModel(private val container: AppContainer, private val appC
 
         fun factory(container: AppContainer, context: Context): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T =
+                    ObservatoryViewModel(
+                        container = container,
+                        appContext = context.applicationContext,
+                        savedStateHandle = extras.createSavedStateHandle(),
+                    ) as T
+
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
                     ObservatoryViewModel(container, context.applicationContext) as T

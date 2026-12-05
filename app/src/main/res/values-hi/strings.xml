@@ -439,4 +439,10 @@
     <string name="error_email_signup">खाता बनाने में असमर्थ।</string>
     <string name="status_password_reset_sent">%1$s पर रीसेट लिंक भेजा गया</string>
     <string name="error_password_reset">पासवर्ड रीसेट ईमेल नहीं भेजा जा सका।</string>
+    <string name="legal_btn_privacy_web">ऑनलाइन गोपनीयता नीति देखें</string>
+    <string name="dialog_delete_web_link">ऑनलाइन खाता हटाने की मार्गदर्शिका</string>
+    <string name="status_open_url_failed">लिंक नहीं खोला जा सका। यहाँ जाएँ: %1$s</string>
+    <string name="status_backup_empty">चयनित बैकअप फ़ाइल खाली है</string>
+    <string name="status_backup_too_large">बैकअप फ़ाइल 2 MB की सीमा से अधिक है</string>
+    <string name="status_backup_read_failed">चयनित बैकअप फ़ाइल पढ़ी नहीं जा सकी</string>
 </resources>

@@ -3,11 +3,15 @@ package io.appfactory.solararc.ui.screens.settings
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -22,9 +26,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -69,6 +75,7 @@ fun DeleteAccountFlowDialog(
     onAdvanceToStepTwo: () -> Unit,
     onConfirmDelete: (Activity?, String?) -> Unit,
     onDismiss: () -> Unit,
+    onOpenUrlFailed: (String) -> Unit = {},
 ) {
     when {
         pendingReauth != null ->
@@ -84,6 +91,7 @@ fun DeleteAccountFlowDialog(
             DeleteStepOneDialog(
                 onContinue = onAdvanceToStepTwo,
                 onDismiss = onDismiss,
+                onOpenUrlFailed = onOpenUrlFailed,
             )
         else ->
             DeleteStepTwoDialog(
@@ -91,12 +99,16 @@ fun DeleteAccountFlowDialog(
                 isBusy = isBusy,
                 onConfirm = { onConfirmDelete(activity, null) },
                 onDismiss = onDismiss,
+                onOpenUrlFailed = onOpenUrlFailed,
             )
     }
 }
 
 @Composable
-private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
+private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit, onOpenUrlFailed: (String) -> Unit) {
+    val context = LocalContext.current
+    var linkError by remember { mutableStateOf<String?>(null) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
@@ -106,6 +118,26 @@ private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(stringResource(R.string.dialog_delete_step1_body))
+                TextButton(
+                    onClick = {
+                        openExternalUri(context, StudioHubLinks.DELETE_ACCOUNT) { msg ->
+                            linkError = msg
+                            onOpenUrlFailed(msg)
+                        }
+                    },
+                    modifier = Modifier.testTag("btn_delete_account_web_link"),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.dialog_delete_web_link))
+                }
+                linkError?.let { err ->
+                    Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
             }
         },
         confirmButton = {
@@ -128,7 +160,16 @@ private fun DeleteStepOneDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun DeleteStepTwoDialog(errorMessage: String?, isBusy: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun DeleteStepTwoDialog(
+    errorMessage: String?,
+    isBusy: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    onOpenUrlFailed: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    var linkError by remember { mutableStateOf<String?>(null) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_delete_step2_title)) },
@@ -138,7 +179,24 @@ private fun DeleteStepTwoDialog(errorMessage: String?, isBusy: Boolean, onConfir
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(stringResource(R.string.dialog_delete_step2_body))
-                errorMessage?.let { err ->
+                TextButton(
+                    onClick = {
+                        openExternalUri(context, StudioHubLinks.DELETE_ACCOUNT) { msg ->
+                            linkError = msg
+                            onOpenUrlFailed(msg)
+                        }
+                    },
+                    modifier = Modifier.testTag("btn_delete_account_web_link_step2"),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.dialog_delete_web_link))
+                }
+                (errorMessage ?: linkError)?.let { err ->
                     Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
             }

@@ -439,4 +439,10 @@
     <string name="error_email_signup">No se pudo crear la cuenta.</string>
     <string name="status_password_reset_sent">Enlace de restablecimiento enviado a %1$s</string>
     <string name="error_password_reset">No se pudo enviar el correo de restablecimiento.</string>
+    <string name="legal_btn_privacy_web">Ver política de privacidad en línea</string>
+    <string name="dialog_delete_web_link">Guía en línea para eliminar cuenta</string>
+    <string name="status_open_url_failed">No se pudo abrir el enlace. Visita: %1$s</string>
+    <string name="status_backup_empty">El archivo de respaldo seleccionado está vacío</string>
+    <string name="status_backup_too_large">El archivo de respaldo supera el límite de 2 MB</string>
+    <string name="status_backup_read_failed">No se pudo leer el archivo de respaldo seleccionado</string>
 </resources>

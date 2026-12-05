@@ -4,19 +4,27 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.solararc.data.local.db.SolarArcDatabase
+import io.appfactory.solararc.data.model.NotificationRule
+import io.appfactory.solararc.data.model.SavedLocation
+import io.appfactory.solararc.data.model.ShootPlan
+import io.appfactory.solararc.data.model.SolarArcBackup
 import io.appfactory.solararc.data.repository.BackupRepository
 import io.appfactory.solararc.domain.math.ArCameraConfig
 import io.appfactory.solararc.domain.math.ArCameraPose
 import io.appfactory.solararc.domain.math.ArSkyProjectionEngine
+import io.appfactory.solararc.domain.math.CelestialBodyFilter
 import io.appfactory.solararc.domain.math.CompassMath
 import io.appfactory.solararc.domain.math.GeomagneticDeclinationEngine
 import io.appfactory.solararc.domain.math.LunarEphemerisEngine
 import io.appfactory.solararc.domain.math.ShadowAndPanelCalculator
 import io.appfactory.solararc.domain.math.SolarEphemerisEngine
 import io.appfactory.solararc.domain.model.GeoCoordinate
+import io.appfactory.solararc.domain.model.SolarEventType
 import io.appfactory.solararc.ui.components.Formatters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -99,6 +107,7 @@ class AdversarialEdgeCasesTest {
         try {
             val repo =
                 BackupRepository(
+                    database = db,
                     locationDao = db.savedLocationDao(),
                     shootPlanDao = db.shootPlanDao(),
                     notificationRuleDao = db.notificationRuleDao(),
@@ -110,6 +119,131 @@ class AdversarialEdgeCasesTest {
             db.close()
         }
     }
+
+    @Test
+    fun backupImport_rejectsInvalidSchemaAndRollsBackTransaction() = runTest {
+        val db = newInMemoryDb()
+        try {
+            val repo = newBackupRepo(db)
+            val validLoc = sampleLocation("loc-1", "San Francisco", isActive = true)
+            val badSchemaJson =
+                Json.encodeToString(
+                    SolarArcBackup(
+                        schemaVersion = 99,
+                        exportedAtEpochMs = 1L,
+                        locations = listOf(validLoc),
+                        shootPlans = emptyList(),
+                        notificationRules = emptyList(),
+                    ),
+                )
+            assertTrue(repo.importBackupJson(badSchemaJson).isFailure)
+            assertTrue(db.savedLocationDao().getAllOnce().isEmpty())
+
+            val badPlan = sampleShootPlan("plan-bad", latitudeDeg = 120.0)
+            val partialBadJson =
+                Json.encodeToString(
+                    SolarArcBackup(
+                        schemaVersion = 1,
+                        exportedAtEpochMs = 1L,
+                        locations = listOf(validLoc),
+                        shootPlans = listOf(badPlan),
+                        notificationRules = emptyList(),
+                    ),
+                )
+            assertTrue(repo.importBackupJson(partialBadJson).isFailure)
+            assertTrue(db.savedLocationDao().getAllOnce().isEmpty())
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun backupImport_enforcesSingleActiveLocationAndClampsFields() = runTest {
+        val db = newInMemoryDb()
+        try {
+            val repo = newBackupRepo(db)
+            val firstActive = sampleLocation("loc-1", "San Francisco", isActive = true)
+            val secondActive = sampleLocation("loc-2", "Tokyo", isActive = true)
+            val unclampedPlan = sampleShootPlan("plan-ok", latitudeDeg = 35.6762, daysToSearch = 9999)
+            val unclampedRule =
+                NotificationRule(
+                    id = "rule-ok",
+                    locationId = "loc-1",
+                    locationName = "SF",
+                    latitudeDeg = 37.7749,
+                    longitudeDeg = -122.4194,
+                    timezoneId = "America/Los_Angeles",
+                    eventType = SolarEventType.SUNRISE,
+                    leadMinutes = 900,
+                    enabled = true,
+                    createdAtEpochMs = 1L,
+                )
+            val jsonPayload =
+                Json.encodeToString(
+                    SolarArcBackup(
+                        schemaVersion = 1,
+                        exportedAtEpochMs = 1L,
+                        locations = listOf(firstActive, secondActive),
+                        shootPlans = listOf(unclampedPlan),
+                        notificationRules = listOf(unclampedRule),
+                    ),
+                )
+            val count = repo.importBackupJson(jsonPayload).getOrThrow()
+            assertEquals(4, count)
+            assertEquals(1, db.savedLocationDao().getAllOnce().count { it.isActive })
+            assertEquals(366, db.shootPlanDao().getAllOnce().first().daysToSearch)
+            assertEquals(180, db.notificationRuleDao().getAllOnce().first().leadMinutes)
+        } finally {
+            db.close()
+        }
+    }
+
+    private fun newInMemoryDb(): SolarArcDatabase {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        return Room.inMemoryDatabaseBuilder(context, SolarArcDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+    }
+
+    private fun newBackupRepo(db: SolarArcDatabase): BackupRepository = BackupRepository(
+        database = db,
+        locationDao = db.savedLocationDao(),
+        shootPlanDao = db.shootPlanDao(),
+        notificationRuleDao = db.notificationRuleDao(),
+        ioDispatcher = Dispatchers.Unconfined,
+    )
+
+    private fun sampleLocation(id: String, name: String, isActive: Boolean) = SavedLocation(
+        id = id,
+        name = name,
+        subtitle = "USA",
+        latitudeDeg = 37.7749,
+        longitudeDeg = -122.4194,
+        elevationMeters = 10.0,
+        timezoneId = "America/Los_Angeles",
+        isActive = isActive,
+        isDefaultSeed = false,
+    )
+
+    private fun sampleShootPlan(id: String, latitudeDeg: Double, daysToSearch: Int = 30) = ShootPlan(
+        id = id,
+        title = "Alignment",
+        locationId = "loc-1",
+        locationName = "SF",
+        latitudeDeg = latitudeDeg,
+        longitudeDeg = -122.0,
+        timezoneId = "UTC",
+        targetAzimuthDeg = 270.0,
+        toleranceDeg = 2.0,
+        minElevationDeg = 0.0,
+        maxElevationDeg = 8.0,
+        bodyFilter = CelestialBodyFilter.SUN,
+        startDateIso = "2026-06-01",
+        daysToSearch = daysToSearch,
+        minMoonIlluminationPercent = 0,
+        nextMatchSummary = "",
+        createdAtEpochMs = 1L,
+    )
 
     @Test
     fun formatters_handleMidnightNoonMetricImperialAndNulls() {

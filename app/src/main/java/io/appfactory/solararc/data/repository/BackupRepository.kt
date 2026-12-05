@@ -1,10 +1,15 @@
 package io.appfactory.solararc.data.repository
 
+import androidx.room.withTransaction
 import io.appfactory.solararc.data.local.db.NotificationRuleDao
 import io.appfactory.solararc.data.local.db.SavedLocationDao
 import io.appfactory.solararc.data.local.db.ShootPlanDao
+import io.appfactory.solararc.data.local.db.SolarArcDatabase
 import io.appfactory.solararc.data.local.db.toDomain
 import io.appfactory.solararc.data.local.db.toEntity
+import io.appfactory.solararc.data.model.NotificationRule
+import io.appfactory.solararc.data.model.SavedLocation
+import io.appfactory.solararc.data.model.ShootPlan
 import io.appfactory.solararc.data.model.SolarArcBackup
 import io.appfactory.solararc.domain.model.SolarDaySummary
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,6 +22,7 @@ import java.time.format.DateTimeFormatter
 data class BackupPayload(val json: String, val itemCount: Int)
 
 class BackupRepository(
+    private val database: SolarArcDatabase,
     private val locationDao: SavedLocationDao,
     private val shootPlanDao: ShootPlanDao,
     private val notificationRuleDao: NotificationRuleDao,
@@ -33,7 +39,7 @@ class BackupRepository(
         val rules = notificationRuleDao.getAllOnce().map { it.toDomain() }
         val backup =
             SolarArcBackup(
-                schemaVersion = 1,
+                schemaVersion = SUPPORTED_SCHEMA_VERSION,
                 exportedAtEpochMs = System.currentTimeMillis(),
                 locations = locations,
                 shootPlans = plans,
@@ -50,16 +56,32 @@ class BackupRepository(
     suspend fun importBackupJson(rawJson: String): Result<Int> = withContext(ioDispatcher) {
         runCatching {
             val backup = json.decodeFromString<SolarArcBackup>(rawJson)
-            if (backup.locations.isNotEmpty()) {
-                locationDao.upsertAll(backup.locations.map { it.toEntity() })
+            require(backup.schemaVersion == SUPPORTED_SCHEMA_VERSION) {
+                "Unsupported backup schemaVersion: ${backup.schemaVersion}"
             }
-            if (backup.shootPlans.isNotEmpty()) {
-                shootPlanDao.upsertAll(backup.shootPlans.map { it.toEntity() })
+            val normalizedLocations = validateAndNormalizeLocations(backup.locations)
+            val normalizedPlans = validateAndNormalizePlans(backup.shootPlans)
+            val normalizedRules = validateAndNormalizeRules(backup.notificationRules)
+
+            database.withTransaction {
+                if (normalizedLocations.isNotEmpty()) {
+                    if (normalizedLocations.any { it.isActive }) {
+                        locationDao.clearAllActive()
+                    }
+                    locationDao.upsertAll(normalizedLocations.map { it.toEntity() })
+                    val allAfter = locationDao.getAllOnce()
+                    if (allAfter.isNotEmpty() && allAfter.none { it.isActive }) {
+                        locationDao.markActive(allAfter.first().id)
+                    }
+                }
+                if (normalizedPlans.isNotEmpty()) {
+                    shootPlanDao.upsertAll(normalizedPlans.map { it.toEntity() })
+                }
+                if (normalizedRules.isNotEmpty()) {
+                    notificationRuleDao.upsertAll(normalizedRules.map { it.toEntity() })
+                }
             }
-            if (backup.notificationRules.isNotEmpty()) {
-                notificationRuleDao.upsertAll(backup.notificationRules.map { it.toEntity() })
-            }
-            backup.locations.size + backup.shootPlans.size + backup.notificationRules.size
+            normalizedLocations.size + normalizedPlans.size + normalizedRules.size
         }
     }
 
@@ -73,5 +95,74 @@ class BackupRepository(
                 append("${timeFmt.format(pt.time)},$az,$el,${pt.phase.name}\n")
             }
         }
+    }
+
+    private fun validateAndNormalizeLocations(locations: List<SavedLocation>): List<SavedLocation> {
+        var seenActive = false
+        return locations.map { loc ->
+            require(loc.id.isNotBlank()) { "SavedLocation id must not be blank" }
+            require(loc.latitudeDeg.isFinite() && loc.latitudeDeg in -90.0..90.0) {
+                "Invalid location latitudeDeg: ${loc.latitudeDeg}"
+            }
+            require(loc.longitudeDeg.isFinite() && loc.longitudeDeg in -180.0..180.0) {
+                "Invalid location longitudeDeg: ${loc.longitudeDeg}"
+            }
+            require(loc.elevationMeters.isFinite()) {
+                "Invalid location elevationMeters: ${loc.elevationMeters}"
+            }
+            val active =
+                if (loc.isActive && !seenActive) {
+                    seenActive = true
+                    true
+                } else {
+                    false
+                }
+            loc.copy(isActive = active)
+        }
+    }
+
+    private fun validateAndNormalizePlans(plans: List<ShootPlan>): List<ShootPlan> = plans.map { plan ->
+        require(plan.id.isNotBlank()) { "ShootPlan id must not be blank" }
+        require(plan.locationId.isNotBlank()) { "ShootPlan locationId must not be blank" }
+        require(plan.latitudeDeg.isFinite() && plan.latitudeDeg in -90.0..90.0) {
+            "Invalid plan latitudeDeg: ${plan.latitudeDeg}"
+        }
+        require(plan.longitudeDeg.isFinite() && plan.longitudeDeg in -180.0..180.0) {
+            "Invalid plan longitudeDeg: ${plan.longitudeDeg}"
+        }
+        require(plan.targetAzimuthDeg.isFinite() && plan.targetAzimuthDeg in 0.0..<360.0) {
+            "Invalid plan targetAzimuthDeg: ${plan.targetAzimuthDeg}"
+        }
+        require(plan.toleranceDeg.isFinite() && plan.toleranceDeg in 0.0..90.0) {
+            "Invalid plan toleranceDeg: ${plan.toleranceDeg}"
+        }
+        require(plan.minElevationDeg.isFinite() && plan.minElevationDeg in -90.0..90.0) {
+            "Invalid plan minElevationDeg: ${plan.minElevationDeg}"
+        }
+        require(plan.maxElevationDeg.isFinite() && plan.maxElevationDeg in -90.0..90.0) {
+            "Invalid plan maxElevationDeg: ${plan.maxElevationDeg}"
+        }
+        plan.copy(
+            daysToSearch = plan.daysToSearch.coerceIn(1, MAX_DAYS_TO_SEARCH),
+            minMoonIlluminationPercent = plan.minMoonIlluminationPercent.coerceIn(0, 100),
+        )
+    }
+
+    private fun validateAndNormalizeRules(rules: List<NotificationRule>): List<NotificationRule> = rules.map { rule ->
+        require(rule.id.isNotBlank()) { "NotificationRule id must not be blank" }
+        require(rule.locationId.isNotBlank()) { "NotificationRule locationId must not be blank" }
+        require(rule.latitudeDeg.isFinite() && rule.latitudeDeg in -90.0..90.0) {
+            "Invalid rule latitudeDeg: ${rule.latitudeDeg}"
+        }
+        require(rule.longitudeDeg.isFinite() && rule.longitudeDeg in -180.0..180.0) {
+            "Invalid rule longitudeDeg: ${rule.longitudeDeg}"
+        }
+        rule.copy(leadMinutes = rule.leadMinutes.coerceIn(0, MAX_LEAD_MINUTES))
+    }
+
+    private companion object {
+        const val SUPPORTED_SCHEMA_VERSION = 1
+        const val MAX_DAYS_TO_SEARCH = 366
+        const val MAX_LEAD_MINUTES = 180
     }
 }

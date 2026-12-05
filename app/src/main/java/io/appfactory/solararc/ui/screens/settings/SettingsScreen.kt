@@ -1,8 +1,6 @@
 package io.appfactory.solararc.ui.screens.settings
 
 import android.app.Activity
-import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudSync
@@ -55,6 +55,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,7 +71,12 @@ import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.ThemeMode
 import io.appfactory.solararc.platform.AccountState
 import io.appfactory.solararc.platform.AppTier
+import io.appfactory.solararc.ui.viewmodel.BackupUriReadResult
 import io.appfactory.solararc.ui.viewmodel.SettingsUiState
+import io.appfactory.solararc.ui.viewmodel.readBoundedUriText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -97,6 +103,8 @@ fun SettingsScreen(
     onShareApp: () -> Unit,
     onOpenLegalDoc: (LegalDocumentType) -> Unit,
     modifier: Modifier = Modifier,
+    onImportBackupUri: ((Uri) -> Unit)? = null,
+    onReportStatus: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -106,15 +114,11 @@ fun SettingsScreen(
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
 
     val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) {
-                val raw =
-                    runCatching {
-                        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    }.getOrNull()
-                if (!raw.isNullOrBlank()) onImportJson(raw)
-            }
-        }
+        rememberBackupImportLauncher(
+            onImportJson = onImportJson,
+            onImportBackupUri = onImportBackupUri,
+            onReportStatus = onReportStatus,
+        )
 
     SettingsListContent(
         state = state,
@@ -134,6 +138,7 @@ fun SettingsScreen(
         onOpenLanguagePicker = { showLanguageDialog = true },
         onShareApp = onShareApp,
         onOpenLegalDoc = onOpenLegalDoc,
+        onReportStatus = onReportStatus,
         modifier = modifier,
     )
 
@@ -162,9 +167,39 @@ fun SettingsScreen(
             showClearCacheDialog = false
             onClearExportCache()
         },
+        onReportStatus = onReportStatus,
     )
     if (showLanguageDialog) {
         LanguagePickerDialog(onDismiss = { showLanguageDialog = false })
+    }
+}
+
+@Composable
+private fun rememberBackupImportLauncher(
+    onImportJson: (String) -> Unit,
+    onImportBackupUri: ((Uri) -> Unit)?,
+    onReportStatus: (String) -> Unit,
+) = run {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            if (onImportBackupUri != null) {
+                onImportBackupUri(uri)
+            } else {
+                scope.launch {
+                    when (val res = withContext(Dispatchers.IO) { readBoundedUriText(context, uri) }) {
+                        is BackupUriReadResult.Success -> onImportJson(res.text)
+                        BackupUriReadResult.Empty ->
+                            onReportStatus(context.getString(R.string.status_backup_empty))
+                        BackupUriReadResult.TooLarge ->
+                            onReportStatus(context.getString(R.string.status_backup_too_large))
+                        BackupUriReadResult.ReadError ->
+                            onReportStatus(context.getString(R.string.status_backup_read_failed))
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -187,6 +222,7 @@ private fun SettingsListContent(
     onOpenLanguagePicker: () -> Unit,
     onShareApp: () -> Unit,
     onOpenLegalDoc: (LegalDocumentType) -> Unit,
+    onReportStatus: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -213,19 +249,24 @@ private fun SettingsListContent(
         item { SensorCalibrationCard(state = state, onUpdateSensors = onUpdateSensors) }
         item {
             DataAndPrivacyCard(
+                showAccountDeleteWebLink = state.supportsCloudAccount && !state.isFossBuild,
                 onExportCsv = onExportCsv,
                 onExportJson = onExportJson,
                 onImportJsonClick = onImportJsonClick,
                 onClearCache = onRequestClearCache,
                 onOpenLegalDoc = onOpenLegalDoc,
+                onOpenPrivacyWeb = { openExternalUri(context, StudioHubLinks.PRIVACY_POLICY, onReportStatus) },
+                onOpenDeleteAccountWeb = { openExternalUri(context, StudioHubLinks.DELETE_ACCOUNT, onReportStatus) },
             )
         }
         item {
             AboutAndGrowthCard(
                 state = state,
                 onShareApp = onShareApp,
-                onRateApp = { openExternalUri(context, rateStoreUri(state.isFossBuild)) },
-                onSendFeedback = { openExternalUri(context, "https://github.com/maansinghsidhu/solar-arc/issues") },
+                onRateApp = { openExternalUri(context, rateStoreUri(state.isFossBuild), onReportStatus) },
+                onSendFeedback = {
+                    openExternalUri(context, "https://github.com/maansinghsidhu/solar-arc/issues", onReportStatus)
+                },
                 onOpenLicenses = { onOpenLegalDoc(LegalDocumentType.OPEN_SOURCE_LICENSES) },
             )
         }
@@ -247,6 +288,7 @@ private fun SettingsDialogsHost(
     onDismissDelete: () -> Unit,
     onDismissClearCache: () -> Unit,
     onConfirmClearCache: () -> Unit,
+    onReportStatus: (String) -> Unit,
 ) {
     if (showLogoutDialog) {
         LogoutConfirmDialog(onConfirm = onConfirmLogout, onDismiss = onDismissLogout)
@@ -261,6 +303,7 @@ private fun SettingsDialogsHost(
             onAdvanceToStepTwo = onAdvanceDeleteStep,
             onConfirmDelete = onConfirmDelete,
             onDismiss = onDismissDelete,
+            onOpenUrlFailed = onReportStatus,
         )
     }
     if (showClearCacheDialog) {
@@ -642,11 +685,14 @@ private fun SensorCalibrationCard(
 
 @Composable
 private fun DataAndPrivacyCard(
+    showAccountDeleteWebLink: Boolean,
     onExportCsv: () -> Unit,
     onExportJson: () -> Unit,
     onImportJsonClick: () -> Unit,
     onClearCache: () -> Unit,
     onOpenLegalDoc: (LegalDocumentType) -> Unit,
+    onOpenPrivacyWeb: () -> Unit,
+    onOpenDeleteAccountWeb: () -> Unit,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -705,24 +751,57 @@ private fun DataAndPrivacyCard(
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = { onOpenLegalDoc(LegalDocumentType.PRIVACY_POLICY) },
-                    modifier = Modifier.weight(1f).testTag("btn_privacy_policy"),
-                ) {
-                    Icon(Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.settings_btn_privacy), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                TextButton(
-                    onClick = { onOpenLegalDoc(LegalDocumentType.TERMS_OF_SERVICE) },
-                    modifier = Modifier.weight(1f).testTag("btn_terms_of_service"),
-                ) {
-                    Icon(Icons.Rounded.Gavel, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.settings_btn_terms), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            DataAndPrivacyLegalRow(
+                showAccountDeleteWebLink = showAccountDeleteWebLink,
+                onOpenLegalDoc = onOpenLegalDoc,
+                onOpenPrivacyWeb = onOpenPrivacyWeb,
+                onOpenDeleteAccountWeb = onOpenDeleteAccountWeb,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DataAndPrivacyLegalRow(
+    showAccountDeleteWebLink: Boolean,
+    onOpenLegalDoc: (LegalDocumentType) -> Unit,
+    onOpenPrivacyWeb: () -> Unit,
+    onOpenDeleteAccountWeb: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(
+            onClick = { onOpenLegalDoc(LegalDocumentType.PRIVACY_POLICY) },
+            modifier = Modifier.weight(1f).testTag("btn_privacy_policy"),
+        ) {
+            Icon(Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(R.string.settings_btn_privacy), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        TextButton(
+            onClick = { onOpenLegalDoc(LegalDocumentType.TERMS_OF_SERVICE) },
+            modifier = Modifier.weight(1f).testTag("btn_terms_of_service"),
+        ) {
+            Icon(Icons.Rounded.Gavel, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(R.string.settings_btn_terms), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    TextButton(
+        onClick = onOpenPrivacyWeb,
+        modifier = Modifier.fillMaxWidth().testTag("btn_settings_privacy_web"),
+    ) {
+        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.legal_btn_privacy_web), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    if (showAccountDeleteWebLink) {
+        TextButton(
+            onClick = onOpenDeleteAccountWeb,
+            modifier = Modifier.fillMaxWidth().testTag("btn_account_delete_web_link"),
+        ) {
+            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.dialog_delete_web_link), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -810,6 +889,7 @@ private fun DeveloperPreviewCard(state: SettingsUiState, onTogglePro: (Boolean) 
                 modifier =
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clickable { expanded = !expanded }
                     .testTag("section_developer_preview"),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -888,12 +968,4 @@ private fun rateStoreUri(isFoss: Boolean): String = if (isFoss) {
     "https://github.com/maansinghsidhu/solar-arc"
 } else {
     "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
-}
-
-private fun openExternalUri(context: Context, url: String) {
-    val intent =
-        Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-    runCatching { context.startActivity(intent) }
 }

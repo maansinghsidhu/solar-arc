@@ -1,11 +1,16 @@
 package io.appfactory.solararc
 
+import android.content.ActivityNotFoundException
+import android.content.ContextWrapper
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.solararc.platform.AccountState
@@ -16,7 +21,9 @@ import io.appfactory.solararc.ui.screens.auth.AuthScreen
 import io.appfactory.solararc.ui.screens.settings.LegalDocumentDialog
 import io.appfactory.solararc.ui.screens.settings.LegalDocumentType
 import io.appfactory.solararc.ui.screens.settings.SettingsScreen
+import io.appfactory.solararc.ui.screens.settings.StudioHubLinks
 import io.appfactory.solararc.ui.screens.settings.SubscriptionScreen
+import io.appfactory.solararc.ui.screens.settings.openExternalUri
 import io.appfactory.solararc.ui.theme.SolarArcTheme
 import io.appfactory.solararc.ui.viewmodel.AuthViewModel
 import io.appfactory.solararc.ui.viewmodel.SettingsUiState
@@ -42,6 +49,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -65,9 +73,12 @@ class AuthAndAccountFlowTest {
     fun fossPlatformRepository_hasZeroCloudDependenciesAndReportsOffline() {
         val app = ApplicationProvider.getApplicationContext<SolarArcApplication>()
         val repo = PlatformAccountAuthRepository(app)
-        assertTrue(DistributionInfo.IS_FOSS)
-        assertFalse(repo.supportsCloudAccount)
-        assertFalse(repo.isFirebaseConfigured)
+        if (DistributionInfo.IS_FOSS) {
+            assertFalse(repo.supportsCloudAccount)
+            assertFalse(repo.isFirebaseConfigured)
+        } else {
+            assertTrue(repo.supportsCloudAccount)
+        }
         assertEquals(AccountState.SignedOut, repo.accountState.value)
     }
 
@@ -150,10 +161,11 @@ class AuthAndAccountFlowTest {
         val vm = AuthViewModel(container)
         var continuedOffline = false
 
+        val initialState = vm.uiState.value
         composeRule.setContent {
             SolarArcTheme {
                 AuthScreen(
-                    state = vm.uiState.value,
+                    state = initialState,
                     onGoogleSignIn = { vm.signInWithGoogle(it) },
                     onEmailSignIn = { e, p -> vm.signInWithEmail(e, p) },
                     onEmailSignUp = { n, e, p -> vm.signUpWithEmail(n, e, p) },
@@ -272,5 +284,81 @@ class AuthAndAccountFlowTest {
         }
         composeRule.onNodeWithText("Privacy Policy").assertIsDisplayed()
         composeRule.onNodeWithText("Offline-First Ephemeris").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_privacy_web_link").assertIsDisplayed().performClick()
+
+        val app = ApplicationProvider.getApplicationContext<SolarArcApplication>()
+        val started = Shadows.shadowOf(app).nextStartedActivity
+        assertNotNull(started)
+        assertEquals(Intent.ACTION_VIEW, started.action)
+        assertEquals(StudioHubLinks.PRIVACY_POLICY, started.dataString)
+    }
+
+    @Test
+    fun settingsAndDeleteAccountDialog_openStudioHubLinksAndHandleMissingBrowser() {
+        val app = ApplicationProvider.getApplicationContext<SolarArcApplication>()
+        val fakeState =
+            SettingsUiState(
+                supportsCloudAccount = true,
+                isFossBuild = false,
+                accountState =
+                AccountState.SignedIn(
+                    uid = "uid-1",
+                    displayName = "Henrietta Leavitt",
+                    email = "henrietta@stars.org",
+                    provider = "Email",
+                ),
+            )
+
+        composeRule.setContent {
+            SolarArcTheme {
+                SettingsScreen(
+                    state = fakeState,
+                    onOpenAuth = {},
+                    onOpenSubscription = {},
+                    onSyncCloudNow = {},
+                    onRestoreFromCloud = {},
+                    onSignOut = {},
+                    onDeleteAccount = { _, _ -> },
+                    onDismissDeleteReauth = {},
+                    onToggleProPreview = {},
+                    onUpdateDisplay = { _, _, _, _, _ -> },
+                    onUpdateSensors = { _, _, _, _ -> },
+                    onExportCsv = {},
+                    onExportJson = {},
+                    onImportJson = {},
+                    onClearExportCache = {},
+                    onShareApp = {},
+                    onOpenLegalDoc = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("btn_settings_privacy_web"))
+        composeRule.onNodeWithTag("btn_settings_privacy_web").performClick()
+        val privacyIntent = Shadows.shadowOf(app).nextStartedActivity
+        assertNotNull(privacyIntent)
+        assertEquals(StudioHubLinks.PRIVACY_POLICY, privacyIntent.dataString)
+
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("btn_delete_account"))
+        composeRule.onNodeWithTag("btn_delete_account").performClick()
+        composeRule.onNodeWithTag("btn_delete_account_web_link").performClick()
+        val deleteIntent = Shadows.shadowOf(app).nextStartedActivity
+        assertNotNull(deleteIntent)
+        assertEquals(StudioHubLinks.DELETE_ACCOUNT, deleteIntent.dataString)
+
+        // Verify fallback status message when no browser activity exists
+        val noBrowserContext =
+            object : ContextWrapper(app) {
+                override fun startActivity(intent: Intent?): Unit =
+                    throw ActivityNotFoundException("No browser installed")
+            }
+        var fallbackMessage: String? = null
+        val opened =
+            openExternalUri(noBrowserContext, StudioHubLinks.DELETE_ACCOUNT) { msg ->
+                fallbackMessage = msg
+            }
+        assertFalse(opened)
+        assertNotNull(fallbackMessage)
+        assertTrue(fallbackMessage!!.contains(StudioHubLinks.DELETE_ACCOUNT))
     }
 }

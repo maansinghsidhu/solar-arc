@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -91,7 +92,7 @@ fun ToolsStudioScreen(
 ) {
     val isPro = state.tier == AppTier.PRO
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().imePadding().testTag("tools_lazy_list"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -166,6 +167,7 @@ private fun ToolsSubTabRow(activeTab: ToolsSubTab, onSelect: (ToolsSubTab) -> Un
 
 @Composable
 private fun SavedPlanRow(plan: ShootPlan, onExport: () -> Unit, onDelete: () -> Unit) {
+    val safeAzimuthDeg = plan.targetAzimuthDeg.takeIf { it.isFinite() }?.coerceIn(0.0, 359.9) ?: 0.0
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -175,7 +177,7 @@ private fun SavedPlanRow(plan: ShootPlan, onExport: () -> Unit, onDelete: () -> 
             Column(modifier = Modifier.weight(1f)) {
                 Text(plan.title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "${plan.locationName} · ${plan.targetAzimuthDeg.roundToInt()}° · ${plan.nextMatchSummary}",
+                    text = "${plan.locationName} · ${safeAzimuthDeg.roundToInt()}° · ${plan.nextMatchSummary}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -245,7 +247,8 @@ private fun ShadowSimulatorCard(
     var heightText by rememberSaveable(useMetric) {
         mutableStateOf(String.format(Locale.US, "%.1f", displayHeight))
     }
-    val isHeightInvalid = heightText.toDoubleOrNull()?.let { it <= 0.0 || it > 5000.0 } ?: true
+    val parsedHeightMeters = parseValidObjectHeightMeters(heightText, useMetric)
+    val isHeightInvalid = parsedHeightMeters == null
     val evalTime = Formatters.formatMinuteOfDay(state.shadowMinuteOfDay, state.preferences.use24HourTime)
     val shadow = state.shadowResult
 
@@ -261,9 +264,7 @@ private fun ShadowSimulatorCard(
                 value = heightText,
                 onValueChange = { raw ->
                     heightText = raw
-                    raw.toDoubleOrNull()?.takeIf { it > 0.0 && it <= 5000.0 }?.let {
-                        onUpdateShadow(if (useMetric) it else it / 3.28084, null)
-                    }
+                    parseValidObjectHeightMeters(raw, useMetric)?.let { onUpdateShadow(it, null) }
                 },
                 label = {
                     Text(
@@ -417,7 +418,7 @@ private fun AlignmentPlannerSection(
     onExportIcs: () -> Unit,
 ) {
     val parsedAz = state.targetAzimuthInput.trim().toDoubleOrNull()
-    val azimuthInvalid = parsedAz == null || parsedAz < 0.0 || parsedAz >= 360.0
+    val azimuthInvalid = parsedAz == null || !parsedAz.isFinite() || parsedAz !in 0.0..<360.0
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -715,3 +716,7 @@ private fun ToolKeyValue(label: String, value: String) {
         Text(text = value, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
+
+private fun parseValidObjectHeightMeters(raw: String, useMetric: Boolean): Double? = raw.trim().toDoubleOrNull()
+    ?.takeIf { it.isFinite() && it > 0.0 && it <= 5000.0 }
+    ?.let { if (useMetric) it else it / 3.28084 }

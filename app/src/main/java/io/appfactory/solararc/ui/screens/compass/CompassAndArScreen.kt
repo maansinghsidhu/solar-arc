@@ -99,9 +99,24 @@ fun CompassAndArScreen(
     var arModeSelected by rememberSaveable { mutableStateOf(false) }
     var manualPitchDeg by rememberSaveable { mutableFloatStateOf(20f) }
 
-    DisposableEffect(Unit) {
-        onUpdateCompass(true, null, manualPitchDeg.toDouble())
-        onDispose { onUpdateCompass(false, null, manualPitchDeg.toDouble()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> onUpdateCompass(true, null, manualPitchDeg.toDouble())
+                    Lifecycle.Event.ON_PAUSE -> onUpdateCompass(false, null, manualPitchDeg.toDouble())
+                    else -> Unit
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            onUpdateCompass(true, null, manualPitchDeg.toDouble())
+        }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            onUpdateCompass(false, null, manualPitchDeg.toDouble())
+        }
     }
 
     val snapshot = state.snapshot

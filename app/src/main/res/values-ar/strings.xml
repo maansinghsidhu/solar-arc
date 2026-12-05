@@ -439,4 +439,10 @@
     <string name="error_email_signup">تعذر إنشاء الحساب.</string>
     <string name="status_password_reset_sent">تم إرسال رابط إعادة التعيين إلى %1$s</string>
     <string name="error_password_reset">تعذر إرسال بريد إعادة تعيين كلمة المرور.</string>
+    <string name="legal_btn_privacy_web">عرض سياسة الخصوصية عبر الإنترنت</string>
+    <string name="dialog_delete_web_link">دليل حذف الحساب عبر الإنترنت</string>
+    <string name="status_open_url_failed">تعذر فتح الرابط. تفضل بزيارة: %1$s</string>
+    <string name="status_backup_empty">ملف النسخ الاحتياطي المحدد فارغ</string>
+    <string name="status_backup_too_large">ملف النسخ الاحتياطي يتجاوز حد 2 ميجابايت</string>
+    <string name="status_backup_read_failed">تعذرت قراءة ملف النسخ الاحتياطي المحدد</string>
 </resources>

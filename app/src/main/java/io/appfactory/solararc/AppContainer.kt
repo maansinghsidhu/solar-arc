@@ -46,6 +46,7 @@ class AppContainer(context: Context, private val authRepositoryOverride: Account
     }
     val backupRepository: BackupRepository by lazy {
         BackupRepository(
+            database = database,
             locationDao = database.savedLocationDao(),
             shootPlanDao = database.shootPlanDao(),
             notificationRuleDao = database.notificationRuleDao(),

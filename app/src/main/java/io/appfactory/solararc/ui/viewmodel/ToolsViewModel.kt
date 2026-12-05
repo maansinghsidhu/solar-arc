@@ -2,12 +2,14 @@ package io.appfactory.solararc.ui.viewmodel
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.solararc.AppContainer
 import io.appfactory.solararc.R
-import io.appfactory.solararc.data.model.NotificationRule
 import io.appfactory.solararc.data.model.SavedLocation
 import io.appfactory.solararc.data.model.ShootPlan
 import io.appfactory.solararc.data.model.UserPreferences
@@ -24,13 +26,17 @@ import io.appfactory.solararc.domain.model.SolarEventType
 import io.appfactory.solararc.platform.AppTier
 import io.appfactory.solararc.platform.ShareExportHelper
 import io.appfactory.solararc.platform.alerts.SolarAlertScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 enum class ToolsSubTab(val label: String, @StringRes val labelRes: Int) {
@@ -60,17 +66,30 @@ data class ToolsUiState(
     val statusMessage: String? = null,
 )
 
-class ToolsViewModel(private val container: AppContainer, private val appContext: Context) : ViewModel() {
-    private val activeSubTab = MutableStateFlow(ToolsSubTab.SHADOW_PANEL)
-    private val objectHeightMeters = MutableStateFlow(2.0)
+class ToolsViewModel(
+    private val container: AppContainer,
+    private val appContext: Context,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
+) : ViewModel() {
+    private val activeSubTab =
+        savedStateHandle.getStateFlow(KEY_ACTIVE_SUB_TAB, ToolsSubTab.SHADOW_PANEL.name)
+            .map { name -> runCatching { ToolsSubTab.valueOf(name) }.getOrDefault(ToolsSubTab.SHADOW_PANEL) }
+    private val objectHeightMeters =
+        savedStateHandle.getStateFlow(KEY_OBJECT_HEIGHT_METERS, 2.0)
+            .map { h -> h.takeIf { it.isFinite() }?.coerceIn(0.1, 1000.0) ?: 2.0 }
     private val shadowMinute = MutableStateFlow(720)
-    private val targetAzimuth = MutableStateFlow("299")
+    private val targetAzimuth = savedStateHandle.getStateFlow(KEY_TARGET_AZIMUTH, "299")
     private val targetTitle = MutableStateFlow(appContext.getString(R.string.tools_default_alignment_title))
     private val bodyFilter = MutableStateFlow(CelestialBodyFilter.SUN)
     private val alignmentMatches = MutableStateFlow<List<AlignmentMatch>>(emptyList())
     private val alertEvent = MutableStateFlow(SolarEventType.GOLDEN_HOUR_EVENING_START)
     private val leadMinutes = MutableStateFlow(20)
     private val statusMessage = MutableStateFlow<String?>(null)
+
+    private val alertPreviewsFlow =
+        container.notificationRuleRepository.rules
+            .map { rules -> rules.map { container.notificationRuleRepository.computeAlertPreview(it) } }
+            .flowOn(Dispatchers.Default)
 
     private val shadowResultsFlow =
         combine(
@@ -103,18 +122,17 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
             },
             combine(
                 container.shootPlanRepository.plans,
-                container.notificationRuleRepository.rules,
+                alertPreviewsFlow,
                 alertEvent,
                 leadMinutes,
-            ) { plans, rules, ev, lead ->
-                AlertAndPlanBundle(plans, rules, ev, lead)
+            ) { plans, previews, ev, lead ->
+                AlertAndPlanBundle(plans, previews, ev, lead)
             },
             combine(container.userPreferences.preferences, statusMessage) { prefs, msg -> prefs to msg },
         ) { header, shadowData, draft, bundle, prefMsg ->
             val (tab, loc, tier) = header
             val (h, min, res) = shadowData
             val (prefs, msg) = prefMsg
-            val previews = bundle.rules.map { container.notificationRuleRepository.computeAlertPreview(it) }
             ToolsUiState(
                 activeSubTab = tab,
                 activeLocation = loc,
@@ -129,7 +147,7 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
                 bodyFilter = draft.bodyFilter,
                 alignmentResults = draft.matches,
                 savedPlans = bundle.plans,
-                alertPreviews = previews,
+                alertPreviews = bundle.previews,
                 selectedAlertEvent = bundle.event,
                 selectedLeadMinutes = bundle.leadMinutes,
                 preferences = prefs,
@@ -142,11 +160,13 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
         )
 
     fun selectSubTab(tab: ToolsSubTab) {
-        activeSubTab.value = tab
+        savedStateHandle[KEY_ACTIVE_SUB_TAB] = tab.name
     }
 
     fun updateShadowInputs(heightMeters: Double? = null, minuteOfDay: Int? = null) {
-        heightMeters?.let { objectHeightMeters.value = it.coerceIn(0.1, 1000.0) }
+        heightMeters?.takeIf { it.isFinite() }?.let {
+            savedStateHandle[KEY_OBJECT_HEIGHT_METERS] = it.coerceIn(0.1, 1000.0)
+        }
         minuteOfDay?.let { shadowMinute.value = it.coerceIn(0, 1439) }
     }
 
@@ -155,7 +175,7 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
         titleText: String? = null,
         filter: CelestialBodyFilter? = null,
     ) {
-        azimuthText?.let { targetAzimuth.value = it }
+        azimuthText?.let { savedStateHandle[KEY_TARGET_AZIMUTH] = it }
         titleText?.let { targetTitle.value = it }
         filter?.let { bodyFilter.value = it }
     }
@@ -163,7 +183,9 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
     fun runAlignmentSearch(savePlan: Boolean) {
         viewModelScope.launch {
             val loc = uiState.value.activeLocation ?: return@launch
-            val parsedAz = (targetAzimuth.value.toDoubleOrNull() ?: 299.0).coerceIn(0.0, 359.9)
+            val parsedAz =
+                (targetAzimuth.value.trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: 299.0)
+                    .coerceIn(0.0, 359.9)
             val zone = loc.resolveZoneId()
             val startDate = LocalDate.now(zone)
             val matches =
@@ -210,32 +232,48 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
         viewModelScope.launch {
             val state = uiState.value
             val loc = state.activeLocation
-            val icsContent =
-                when {
-                    plan != null -> container.shootPlanRepository.exportPlanToIcs(plan)
-                    loc != null && state.alignmentResults.isNotEmpty() ->
-                        IcsExporter.exportAlignmentMatches(
-                            title =
-                            state.targetTitleInput.ifBlank {
-                                appContext.getString(R.string.tools_default_ics_title)
-                            },
-                            locationName = loc.name,
-                            coordinate = loc.toGeoCoordinate(),
-                            matches = state.alignmentResults,
-                        )
-                    else -> null
+            val prepared =
+                withContext(Dispatchers.IO) {
+                    val icsContent =
+                        when {
+                            plan != null -> container.shootPlanRepository.exportPlanToIcs(plan)
+                            loc != null && state.alignmentResults.isNotEmpty() ->
+                                IcsExporter.exportAlignmentMatches(
+                                    title =
+                                    state.targetTitleInput.ifBlank {
+                                        appContext.getString(R.string.tools_default_ics_title)
+                                    },
+                                    locationName = loc.name,
+                                    coordinate = loc.toGeoCoordinate(),
+                                    matches = state.alignmentResults,
+                                )
+                            else -> null
+                        }
+                    if (icsContent == null) {
+                        null
+                    } else {
+                        val fileUri =
+                            ShareExportHelper.prepareTextFile(
+                                context = appContext,
+                                fileName = "solararc_alignment.ics",
+                                content = icsContent,
+                            )
+                        icsContent to fileUri
+                    }
                 }
-            if (icsContent == null) {
+            if (prepared == null) {
                 statusMessage.value = appContext.getString(R.string.status_ics_search_first)
             } else {
+                val (icsContent, fileUri) = prepared
                 val ok =
-                    ShareExportHelper.shareTextFile(
-                        context = appContext,
-                        fileName = "solararc_alignment.ics",
-                        mimeType = "text/calendar",
-                        content = icsContent,
-                        chooserTitle = appContext.getString(R.string.chooser_export_ics),
-                    )
+                    fileUri != null &&
+                        ShareExportHelper.launchFileShareChooser(
+                            context = appContext,
+                            uri = fileUri,
+                            mimeType = "text/calendar",
+                            previewText = icsContent,
+                            chooserTitle = appContext.getString(R.string.chooser_export_ics),
+                        )
                 statusMessage.value =
                     appContext.getString(
                         if (ok) R.string.status_ics_opened else R.string.status_ics_prepared,
@@ -306,14 +344,25 @@ class ToolsViewModel(private val container: AppContainer, private val appContext
 
     private data class AlertAndPlanBundle(
         val plans: List<ShootPlan>,
-        val rules: List<NotificationRule>,
+        val previews: List<ScheduledAlertPreview>,
         val event: SolarEventType,
         val leadMinutes: Int,
     )
 
     companion object {
+        private const val KEY_ACTIVE_SUB_TAB = "tools_active_sub_tab"
+        private const val KEY_OBJECT_HEIGHT_METERS = "tools_object_height_meters"
+        private const val KEY_TARGET_AZIMUTH = "tools_target_azimuth"
+
         fun factory(container: AppContainer, context: Context): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = ToolsViewModel(
+                    container = container,
+                    appContext = context.applicationContext,
+                    savedStateHandle = extras.createSavedStateHandle(),
+                ) as T
+
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
                     ToolsViewModel(container, context.applicationContext) as T

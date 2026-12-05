@@ -439,4 +439,10 @@
     <string name="error_email_signup">Tidak dapat membuat akun.</string>
     <string name="status_password_reset_sent">Tautan atur ulang kata sandi dikirim ke %1$s</string>
     <string name="error_password_reset">Tidak dapat mengirim email pengaturan ulang kata sandi.</string>
+    <string name="legal_btn_privacy_web">Lihat Kebijakan Privasi Online</string>
+    <string name="dialog_delete_web_link">Panduan Penghapusan Akun Online</string>
+    <string name="status_open_url_failed">Tidak dapat membuka tautan. Kunjungi: %1$s</string>
+    <string name="status_backup_empty">File cadangan yang dipilih kosong</string>
+    <string name="status_backup_too_large">File cadangan melebihi batas 2 MB</string>
+    <string name="status_backup_read_failed">Tidak dapat membaca file cadangan yang dipilih</string>
 </resources>

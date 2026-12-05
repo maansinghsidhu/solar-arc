@@ -439,4 +439,10 @@
     <string name="error_email_signup">Não foi possível criar a conta.</string>
     <string name="status_password_reset_sent">Link de redefinição enviado para %1$s</string>
     <string name="error_password_reset">Não foi possível enviar o e-mail de redefinição.</string>
+    <string name="legal_btn_privacy_web">Ver Política de Privacidade Online</string>
+    <string name="dialog_delete_web_link">Guia Online de Exclusão de Conta</string>
+    <string name="status_open_url_failed">Não foi possível abrir o link. Acesse: %1$s</string>
+    <string name="status_backup_empty">O arquivo de backup selecionado está vazio</string>
+    <string name="status_backup_too_large">O arquivo de backup excede o limite de 2 MB</string>
+    <string name="status_backup_read_failed">Não foi possível ler o arquivo de backup selecionado</string>
 </resources>

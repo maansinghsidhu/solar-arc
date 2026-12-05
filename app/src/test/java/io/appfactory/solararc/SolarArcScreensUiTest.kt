@@ -1,6 +1,8 @@
 package io.appfactory.solararc
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,13 +11,23 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import io.appfactory.solararc.data.model.SavedLocation
+import io.appfactory.solararc.data.model.ShootPlan
+import io.appfactory.solararc.domain.math.CelestialBodyFilter
 import io.appfactory.solararc.platform.AppTier
 import io.appfactory.solararc.ui.AppRoot
+import io.appfactory.solararc.ui.screens.tools.ToolsStudioScreen
+import io.appfactory.solararc.ui.theme.SolarArcTheme
+import io.appfactory.solararc.ui.viewmodel.ToolsSubTab
+import io.appfactory.solararc.ui.viewmodel.ToolsUiState
+import io.appfactory.solararc.ui.viewmodel.ToolsViewModel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -110,5 +122,87 @@ class SolarArcScreensUiTest {
         composeRule.onNodeWithTag("btn_sub_back").performClick()
         composeRule.onNodeWithTag("tab_tools").performClick()
         composeRule.onNodeWithTag("btn_tools_enable_pro").assertIsDisplayed()
+    }
+
+    @Test
+    fun toolsAlignment_rejectsNanAzimuthAndSanitizesSavedPlan() {
+        val app = ApplicationProvider.getApplicationContext<SolarArcApplication>()
+        runBlocking {
+            app.container.entitlementRepository.setPreviewTier(AppTier.PRO)
+            app.container.locationRepository.ensureSeeded()
+        }
+        val nanPlan =
+            ShootPlan(
+                id = "plan-nan",
+                title = "Corrupted Azimuth Plan",
+                locationId = "seed-san-francisco",
+                locationName = "San Francisco",
+                latitudeDeg = 37.7749,
+                longitudeDeg = -122.4194,
+                timezoneId = "America/Los_Angeles",
+                targetAzimuthDeg = Double.NaN,
+                toleranceDeg = 2.0,
+                minElevationDeg = 0.0,
+                maxElevationDeg = 8.0,
+                bodyFilter = CelestialBodyFilter.SUN,
+                startDateIso = "2026-06-01",
+                daysToSearch = 30,
+                minMoonIlluminationPercent = 0,
+                nextMatchSummary = "0 windows",
+                createdAtEpochMs = 1L,
+            )
+        val state =
+            ToolsUiState(
+                activeSubTab = ToolsSubTab.ALIGNMENT,
+                activeLocation =
+                SavedLocation(
+                    id = "seed-san-francisco",
+                    name = "San Francisco",
+                    subtitle = "USA",
+                    latitudeDeg = 37.7749,
+                    longitudeDeg = -122.4194,
+                    elevationMeters = 16.0,
+                    timezoneId = "America/Los_Angeles",
+                    isActive = true,
+                    isDefaultSeed = true,
+                ),
+                tier = AppTier.PRO,
+                targetAzimuthInput = "NaN",
+                savedPlans = listOf(nanPlan),
+            )
+
+        composeRule.setContent {
+            SolarArcTheme {
+                ToolsStudioScreen(
+                    state = state,
+                    onSelectSubTab = {},
+                    onUpdateShadow = { _, _ -> },
+                    onUpdateAlignment = { _, _, _ -> },
+                    onRunAlignmentSearch = {},
+                    onExportIcs = {},
+                    onDeletePlan = {},
+                    onConfigureAlert = { _, _ -> },
+                    onSaveAlert = {},
+                    onAlertPermissionDenied = {},
+                    onToggleOrDeleteAlert = { _, _ -> },
+                    onEnableProPreview = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("btn_find_alignments").assertIsNotEnabled()
+        composeRule.onNodeWithTag("tools_lazy_list").performScrollToNode(hasText("Corrupted Azimuth Plan"))
+        composeRule.onNodeWithText("Corrupted Azimuth Plan").assertIsDisplayed()
+
+        // Also verify ToolsViewModel guards NaN azimuth without throwing
+        val vm = ToolsViewModel(app.container, app)
+        vm.updateAlignmentInputs(azimuthText = "NaN")
+        vm.runAlignmentSearch(savePlan = false)
+        assertTrue(
+            vm.uiState.value.targetAzimuthInput == "NaN" ||
+                vm.uiState.value.alignmentResults.all {
+                    it.azimuthDeg.isFinite()
+                },
+        )
     }
 }

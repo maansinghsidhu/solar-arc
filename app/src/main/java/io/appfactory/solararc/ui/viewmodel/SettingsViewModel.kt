@@ -2,6 +2,7 @@ package io.appfactory.solararc.ui.viewmodel
 
 import android.app.Activity
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -16,6 +17,7 @@ import io.appfactory.solararc.platform.DeleteAccountResult
 import io.appfactory.solararc.platform.DistributionInfo
 import io.appfactory.solararc.platform.EntitlementSource
 import io.appfactory.solararc.platform.ShareExportHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 
 enum class SettingsDataAction {
@@ -166,16 +170,45 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
                 when (action) {
                     SettingsDataAction.EXPORT_DAILY_CSV -> runCsvExport(container, appContext)
                     SettingsDataAction.EXPORT_JSON_BACKUP -> runJsonBackupExport(container, appContext)
-                    SettingsDataAction.CLEAR_EXPORT_CACHE -> runClearCache(appContext)
+                    SettingsDataAction.CLEAR_EXPORT_CACHE ->
+                        withContext(Dispatchers.IO) { runClearCache(appContext) }
                     SettingsDataAction.SHARE_APP -> runShareApp(appContext)
                 }
             if (msg != null) asyncFlags.value = asyncFlags.value.copy(status = msg)
         }
     }
 
-    fun importJsonBackup(rawJson: String) {
+    fun importJsonBackup(rawJson: String? = null, uri: Uri? = null) {
         viewModelScope.launch {
-            val res = container.backupRepository.importBackupJson(rawJson)
+            val resolvedJson =
+                when {
+                    rawJson != null -> rawJson
+                    uri != null ->
+                        when (val readResult = withContext(Dispatchers.IO) { readBoundedUriText(appContext, uri) }) {
+                            is BackupUriReadResult.Success -> readResult.text
+                            BackupUriReadResult.Empty -> {
+                                asyncFlags.value =
+                                    asyncFlags.value.copy(status = appContext.getString(R.string.status_backup_empty))
+                                return@launch
+                            }
+                            BackupUriReadResult.TooLarge -> {
+                                asyncFlags.value =
+                                    asyncFlags.value.copy(
+                                        status = appContext.getString(R.string.status_backup_too_large),
+                                    )
+                                return@launch
+                            }
+                            BackupUriReadResult.ReadError -> {
+                                asyncFlags.value =
+                                    asyncFlags.value.copy(
+                                        status = appContext.getString(R.string.status_backup_read_failed),
+                                    )
+                                return@launch
+                            }
+                        }
+                    else -> return@launch
+                }
+            val res = container.backupRepository.importBackupJson(resolvedJson)
             val msg =
                 res.fold(
                     onSuccess = { count -> appContext.getString(R.string.status_imported_items, count) },
@@ -248,10 +281,19 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
         }
     }
 
-    fun clearTransientState(clearStatus: Boolean = false, dismissReauth: Boolean = false) {
+    fun clearTransientState(
+        clearStatus: Boolean = false,
+        dismissReauth: Boolean = false,
+        statusMessage: String? = null,
+    ) {
         asyncFlags.value =
             asyncFlags.value.copy(
-                status = if (clearStatus) null else asyncFlags.value.status,
+                status =
+                when {
+                    statusMessage != null -> statusMessage
+                    clearStatus -> null
+                    else -> asyncFlags.value.status
+                },
                 pendingReauth = if (dismissReauth) null else asyncFlags.value.pendingReauth,
                 deleteError = if (dismissReauth) null else asyncFlags.value.deleteError,
             )
@@ -270,17 +312,29 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
 private suspend fun runCsvExport(container: AppContainer, appContext: Context): String {
     val loc = container.locationRepository.activeLocation.firstOrNull()
         ?: return appContext.getString(R.string.status_select_location_first)
-    val zone = loc.resolveZoneId()
-    val summary = SolarEphemerisEngine.calculateDay(LocalDate.now(zone), loc.toGeoCoordinate(), zone)
-    val csv = container.backupRepository.exportDailyEphemerisCsv(summary)
+    val prepared =
+        withContext(Dispatchers.IO) {
+            val zone = loc.resolveZoneId()
+            val summary = SolarEphemerisEngine.calculateDay(LocalDate.now(zone), loc.toGeoCoordinate(), zone)
+            val csv = container.backupRepository.exportDailyEphemerisCsv(summary)
+            val fileUri =
+                ShareExportHelper.prepareTextFile(
+                    context = appContext,
+                    fileName = "solararc_${loc.id}_${summary.date}.csv",
+                    content = csv,
+                )
+            csv to fileUri
+        }
+    val (csv, fileUri) = prepared
     val ok =
-        ShareExportHelper.shareTextFile(
-            context = appContext,
-            fileName = "solararc_${loc.id}_${summary.date}.csv",
-            mimeType = "text/csv",
-            content = csv,
-            chooserTitle = appContext.getString(R.string.chooser_export_csv),
-        )
+        fileUri != null &&
+            ShareExportHelper.launchFileShareChooser(
+                context = appContext,
+                uri = fileUri,
+                mimeType = "text/csv",
+                previewText = csv,
+                chooserTitle = appContext.getString(R.string.chooser_export_csv),
+            )
     return if (ok) {
         appContext.getString(R.string.status_csv_exported, loc.name)
     } else {
@@ -290,16 +344,56 @@ private suspend fun runCsvExport(container: AppContainer, appContext: Context): 
 
 private suspend fun runJsonBackupExport(container: AppContainer, appContext: Context): String {
     val json = container.backupRepository.exportBackupJson()
+    val fileUri =
+        withContext(Dispatchers.IO) {
+            ShareExportHelper.prepareTextFile(
+                context = appContext,
+                fileName = "solararc_backup.json",
+                content = json,
+            )
+        }
     val ok =
-        ShareExportHelper.shareTextFile(
-            context = appContext,
-            fileName = "solararc_backup.json",
-            mimeType = "application/json",
-            content = json,
-            chooserTitle = appContext.getString(R.string.chooser_export_json),
-        )
+        fileUri != null &&
+            ShareExportHelper.launchFileShareChooser(
+                context = appContext,
+                uri = fileUri,
+                mimeType = "application/json",
+                previewText = json,
+                chooserTitle = appContext.getString(R.string.chooser_export_json),
+            )
     return appContext.getString(if (ok) R.string.status_json_exported else R.string.status_json_failed)
 }
+
+internal sealed interface BackupUriReadResult {
+    data class Success(val text: String) : BackupUriReadResult
+    data object Empty : BackupUriReadResult
+    data object TooLarge : BackupUriReadResult
+    data object ReadError : BackupUriReadResult
+}
+
+internal fun readBoundedUriText(
+    context: Context,
+    uri: Uri,
+    maxBytes: Int = MAX_BACKUP_IMPORT_BYTES,
+): BackupUriReadResult = runCatching {
+    val stream = context.contentResolver.openInputStream(uri) ?: return@runCatching BackupUriReadResult.ReadError
+    stream.use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        val out = ByteArrayOutputStream()
+        var total = 0
+        while (true) {
+            val read = input.read(buffer)
+            if (read == -1) break
+            total += read
+            if (total > maxBytes) return@runCatching BackupUriReadResult.TooLarge
+            out.write(buffer, 0, read)
+        }
+        val text = out.toString(Charsets.UTF_8.name())
+        if (text.isBlank()) BackupUriReadResult.Empty else BackupUriReadResult.Success(text)
+    }
+}.getOrElse { BackupUriReadResult.ReadError }
+
+private const val MAX_BACKUP_IMPORT_BYTES = 2 * 1024 * 1024
 
 private fun runClearCache(appContext: Context): String {
     val removed = ShareExportHelper.clearExportCache(appContext)

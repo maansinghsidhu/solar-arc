@@ -439,4 +439,10 @@
     <string name="error_email_signup">Création du compte impossible.</string>
     <string name="status_password_reset_sent">Lien de réinitialisation envoyé à %1$s</string>
     <string name="error_password_reset">Impossible d’envoyer l’e-mail de réinitialisation.</string>
+    <string name="legal_btn_privacy_web">Voir la politique de confidentialité en ligne</string>
+    <string name="dialog_delete_web_link">Guide de suppression de compte en ligne</string>
+    <string name="status_open_url_failed">Impossible d’ouvrir le lien. Consultez : %1$s</string>
+    <string name="status_backup_empty">Le fichier de sauvegarde sélectionné est vide</string>
+    <string name="status_backup_too_large">Le fichier de sauvegarde dépasse la limite de 2 Mo</string>
+    <string name="status_backup_read_failed">Impossible de lire le fichier de sauvegarde sélectionné</string>
 </resources>

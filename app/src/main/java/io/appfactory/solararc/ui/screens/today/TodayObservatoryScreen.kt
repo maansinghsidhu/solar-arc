@@ -253,12 +253,12 @@ private fun NextWindowHeroCard(snapshot: EphemerisSnapshot, use24h: Boolean) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 ) {
-                    Icon(Icons.Rounded.WbTwilight, null, tint = extras.solarGold, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.WbTwilight, null, tint = extras.solarGoldText, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = eventLabel,
                         style = MaterialTheme.typography.labelLarge,
-                        color = extras.solarGold,
+                        color = extras.solarGoldText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

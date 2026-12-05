@@ -439,4 +439,10 @@
     <string name="error_email_signup">계정을 만들 수 없습니다.</string>
     <string name="status_password_reset_sent">%1$s(으)로 재설정 링크를 보냈습니다</string>
     <string name="error_password_reset">비밀번호 재설정 이메일을 보낼 수 없습니다.</string>
+    <string name="legal_btn_privacy_web">온라인 개인정보 처리방침 보기</string>
+    <string name="dialog_delete_web_link">온라인 계정 삭제 안내</string>
+    <string name="status_open_url_failed">링크를 열 수 없습니다. 방문: %1$s</string>
+    <string name="status_backup_empty">선택한 백업 파일이 비어 있습니다</string>
+    <string name="status_backup_too_large">백업 파일이 2MB 제한을 초과합니다</string>
+    <string name="status_backup_read_failed">선택한 백업 파일을 읽을 수 없습니다</string>
 </resources>

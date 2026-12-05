@@ -439,4 +439,10 @@
     <string name="error_email_signup">无法创建账户。</string>
     <string name="status_password_reset_sent">密码重置链接已发送至 %1$s</string>
     <string name="error_password_reset">无法发送密码重置邮件。</string>
+    <string name="legal_btn_privacy_web">查看在线隐私政策</string>
+    <string name="dialog_delete_web_link">在线账号删除指南</string>
+    <string name="status_open_url_failed">无法打开链接。请访问：%1$s</string>
+    <string name="status_backup_empty">所选备份文件为空</string>
+    <string name="status_backup_too_large">备份文件超过 2 MB 限制</string>
+    <string name="status_backup_read_failed">无法读取所选备份文件</string>
 </resources>

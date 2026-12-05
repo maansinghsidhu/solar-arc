@@ -439,4 +439,10 @@
     <string name="error_email_signup">Unable to create account.</string>
     <string name="status_password_reset_sent">Password reset link sent to %1$s</string>
     <string name="error_password_reset">Could not send password reset email.</string>
+    <string name="legal_btn_privacy_web">View Online Privacy Policy</string>
+    <string name="dialog_delete_web_link">Online Account Deletion Guide</string>
+    <string name="status_open_url_failed">Unable to open link. Visit: %1$s</string>
+    <string name="status_backup_empty">Selected backup file is empty</string>
+    <string name="status_backup_too_large">Backup file exceeds 2 MB limit</string>
+    <string name="status_backup_read_failed">Could not read selected backup file</string>
 </resources>

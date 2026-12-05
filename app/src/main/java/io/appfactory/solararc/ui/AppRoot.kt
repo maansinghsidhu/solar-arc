@@ -240,6 +240,7 @@ private fun AppRootScreenHost(
         observatoryVm = observatoryVm,
         onDismissLocationSheet = { showLocationSheet = false },
         onDismissLegalDoc = { activeLegalDoc = null },
+        onOpenUrlFailed = { msg -> settingsVm.clearTransientState(statusMessage = msg) },
     )
 }
 
@@ -252,6 +253,7 @@ private fun AppRootOverlays(
     observatoryVm: ObservatoryViewModel,
     onDismissLocationSheet: () -> Unit,
     onDismissLegalDoc: () -> Unit,
+    onOpenUrlFailed: (String) -> Unit,
 ) {
     if (showLocationSheet) {
         LocationPickerSheet(
@@ -274,6 +276,7 @@ private fun AppRootOverlays(
             docType = doc,
             isFossBuild = isFossBuild,
             onDismiss = onDismissLegalDoc,
+            onOpenUrlFailed = onOpenUrlFailed,
         )
     }
 }
@@ -405,10 +408,12 @@ private fun TabDestinationContent(
                 onUpdateSensors = settingsVm::updateSensorSettings,
                 onExportCsv = { settingsVm.performDataAction(SettingsDataAction.EXPORT_DAILY_CSV) },
                 onExportJson = { settingsVm.performDataAction(SettingsDataAction.EXPORT_JSON_BACKUP) },
-                onImportJson = settingsVm::importJsonBackup,
+                onImportJson = { raw -> settingsVm.importJsonBackup(rawJson = raw) },
                 onClearExportCache = { settingsVm.performDataAction(SettingsDataAction.CLEAR_EXPORT_CACHE) },
                 onShareApp = { settingsVm.performDataAction(SettingsDataAction.SHARE_APP) },
                 onOpenLegalDoc = onOpenLegalDoc,
+                onImportBackupUri = { uri -> settingsVm.importJsonBackup(uri = uri) },
+                onReportStatus = { msg -> settingsVm.clearTransientState(statusMessage = msg) },
                 modifier = modifier,
             )
     }

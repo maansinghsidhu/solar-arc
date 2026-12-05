@@ -27,7 +27,7 @@ private val DarkHairline = Color(0xFF334155)
 private val StarChartParchment = Color(0xFFFBF8F1)
 private val WarmChartPaper = Color(0xFFF5EFE2)
 private val ChartBorderSurface = Color(0xFFEAE1CE)
-private val BurnishedAmber = Color(0xFFB45309)
+private val BurnishedAmber = Color(0xFF92400E)
 private val PaleSunContainer = Color(0xFFFEF3C7)
 private val DeepUmberText = Color(0xFF451A03)
 private val DawnCrimson = Color(0xFFBE123C)
@@ -93,6 +93,7 @@ val ParchmentLightColors =
 @Immutable
 data class SolarArcExtras(
     val solarGold: Color,
+    val solarGoldText: Color,
     val goldenHourBand: Color,
     val blueHourBand: Color,
     val twilightCoral: Color,
@@ -105,6 +106,7 @@ data class SolarArcExtras(
 val DarkSolarExtras =
     SolarArcExtras(
         solarGold = Color(0xFFF59E0B),
+        solarGoldText = Color(0xFFF59E0B),
         goldenHourBand = Color(0x40FBBF24),
         blueHourBand = Color(0x3D60A5FA),
         twilightCoral = Color(0xFFFB7185),
@@ -116,7 +118,8 @@ val DarkSolarExtras =
 
 val LightSolarExtras =
     SolarArcExtras(
-        solarGold = Color(0xFFD97706),
+        solarGold = Color(0xFFB45309),
+        solarGoldText = Color(0xFF92400E),
         goldenHourBand = Color(0x38F59E0B),
         blueHourBand = Color(0x333B82F6),
         twilightCoral = Color(0xFFBE123C),

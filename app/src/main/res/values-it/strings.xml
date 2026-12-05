@@ -439,4 +439,10 @@
     <string name="error_email_signup">Impossibile creare l’account.</string>
     <string name="status_password_reset_sent">Link di reimpostazione inviato a %1$s</string>
     <string name="error_password_reset">Impossibile inviare l’email di reimpostazione.</string>
+    <string name="legal_btn_privacy_web">Visualizza informativa sulla privacy online</string>
+    <string name="dialog_delete_web_link">Guida online per eliminare l’account</string>
+    <string name="status_open_url_failed">Impossibile aprire il link. Visita: %1$s</string>
+    <string name="status_backup_empty">Il file di backup selezionato è vuoto</string>
+    <string name="status_backup_too_large">Il file di backup supera il limite di 2 MB</string>
+    <string name="status_backup_read_failed">Impossibile leggere il file di backup selezionato</string>
 </resources>

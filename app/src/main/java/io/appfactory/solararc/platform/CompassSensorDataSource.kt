@@ -100,6 +100,9 @@ class AndroidCompassSensorDataSource(context: Context) :
     private var accuracyLevel = SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM
     private var manualSimulationActive = false
 
+    @Volatile
+    private var isStarted = false
+
     private val _readings = MutableStateFlow(fallback.readings.value)
     override val readings: StateFlow<CompassReading> = _readings.asStateFlow()
 
@@ -112,16 +115,20 @@ class AndroidCompassSensorDataSource(context: Context) :
             manualSimulationActive = true
             return
         }
+        if (isStarted) return
         if (rotationSensor != null) {
             manager.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_UI)
         } else {
             accelSensor?.let { manager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
             magSensor?.let { manager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
         }
+        isStarted = true
     }
 
     override fun stop() {
+        if (!isStarted) return
         sensorManager?.unregisterListener(this)
+        isStarted = false
     }
 
     override fun updateCoordinates(latitudeDeg: Double, longitudeDeg: Double) {

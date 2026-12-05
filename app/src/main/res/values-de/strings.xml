@@ -439,4 +439,10 @@
     <string name="error_email_signup">Konto konnte nicht erstellt werden.</string>
     <string name="status_password_reset_sent">Link zum Zurücksetzen an %1$s gesendet</string>
     <string name="error_password_reset">E-Mail zum Zurücksetzen konnte nicht gesendet werden.</string>
+    <string name="legal_btn_privacy_web">Datenschutzerklärung online ansehen</string>
+    <string name="dialog_delete_web_link">Online-Anleitung zur Kontolöschung</string>
+    <string name="status_open_url_failed">Link konnte nicht geöffnet werden. Besuche: %1$s</string>
+    <string name="status_backup_empty">Die ausgewählte Sicherungsdatei ist leer</string>
+    <string name="status_backup_too_large">Die Sicherungsdatei überschreitet das 2-MB-Limit</string>
+    <string name="status_backup_read_failed">Die ausgewählte Sicherungsdatei konnte nicht gelesen werden</string>
 </resources>

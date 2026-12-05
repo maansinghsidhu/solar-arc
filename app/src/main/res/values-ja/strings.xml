@@ -439,4 +439,10 @@
     <string name="error_email_signup">アカウントを作成できませんでした。</string>
     <string name="status_password_reset_sent">%1$s に再設定リンクを送信しました</string>
     <string name="error_password_reset">再設定メールを送信できませんでした。</string>
+    <string name="legal_btn_privacy_web">オンラインのプライバシーポリシーを表示</string>
+    <string name="dialog_delete_web_link">オンラインアカウント削除ガイド</string>
+    <string name="status_open_url_failed">リンクを開けませんでした。アクセス先: %1$s</string>
+    <string name="status_backup_empty">選択したバックアップファイルは空です</string>
+    <string name="status_backup_too_large">バックアップファイルが 2 MB の上限を超えています</string>
+    <string name="status_backup_read_failed">選択したバックアップファイルを読み取れませんでした</string>
 </resources>
