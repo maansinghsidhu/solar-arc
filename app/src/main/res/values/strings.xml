@@ -445,4 +445,9 @@
     <string name="status_backup_empty">Selected backup file is empty</string>
     <string name="status_backup_too_large">Backup file exceeds 2 MB limit</string>
     <string name="status_backup_read_failed">Could not read selected backup file</string>
+    <string name="loc_subtitle_custom">Custom Coordinate Pin</string>
+    <string name="loc_subtitle_gps">Device GPS Pin</string>
+    <string name="tools_default_target_alignment">Target Alignment</string>
+    <string name="tools_plan_no_window">No window found in %1$dd range</string>
+    <string name="tools_plan_windows_next">%1$d windows · Next %2$s</string>
 </resources>

@@ -363,10 +363,16 @@ private fun FossOfflineAccountContent(onExportJson: () -> Unit, onImportJsonClic
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
+        OutlinedButton(
+            onClick = onExportJson,
+            modifier = Modifier.weight(1f).testTag("btn_foss_local_backup"),
+        ) {
             Text(stringResource(R.string.settings_btn_local_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        OutlinedButton(onClick = onImportJsonClick, modifier = Modifier.weight(1f)) {
+        OutlinedButton(
+            onClick = onImportJsonClick,
+            modifier = Modifier.weight(1f).testTag("btn_foss_restore_file"),
+        ) {
             Text(stringResource(R.string.settings_btn_restore_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -592,7 +598,7 @@ private fun DisplaySettingsCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag("chip_theme_${mode.name.lowercase()}"),
                     )
                 }
             }
@@ -668,6 +674,7 @@ private fun SensorCalibrationCard(
                     value = prefs.manualDeclinationDeg.toFloat(),
                     onValueChange = { onUpdateSensors(null, false, it.roundToInt().toDouble(), null) },
                     valueRange = -30f..30f,
+                    modifier = Modifier.testTag("slider_manual_decl"),
                 )
             }
             Text(
@@ -678,6 +685,7 @@ private fun SensorCalibrationCard(
                 value = prefs.arFovDegrees.toFloat(),
                 onValueChange = { onUpdateSensors(null, null, null, it.roundToInt().toDouble()) },
                 valueRange = 30f..110f,
+                modifier = Modifier.testTag("slider_ar_fov"),
             )
         }
     }
@@ -728,7 +736,10 @@ private fun DataAndPrivacyCard(
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onImportJsonClick, modifier = Modifier.weight(1f)) {
+                OutlinedButton(
+                    onClick = onImportJsonClick,
+                    modifier = Modifier.weight(1f).testTag("btn_restore_json"),
+                ) {
                     Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(

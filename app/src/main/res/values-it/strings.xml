@@ -257,7 +257,7 @@
     <string name="settings_btn_json_backup">Backup JSON</string>
     <string name="settings_btn_restore_json">Ripristina JSON</string>
     <string name="settings_btn_clear_cache">Svuota cache</string>
-    <string name="settings_btn_privacy">Privacy Policy</string>
+    <string name="settings_btn_privacy">Informativa sulla Privacy</string>
     <string name="settings_btn_terms">Termini di servizio</string>
     <string name="settings_about_title">Informazioni su SolarArc</string>
     <string name="settings_btn_rate">Valuta</string>
@@ -445,4 +445,9 @@
     <string name="status_backup_empty">Il file di backup selezionato è vuoto</string>
     <string name="status_backup_too_large">Il file di backup supera il limite di 2 MB</string>
     <string name="status_backup_read_failed">Impossibile leggere il file di backup selezionato</string>
+    <string name="loc_subtitle_custom">Segnaposto coordinate personalizzate</string>
+    <string name="loc_subtitle_gps">Segnaposto GPS dispositivo</string>
+    <string name="tools_default_target_alignment">Allineamento target</string>
+    <string name="tools_plan_no_window">Nessuna finestra in %1$dg</string>
+    <string name="tools_plan_windows_next">%1$d finestre · Pross. %2$s</string>
 </resources>

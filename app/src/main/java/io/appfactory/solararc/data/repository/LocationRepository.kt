@@ -59,12 +59,13 @@ class LocationRepository(
         coordinate: GeoCoordinate,
         timezoneId: String,
         makeActive: Boolean = true,
+        subtitle: String = "Custom Coordinate Pin",
     ): SavedLocation = withContext(ioDispatcher) {
         val saved =
             SavedLocation(
                 id = "pin-${UUID.randomUUID()}",
                 name = name.trim().ifBlank { "Custom Pin" },
-                subtitle = "Custom Coordinate Pin",
+                subtitle = subtitle,
                 latitudeDeg = coordinate.latitudeDeg,
                 longitudeDeg = coordinate.longitudeDeg,
                 elevationMeters = coordinate.elevationMeters,

@@ -1,7 +1,0 @@
-appId: io.appfactory.solararc
----
-- launchApp:
-    clearState: true
-- assertVisible:
-    text: ".*"
-- takeScreenshot: "01-home-launch"

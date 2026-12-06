@@ -445,4 +445,9 @@
     <string name="status_backup_empty">Die ausgewählte Sicherungsdatei ist leer</string>
     <string name="status_backup_too_large">Die Sicherungsdatei überschreitet das 2-MB-Limit</string>
     <string name="status_backup_read_failed">Die ausgewählte Sicherungsdatei konnte nicht gelesen werden</string>
+    <string name="loc_subtitle_custom">Benutzerdefinierter Koordinaten-Pin</string>
+    <string name="loc_subtitle_gps">Geräte-GPS-Pin</string>
+    <string name="tools_default_target_alignment">Zielausrichtung</string>
+    <string name="tools_plan_no_window">Kein Fenster in %1$dT</string>
+    <string name="tools_plan_windows_next">%1$d Fenster · Nächste %2$s</string>
 </resources>

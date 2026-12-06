@@ -445,4 +445,9 @@
     <string name="status_backup_empty">O arquivo de backup selecionado está vazio</string>
     <string name="status_backup_too_large">O arquivo de backup excede o limite de 2 MB</string>
     <string name="status_backup_read_failed">Não foi possível ler o arquivo de backup selecionado</string>
+    <string name="loc_subtitle_custom">Pin de coordenadas personalizadas</string>
+    <string name="loc_subtitle_gps">Pin GPS do dispositivo</string>
+    <string name="tools_default_target_alignment">Alinhamento alvo</string>
+    <string name="tools_plan_no_window">Nenhuma janela em %1$dd</string>
+    <string name="tools_plan_windows_next">%1$d janelas · Próx. %2$s</string>
 </resources>

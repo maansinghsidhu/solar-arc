@@ -445,4 +445,9 @@
     <string name="status_backup_empty">選択したバックアップファイルは空です</string>
     <string name="status_backup_too_large">バックアップファイルが 2 MB の上限を超えています</string>
     <string name="status_backup_read_failed">選択したバックアップファイルを読み取れませんでした</string>
+    <string name="loc_subtitle_custom">カスタム座標ピン</string>
+    <string name="loc_subtitle_gps">端末GPSピン</string>
+    <string name="tools_default_target_alignment">ターゲット方位アライメント</string>
+    <string name="tools_plan_no_window">%1$d日間で該当なし</string>
+    <string name="tools_plan_windows_next">%1$d件 · 次回 %2$s</string>
 </resources>

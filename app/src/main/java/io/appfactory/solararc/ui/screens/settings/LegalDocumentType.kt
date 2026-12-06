@@ -26,10 +26,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.R
 
@@ -65,6 +68,7 @@ enum class LegalDocumentType(val title: String, @StringRes val titleRes: Int) {
     OPEN_SOURCE_LICENSES("Open-Source Licenses", R.string.legal_licenses_title),
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LegalDocumentDialog(
     docType: LegalDocumentType,
@@ -77,6 +81,7 @@ fun LegalDocumentDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(docType.titleRes)) },
         text = {
             Column(
@@ -119,7 +124,9 @@ fun LegalDocumentDialog(
             null
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_legal_close")) {
+                Text(stringResource(R.string.action_close))
+            }
         },
     )
 }

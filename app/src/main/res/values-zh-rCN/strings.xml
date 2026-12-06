@@ -445,4 +445,9 @@
     <string name="status_backup_empty">所选备份文件为空</string>
     <string name="status_backup_too_large">备份文件超过 2 MB 限制</string>
     <string name="status_backup_read_failed">无法读取所选备份文件</string>
+    <string name="loc_subtitle_custom">自定义坐标定位点</string>
+    <string name="loc_subtitle_gps">设备 GPS 定位点</string>
+    <string name="tools_default_target_alignment">目标方位对齐</string>
+    <string name="tools_plan_no_window">%1$d天内无匹配窗口</string>
+    <string name="tools_plan_windows_next">%1$d 个窗口 · 下次 %2$s</string>
 </resources>

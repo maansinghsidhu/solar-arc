@@ -219,6 +219,7 @@ class ObservatoryViewModel(
                 coordinate = GeoCoordinate(clampedLat, clampedLon),
                 timezoneId = resolvedTz,
                 makeActive = true,
+                subtitle = appContext.getString(R.string.loc_subtitle_custom),
             )
             SolarArcWidgetUpdater.requestUpdate(appContext)
             statusBanner.value = appContext.getString(R.string.status_pinned_custom)
@@ -247,6 +248,7 @@ class ObservatoryViewModel(
                     coordinate = coord,
                     timezoneId = tz,
                     makeActive = true,
+                    subtitle = appContext.getString(R.string.loc_subtitle_gps),
                 )
                 SolarArcWidgetUpdater.requestUpdate(appContext)
                 statusBanner.value = appContext.getString(R.string.status_gps_updated)

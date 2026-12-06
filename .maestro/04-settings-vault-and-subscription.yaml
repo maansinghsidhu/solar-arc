@@ -1,0 +1,166 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "tab_settings"
+    timeout: 15000
+- tapOn:
+    id: "tab_settings"
+- extendedWaitUntil:
+    visible:
+      id: "btn_open_subscription"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/23_settings_top"
+
+- tapOn:
+    id: "btn_open_subscription"
+- extendedWaitUntil:
+    visible:
+      id: "btn_sub_primary_cta"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/24_subscription_free"
+- tapOn:
+    id: "btn_sub_primary_cta"
+- extendedWaitUntil:
+    visible: ".*PRO PREVIEW ACTIVE.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/25_subscription_pro_active"
+- tapOn:
+    id: "btn_sub_back"
+
+- extendedWaitUntil:
+    visible:
+      id: "card_language_selector"
+    timeout: 10000
+- tapOn:
+    id: "card_language_selector"
+- extendedWaitUntil:
+    visible:
+      id: "lang_option_es"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/26_settings_language_dialog"
+- tapOn:
+    id: "btn_lang_cancel"
+
+- scrollUntilVisible:
+    element:
+      id: "chip_theme_light"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "chip_theme_light"
+- tapOn:
+    id: "switch_metric_units"
+- tapOn:
+    id: "switch_24h_time"
+- takeScreenshot: "maestro-artifacts/buttons/27_settings_parchment_light"
+- tapOn:
+    id: "chip_theme_dark"
+- takeScreenshot: "maestro-artifacts/buttons/28_settings_observatory_dark"
+
+- scrollUntilVisible:
+    element:
+      id: "switch_auto_decl"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "switch_auto_decl"
+- extendedWaitUntil:
+    visible:
+      id: "slider_manual_decl"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/29_settings_manual_decl"
+- tapOn:
+    id: "switch_auto_decl"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_export_csv"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_export_csv"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "maestro-artifacts/buttons/30_settings_csv_share"
+- pressKey: back
+
+- scrollUntilVisible:
+    element:
+      id: "btn_clear_cache"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_clear_cache"
+- extendedWaitUntil:
+    visible:
+      id: "btn_confirm_clear_cache"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/31_settings_clear_cache_dialog"
+- tapOn:
+    id: "btn_confirm_clear_cache"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_privacy_policy"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_privacy_policy"
+- extendedWaitUntil:
+    visible:
+      id: "btn_legal_close"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/32_settings_privacy_dialog"
+- tapOn:
+    id: "btn_legal_close"
+
+- tapOn:
+    id: "btn_terms_of_service"
+- extendedWaitUntil:
+    visible:
+      id: "btn_legal_close"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/33_settings_terms_dialog"
+- tapOn:
+    id: "btn_legal_close"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_oss_licenses"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_oss_licenses"
+- extendedWaitUntil:
+    visible:
+      id: "btn_legal_close"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/34_settings_licenses_dialog"
+- tapOn:
+    id: "btn_legal_close"
+
+- scrollUntilVisible:
+    element:
+      id: "section_developer_preview"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "section_developer_preview"
+- scrollUntilVisible:
+    element:
+      id: "switch_pro_preview"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/35_settings_dev_preview"
+- tapOn:
+    id: "switch_pro_preview"
+- extendedWaitUntil:
+    visible: ".*FREE TIER.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/36_settings_reverted_free"

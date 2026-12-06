@@ -445,4 +445,9 @@
     <string name="status_backup_empty">File cadangan yang dipilih kosong</string>
     <string name="status_backup_too_large">File cadangan melebihi batas 2 MB</string>
     <string name="status_backup_read_failed">Tidak dapat membaca file cadangan yang dipilih</string>
+    <string name="loc_subtitle_custom">Pin Koordinat Kustom</string>
+    <string name="loc_subtitle_gps">Pin GPS Perangkat</string>
+    <string name="tools_default_target_alignment">Penyelarasan Target</string>
+    <string name="tools_plan_no_window">Tidak ada jendela dalam %1$dh</string>
+    <string name="tools_plan_windows_next">%1$d jendela · Berikutnya %2$s</string>
 </resources>

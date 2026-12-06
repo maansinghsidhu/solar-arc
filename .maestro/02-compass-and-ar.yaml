@@ -1,0 +1,55 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "tab_compass"
+    timeout: 15000
+- tapOn:
+    id: "tab_compass"
+- extendedWaitUntil:
+    visible:
+      id: "btn_mode_dial"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/12_compass_dial"
+
+- tapOn:
+    id: "btn_mode_ar"
+- extendedWaitUntil:
+    visible:
+      id: "btn_unlock_ar_pro"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/13_compass_ar_locked"
+
+- tapOn:
+    id: "btn_unlock_ar_pro"
+- extendedWaitUntil:
+    visible: "(CAMERAX AR LIVE|STARFIELD SKY SIMULATOR)"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/14_compass_ar_pro_unlocked"
+
+- tapOn:
+    id: "btn_ar_camera_toggle"
+- tapOn:
+    text: "While using the app"
+    optional: true
+- tapOn:
+    text: "Allow"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "btn_ar_camera_toggle"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/15_compass_ar_camera_toggle"
+
+- tapOn:
+    id: "btn_mode_dial"
+- extendedWaitUntil:
+    visible:
+      id: "slider_compass_time"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/16_compass_back_to_dial"

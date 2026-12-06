@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -49,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.R
@@ -218,6 +220,7 @@ private fun ObservatoryHeader(
             AssistChip(
                 onClick = onOpenDatePicker,
                 label = { Text(Formatters.formatDate(selectedDate), style = MaterialTheme.typography.labelLarge) },
+                modifier = Modifier.testTag("btn_date_picker"),
             )
             IconButton(onClick = onNextDay, modifier = Modifier.testTag("btn_next_day")) {
                 Icon(
@@ -432,7 +435,7 @@ private fun MetricCell(label: String, value: String, tag: String? = null, modifi
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
@@ -621,13 +624,14 @@ private fun formatTimeWithAzimuth(time: java.time.ZonedDateTime?, azimuthDeg: Do
         "$tStr$azStr"
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun SolarDatePickerDialog(initialDate: LocalDate, onDateSelected: (LocalDate) -> Unit, onDismiss: () -> Unit) {
     val initialMillis = initialDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     val state = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
     DatePickerDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         confirmButton = {
             TextButton(
                 onClick = {
@@ -635,10 +639,13 @@ private fun SolarDatePickerDialog(initialDate: LocalDate, onDateSelected: (Local
                     val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                     onDateSelected(picked)
                 },
+                modifier = Modifier.testTag("btn_date_confirm"),
             ) { Text(stringResource(R.string.action_select)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_date_cancel")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     ) {
         DatePicker(state = state)

@@ -1,0 +1,98 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "tab_tools"
+    timeout: 15000
+- tapOn:
+    id: "tab_tools"
+- extendedWaitUntil:
+    visible:
+      id: "btn_tools_enable_pro"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/17_tools_free_locked"
+
+- tapOn:
+    id: "btn_tools_enable_pro"
+- extendedWaitUntil:
+    visible: "Solar-Panel Tilt Optimizer"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/18_tools_shadow_pro_unlocked"
+
+- tapOn:
+    id: "input_object_height"
+- eraseText: 10
+- inputText: "10"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Seasonal Noon Shadow Comparison"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/19_tools_shadow_10m"
+
+- scrollUntilVisible:
+    element:
+      id: "subtab_alignment"
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: "subtab_alignment"
+- extendedWaitUntil:
+    visible:
+      id: "btn_find_alignments"
+    timeout: 10000
+- tapOn:
+    id: "chip_preset_east"
+- tapOn:
+    id: "chip_body_both"
+- tapOn:
+    id: "input_shoot_name"
+- eraseText: 25
+- inputText: "Equinox Bridge"
+- hideKeyboard
+- tapOn:
+    id: "btn_find_alignments"
+- extendedWaitUntil:
+    visible: "SAVED SHOOT PLANS"
+    timeout: 15000
+- assertVisible: "Equinox Bridge"
+- takeScreenshot: "maestro-artifacts/buttons/20_tools_alignment_saved"
+
+- tapOn:
+    id: "btn_export_ics"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "maestro-artifacts/buttons/21_tools_ics_share_sheet"
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: "subtab_alerts"
+    timeout: 10000
+
+- tapOn:
+    id: "subtab_alerts"
+- extendedWaitUntil:
+    visible:
+      id: "btn_save_alert"
+    timeout: 10000
+- tapOn:
+    id: "chip_alert_event_sunrise"
+- tapOn:
+    id: "chip_alert_lead_30"
+- tapOn:
+    id: "btn_save_alert"
+- tapOn:
+    text: "Allow"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: ".*30m before.*"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/22_tools_alert_scheduled"
