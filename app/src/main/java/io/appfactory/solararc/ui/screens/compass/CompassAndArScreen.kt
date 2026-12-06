@@ -261,10 +261,13 @@ private fun DialViewportCard(
                 onValueChange = { onScrubMinute(it.roundToInt()) },
                 valueRange = 0f..1439f,
                 modifier =
-                Modifier.fillMaxWidth().semantics {
-                    contentDescription = scrubCd
-                    stateDescription = timeLabel
-                },
+                Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = scrubCd
+                        stateDescription = timeLabel
+                    }
+                    .testTag("slider_compass_time"),
             )
         }
     }
@@ -409,7 +412,7 @@ private fun ArViewportControlsRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        OutlinedButton(onClick = onToggleClick) {
+        OutlinedButton(onClick = onToggleClick, modifier = Modifier.testTag("btn_ar_camera_toggle")) {
             Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             val btnText =
@@ -664,10 +667,13 @@ private fun ManualHeadingCalibrationCard(
                     onValueChange = onPitchChange,
                     valueRange = -20f..75f,
                     modifier =
-                    Modifier.fillMaxWidth().semantics {
-                        contentDescription = pitchCd
-                        stateDescription = pitchState
-                    },
+                    Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            contentDescription = pitchCd
+                            stateDescription = pitchState
+                        }
+                        .testTag("slider_ar_pitch"),
                 )
             }
         }

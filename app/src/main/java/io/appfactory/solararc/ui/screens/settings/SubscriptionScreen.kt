@@ -424,10 +424,16 @@ private fun SubscriptionActionsSection(
         }
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            TextButton(onClick = { onOpenLegalDoc(LegalDocumentType.PRIVACY_POLICY) }) {
+            TextButton(
+                onClick = { onOpenLegalDoc(LegalDocumentType.PRIVACY_POLICY) },
+                modifier = Modifier.testTag("btn_sub_privacy"),
+            ) {
                 Text(stringResource(R.string.settings_btn_privacy))
             }
-            TextButton(onClick = { onOpenLegalDoc(LegalDocumentType.TERMS_OF_SERVICE) }) {
+            TextButton(
+                onClick = { onOpenLegalDoc(LegalDocumentType.TERMS_OF_SERVICE) },
+                modifier = Modifier.testTag("btn_sub_terms"),
+            ) {
                 Text(stringResource(R.string.settings_btn_terms))
             }
         }

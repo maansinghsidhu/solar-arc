@@ -144,6 +144,9 @@ private fun LocationSheetBody(
     onOpenCustomDialog: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // Keep synchronous local state so fast IME / automated input never drops keystrokes while
+    // catalog search results stream asynchronously from Dispatchers.Default.
+    var localQuery by rememberSaveable { mutableStateOf(searchQuery) }
     Column(
         modifier =
         Modifier
@@ -158,8 +161,11 @@ private fun LocationSheetBody(
     ) {
         Text(text = stringResource(R.string.loc_sheet_title), style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
-            value = searchQuery,
-            onValueChange = onQueryChange,
+            value = localQuery,
+            onValueChange = { next ->
+                localQuery = next
+                onQueryChange(next)
+            },
             modifier = Modifier.fillMaxWidth().testTag("input_city_search"),
             singleLine = true,
             leadingIcon = {
@@ -292,7 +298,10 @@ private fun SavedPinRow(location: SavedLocation, canDelete: Boolean, onSelect: (
                     tint = MaterialTheme.colorScheme.primary,
                 )
             } else if (canDelete) {
-                IconButton(onClick = onDelete) {
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.testTag("btn_delete_pin_${location.id}"),
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
                         contentDescription = stringResource(R.string.loc_cd_delete_pin),
@@ -342,6 +351,7 @@ private fun WorldCityRow(city: WorldCity, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -352,6 +362,7 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.loc_dialog_title)) },
         text = {
             Column(
@@ -363,6 +374,7 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                     onValueChange = { name = it },
                     label = { Text(stringResource(R.string.loc_field_name)) },
                     singleLine = true,
+                    modifier = Modifier.testTag("input_pin_name"),
                 )
                 OutlinedTextField(
                     value = latText,
@@ -370,6 +382,7 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                     label = { Text(stringResource(R.string.loc_field_lat)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
+                    modifier = Modifier.testTag("input_pin_lat"),
                 )
                 OutlinedTextField(
                     value = lonText,
@@ -377,6 +390,7 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                     label = { Text(stringResource(R.string.loc_field_lon)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true,
+                    modifier = Modifier.testTag("input_pin_lon"),
                 )
                 errorMsg?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
@@ -386,8 +400,8 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
         confirmButton = {
             Button(
                 onClick = {
-                    val lat = latText.trim().toDoubleOrNull()
-                    val lon = lonText.trim().toDoubleOrNull()
+                    val lat = latText.trim().replace(',', '.').toDoubleOrNull()
+                    val lon = lonText.trim().replace(',', '.').toDoubleOrNull()
                     if (!isValidCoordinate(lat, lon)) {
                         errorMsg = context.getString(R.string.loc_error_invalid_coords)
                     } else {
@@ -399,10 +413,13 @@ private fun CustomPinDialog(onConfirm: (String, Double, Double, String) -> Unit,
                         )
                     }
                 },
+                modifier = Modifier.testTag("btn_save_custom_pin"),
             ) { Text(stringResource(R.string.loc_btn_save_pin)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_custom_pin")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }

@@ -445,4 +445,9 @@
     <string name="status_backup_empty">Seçilen yedekleme dosyası boş</string>
     <string name="status_backup_too_large">Yedekleme dosyası 2 MB sınırını aşıyor</string>
     <string name="status_backup_read_failed">Seçilen yedekleme dosyası okunamadı</string>
+    <string name="loc_subtitle_custom">Özel Koordinat Pini</string>
+    <string name="loc_subtitle_gps">Cihaz GPS Pini</string>
+    <string name="tools_default_target_alignment">Hedef Hizalama</string>
+    <string name="tools_plan_no_window">%1$dg aralıkta pencere yok</string>
+    <string name="tools_plan_windows_next">%1$d pencere · Sonraki %2$s</string>
 </resources>

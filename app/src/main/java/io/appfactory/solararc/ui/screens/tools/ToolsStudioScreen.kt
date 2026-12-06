@@ -145,9 +145,14 @@ fun ToolsStudioScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ToolsSubTabRow(activeTab: ToolsSubTab, onSelect: (ToolsSubTab) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         ToolsSubTab.entries.forEach { tab ->
             val tag =
                 when (tab) {
@@ -159,7 +164,7 @@ private fun ToolsSubTabRow(activeTab: ToolsSubTab, onSelect: (ToolsSubTab) -> Un
                 selected = activeTab == tab,
                 onClick = { onSelect(tab) },
                 label = { Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                modifier = Modifier.weight(1f).testTag(tag),
+                modifier = Modifier.testTag(tag),
             )
         }
     }
@@ -182,10 +187,16 @@ private fun SavedPlanRow(plan: ShootPlan, onExport: () -> Unit, onDelete: () -> 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onExport) {
+            IconButton(
+                onClick = onExport,
+                modifier = Modifier.testTag("btn_export_plan_ics_${plan.id}"),
+            ) {
                 Icon(Icons.Rounded.CalendarMonth, contentDescription = stringResource(R.string.tools_cd_export_ics))
             }
-            IconButton(onClick = onDelete) {
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.testTag("btn_delete_plan_${plan.id}"),
+            ) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.tools_cd_delete_plan))
             }
         }
@@ -417,7 +428,7 @@ private fun AlignmentPlannerSection(
     onSearch: (Boolean) -> Unit,
     onExportIcs: () -> Unit,
 ) {
-    val parsedAz = state.targetAzimuthInput.trim().toDoubleOrNull()
+    val parsedAz = state.targetAzimuthInput.trim().replace(',', '.').toDoubleOrNull()
     val azimuthInvalid = parsedAz == null || !parsedAz.isFinite() || parsedAz !in 0.0..<360.0
 
     Surface(
@@ -433,7 +444,7 @@ private fun AlignmentPlannerSection(
                 label = { Text(stringResource(R.string.tools_alignment_shoot_name)) },
                 singleLine = true,
                 enabled = isPro,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("input_shoot_name"),
             )
             OutlinedTextField(
                 value = state.targetAzimuthInput,
@@ -483,16 +494,17 @@ private fun AlignmentChipsGroup(
     ) {
         val presets =
             listOf(
-                R.string.tools_preset_east to "90",
-                R.string.tools_preset_west to "270",
-                R.string.tools_preset_nyc to "299",
+                Triple(R.string.tools_preset_east, "90", "chip_preset_east"),
+                Triple(R.string.tools_preset_west, "270", "chip_preset_west"),
+                Triple(R.string.tools_preset_nyc, "299", "chip_preset_nyc"),
             )
-        presets.forEach { (labelRes, az) ->
+        presets.forEach { (labelRes, az, tag) ->
             FilterChip(
                 selected = state.targetAzimuthInput == az,
                 onClick = { onUpdateAlignment(az, null, null) },
                 enabled = isPro,
                 label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag(tag),
             )
         }
     }
@@ -506,6 +518,7 @@ private fun AlignmentChipsGroup(
                 onClick = { onUpdateAlignment(null, null, filter) },
                 enabled = isPro,
                 label = { Text(stringResource(filter.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag("chip_body_${filter.name.lowercase()}"),
             )
         }
     }
@@ -614,6 +627,7 @@ private fun AlertConfiguratorCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
+                        modifier = Modifier.testTag("chip_alert_event_${ev.name.lowercase()}"),
                     )
                 }
             }
@@ -630,6 +644,7 @@ private fun AlertConfiguratorCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
+                        modifier = Modifier.testTag("chip_alert_lead_$mins"),
                     )
                 }
             }
@@ -690,8 +705,15 @@ private fun AlertRuleRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = preview.rule.enabled, onCheckedChange = onToggle)
-            IconButton(onClick = onDelete) {
+            Switch(
+                checked = preview.rule.enabled,
+                onCheckedChange = onToggle,
+                modifier = Modifier.testTag("switch_alert_${preview.rule.id}"),
+            )
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.testTag("btn_delete_alert_${preview.rule.id}"),
+            ) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.tools_cd_delete_alert))
             }
         }
@@ -717,6 +739,7 @@ private fun ToolKeyValue(label: String, value: String) {
     }
 }
 
-private fun parseValidObjectHeightMeters(raw: String, useMetric: Boolean): Double? = raw.trim().toDoubleOrNull()
-    ?.takeIf { it.isFinite() && it > 0.0 && it <= 5000.0 }
-    ?.let { if (useMetric) it else it / 3.28084 }
+private fun parseValidObjectHeightMeters(raw: String, useMetric: Boolean): Double? =
+    raw.trim().replace(',', '.').toDoubleOrNull()
+        ?.takeIf { it.isFinite() && it > 0.0 && it <= 5000.0 }
+        ?.let { if (useMetric) it else it / 3.28084 }

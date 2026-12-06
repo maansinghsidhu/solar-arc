@@ -445,4 +445,9 @@
     <string name="status_backup_empty">ملف النسخ الاحتياطي المحدد فارغ</string>
     <string name="status_backup_too_large">ملف النسخ الاحتياطي يتجاوز حد 2 ميجابايت</string>
     <string name="status_backup_read_failed">تعذرت قراءة ملف النسخ الاحتياطي المحدد</string>
+    <string name="loc_subtitle_custom">دبوس إحداثيات مخصص</string>
+    <string name="loc_subtitle_gps">دبوس GPS الجهاز</string>
+    <string name="tools_default_target_alignment">اصطفاف الهدف</string>
+    <string name="tools_plan_no_window">لا توجد نافذة خلال %1$d يوم</string>
+    <string name="tools_plan_windows_next">%1$d نافذة · التالي %2$s</string>
 </resources>

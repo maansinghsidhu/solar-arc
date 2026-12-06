@@ -445,4 +445,9 @@
     <string name="status_backup_empty">Le fichier de sauvegarde sélectionné est vide</string>
     <string name="status_backup_too_large">Le fichier de sauvegarde dépasse la limite de 2 Mo</string>
     <string name="status_backup_read_failed">Impossible de lire le fichier de sauvegarde sélectionné</string>
+    <string name="loc_subtitle_custom">Repère de coordonnées personnalisées</string>
+    <string name="loc_subtitle_gps">Repère GPS de l’appareil</string>
+    <string name="tools_default_target_alignment">Alignement cible</string>
+    <string name="tools_plan_no_window">Aucune fenêtre sur %1$dj</string>
+    <string name="tools_plan_windows_next">%1$d fenêtres · Proch. %2$s</string>
 </resources>

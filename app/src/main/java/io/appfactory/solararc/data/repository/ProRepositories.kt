@@ -1,5 +1,7 @@
 package io.appfactory.solararc.data.repository
 
+import android.content.Context
+import io.appfactory.solararc.R
 import io.appfactory.solararc.data.local.db.NotificationRuleDao
 import io.appfactory.solararc.data.local.db.ShootPlanDao
 import io.appfactory.solararc.data.local.db.toDomain
@@ -24,6 +26,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.UUID
 
 class ProEntitlementRequiredException(val feature: ProFeature) :
@@ -47,6 +50,7 @@ class ShootPlanRepository(
     private val entitlements: EntitlementRepository,
     private val ephemerisRepository: EphemerisRepository,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val appContext: Context? = null,
 ) {
     val plans: Flow<List<ShootPlan>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
@@ -60,10 +64,12 @@ class ShootPlanRepository(
         } else {
             val matches = precomputedMatches ?: findMatchesForInput(input)
             val summary = formatMatchSummary(matches, input.daysToSearch)
+            val defaultTitle =
+                appContext?.getString(R.string.tools_default_target_alignment) ?: "Target Alignment"
             val plan =
                 ShootPlan(
                     id = "plan-${UUID.randomUUID()}",
-                    title = input.title.trim().ifBlank { "Target Alignment" },
+                    title = input.title.trim().ifBlank { defaultTitle },
                     locationId = input.location.id,
                     locationName = input.location.name,
                     latitudeDeg = input.location.latitudeDeg,
@@ -139,10 +145,13 @@ class ShootPlanRepository(
     private fun formatMatchSummary(matches: List<AlignmentMatch>, daysToSearch: Int): String {
         val first = matches.firstOrNull()
         return if (first == null) {
-            "No window found in ${daysToSearch}d range"
+            appContext?.getString(R.string.tools_plan_no_window, daysToSearch)
+                ?: "No window found in ${daysToSearch}d range"
         } else {
-            val fmt = DateTimeFormatter.ofPattern("MMM d · HH:mm")
-            "${matches.size} windows · Next ${fmt.format(first.exactTime)}"
+            val fmt = DateTimeFormatter.ofPattern("MMM d · HH:mm", Locale.getDefault())
+            val formattedTime = fmt.format(first.exactTime)
+            appContext?.getString(R.string.tools_plan_windows_next, matches.size, formattedTime)
+                ?: "${matches.size} windows · Next $formattedTime"
         }
     }
 }

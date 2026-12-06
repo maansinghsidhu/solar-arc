@@ -445,4 +445,9 @@
     <string name="status_backup_empty">El archivo de respaldo seleccionado está vacío</string>
     <string name="status_backup_too_large">El archivo de respaldo supera el límite de 2 MB</string>
     <string name="status_backup_read_failed">No se pudo leer el archivo de respaldo seleccionado</string>
+    <string name="loc_subtitle_custom">Pin de coordenadas personalizadas</string>
+    <string name="loc_subtitle_gps">Pin GPS del dispositivo</string>
+    <string name="tools_default_target_alignment">Alineación objetivo</string>
+    <string name="tools_plan_no_window">Sin ventana en rango de %1$dd</string>
+    <string name="tools_plan_windows_next">%1$d ventanas · Próx. %2$s</string>
 </resources>

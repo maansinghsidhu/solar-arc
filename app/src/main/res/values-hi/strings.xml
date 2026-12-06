@@ -445,4 +445,9 @@
     <string name="status_backup_empty">चयनित बैकअप फ़ाइल खाली है</string>
     <string name="status_backup_too_large">बैकअप फ़ाइल 2 MB की सीमा से अधिक है</string>
     <string name="status_backup_read_failed">चयनित बैकअप फ़ाइल पढ़ी नहीं जा सकी</string>
+    <string name="loc_subtitle_custom">कस्टम निर्देशांक पिन</string>
+    <string name="loc_subtitle_gps">डिवाइस GPS पिन</string>
+    <string name="tools_default_target_alignment">लक्ष्य संरेखण</string>
+    <string name="tools_plan_no_window">%1$d दिनों में कोई विंडो नहीं</string>
+    <string name="tools_plan_windows_next">%1$d विंडो · अगला %2$s</string>
 </resources>

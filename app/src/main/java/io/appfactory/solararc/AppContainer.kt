@@ -36,6 +36,7 @@ class AppContainer(context: Context, private val authRepositoryOverride: Account
             dao = database.shootPlanDao(),
             entitlements = entitlementRepository,
             ephemerisRepository = ephemerisRepository,
+            appContext = appContext,
         )
     }
     val notificationRuleRepository: NotificationRuleRepository by lazy {

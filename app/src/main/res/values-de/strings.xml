@@ -13,7 +13,7 @@
     <string name="nav_today">Heute</string>
     <string name="nav_compass">Kompass</string>
     <string name="nav_tools">Werkzeuge</string>
-    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_settings">Optionen</string>
 
     <!-- Common Actions -->
     <string name="action_cancel">Abbrechen</string>
@@ -216,7 +216,7 @@
     <string name="settings_foss_vault_title">Offline-Observatorium-Tresor</string>
     <string name="settings_foss_vault_body" formatted="false">100% offline FOSS-Edition. Null Netzwerkanfragen, null Tracker. Sichere gespeicherte Standorte, Pläne und Alarmregeln jederzeit lokal.</string>
     <string name="settings_btn_local_backup">Lokales Backup</string>
-    <string name="settings_btn_restore_file">Datei wiederherstellen</string>
+    <string name="settings_btn_restore_file">Wiederherstellen</string>
     <string name="settings_account_sync_title">Konto &amp; Cloud-Sync</string>
     <string name="settings_account_sync_body">Optionales Cloud-Backup hält deine Koordinaten, Aufnahmepläne und Einstellungen geräteübergreifend sicher. Kernfunktionen arbeiten stets offline.</string>
     <string name="settings_btn_sign_in_create">Anmelden / Konto erstellen</string>
@@ -445,4 +445,9 @@
     <string name="status_backup_empty">Die ausgewählte Sicherungsdatei ist leer</string>
     <string name="status_backup_too_large">Die Sicherungsdatei überschreitet das 2-MB-Limit</string>
     <string name="status_backup_read_failed">Die ausgewählte Sicherungsdatei konnte nicht gelesen werden</string>
+    <string name="loc_subtitle_custom">Benutzerdefinierter Koordinaten-Pin</string>
+    <string name="loc_subtitle_gps">Geräte-GPS-Pin</string>
+    <string name="tools_default_target_alignment">Zielausrichtung</string>
+    <string name="tools_plan_no_window">Kein Fenster in %1$dT</string>
+    <string name="tools_plan_windows_next">%1$d Fenster · Nächste %2$s</string>
 </resources>

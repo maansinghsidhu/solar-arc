@@ -1,0 +1,104 @@
+appId: io.appfactory.solararc
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "btn_open_locations"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "San Francisco"
+    timeout: 15000
+- takeScreenshot: "01_today_launch"
+
+- tapOn:
+    id: "btn_date_picker"
+- extendedWaitUntil:
+    visible:
+      id: "btn_date_confirm"
+    timeout: 10000
+- takeScreenshot: "02_today_date_picker"
+- tapOn:
+    id: "btn_date_confirm"
+
+- tapOn:
+    id: "btn_next_day"
+- scrollUntilVisible:
+    element:
+      id: "btn_jump_now"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Jump to Now"
+- takeScreenshot: "03_today_next_day"
+- tapOn:
+    id: "btn_jump_now"
+- assertVisible: "LIVE"
+- takeScreenshot: "04_today_jump_now"
+
+- scrollUntilVisible:
+    element:
+      text: "Photographic Light & Twilights"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: "05_today_twilights"
+
+- scrollUntilVisible:
+    element:
+      text: "Moonrise"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: "06_today_lunar"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_open_locations"
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: "btn_open_locations"
+- extendedWaitUntil:
+    visible:
+      id: "input_city_search"
+    timeout: 10000
+- takeScreenshot: "07_locations_sheet"
+
+- tapOn:
+    id: "btn_add_custom_pin"
+- extendedWaitUntil:
+    visible:
+      id: "input_pin_name"
+    timeout: 10000
+- tapOn:
+    id: "input_pin_name"
+- inputText: "Cascade Peak"
+- hideKeyboard
+- takeScreenshot: "08_locations_custom_pin_dialog"
+- tapOn:
+    id: "btn_save_custom_pin"
+- extendedWaitUntil:
+    visible: "Cascade Peak"
+    timeout: 10000
+- takeScreenshot: "09_locations_custom_pinned"
+
+- tapOn:
+    id: "btn_open_locations"
+- extendedWaitUntil:
+    visible:
+      id: "input_city_search"
+    timeout: 10000
+- tapOn:
+    id: "input_city_search"
+- inputText: "Tokyo"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Tokyo, JP"
+    timeout: 10000
+- takeScreenshot: "10_locations_search_tokyo"
+- tapOn: "Tokyo, JP"
+- extendedWaitUntil:
+    visible: "Tokyo"
+    timeout: 10000
+- takeScreenshot: "11_locations_tokyo_active"

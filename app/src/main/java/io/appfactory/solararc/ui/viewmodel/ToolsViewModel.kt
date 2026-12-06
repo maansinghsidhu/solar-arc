@@ -13,6 +13,7 @@ import io.appfactory.solararc.R
 import io.appfactory.solararc.data.model.SavedLocation
 import io.appfactory.solararc.data.model.ShootPlan
 import io.appfactory.solararc.data.model.UserPreferences
+import io.appfactory.solararc.data.repository.ProEntitlementRequiredException
 import io.appfactory.solararc.data.repository.ScheduledAlertPreview
 import io.appfactory.solararc.data.repository.ShootPlanInput
 import io.appfactory.solararc.domain.math.AlignmentMatch
@@ -184,8 +185,10 @@ class ToolsViewModel(
         viewModelScope.launch {
             val loc = uiState.value.activeLocation ?: return@launch
             val parsedAz =
-                (targetAzimuth.value.trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: 299.0)
-                    .coerceIn(0.0, 359.9)
+                (
+                    targetAzimuth.value.trim().replace(',', '.').toDoubleOrNull()
+                        ?.takeIf { it.isFinite() } ?: 299.0
+                    ).coerceIn(0.0, 359.9)
             val zone = loc.resolveZoneId()
             val startDate = LocalDate.now(zone)
             val matches =
@@ -220,7 +223,13 @@ class ToolsViewModel(
                 statusMessage.value =
                     res.fold(
                         onSuccess = { appContext.getString(R.string.status_saved_shoot_plan, matches.size) },
-                        onFailure = { it.message ?: appContext.getString(R.string.status_pro_required_plans) },
+                        onFailure = { err ->
+                            if (err is ProEntitlementRequiredException) {
+                                appContext.getString(R.string.status_pro_required_plans)
+                            } else {
+                                err.message ?: appContext.getString(R.string.status_pro_required_plans)
+                            }
+                        },
                     )
             } else {
                 statusMessage.value = appContext.getString(R.string.status_found_alignments, matches.size)
@@ -307,7 +316,12 @@ class ToolsViewModel(
                 statusMessage.value =
                     appContext.getString(R.string.status_alert_scheduled, eventName, it.leadMinutes)
             }.onFailure { err ->
-                statusMessage.value = err.message ?: appContext.getString(R.string.status_pro_required_alerts)
+                statusMessage.value =
+                    if (err is ProEntitlementRequiredException) {
+                        appContext.getString(R.string.status_pro_required_alerts)
+                    } else {
+                        err.message ?: appContext.getString(R.string.status_pro_required_alerts)
+                    }
             }
         }
     }

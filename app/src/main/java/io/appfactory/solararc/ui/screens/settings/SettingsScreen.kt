@@ -5,11 +5,14 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +44,6 @@ import androidx.compose.material.icons.rounded.StarRate
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +66,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.BuildConfig
@@ -363,10 +368,18 @@ private fun FossOfflineAccountContent(onExportJson: () -> Unit, onImportJsonClic
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
+        OutlinedButton(
+            onClick = onExportJson,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.weight(1f).testTag("btn_foss_local_backup"),
+        ) {
             Text(stringResource(R.string.settings_btn_local_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        OutlinedButton(onClick = onImportJsonClick, modifier = Modifier.weight(1f)) {
+        OutlinedButton(
+            onClick = onImportJsonClick,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.weight(1f).testTag("btn_foss_restore_file"),
+        ) {
             Text(stringResource(R.string.settings_btn_restore_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -581,19 +594,30 @@ private fun DisplaySettingsCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.settings_theme_units_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val colors = MaterialTheme.colorScheme
                 ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = prefs.themeMode == mode,
+                    val isSelected = prefs.themeMode == mode
+                    Surface(
                         onClick = { onUpdateDisplay(mode, null, null, null, null) },
-                        label = {
-                            Text(
-                                text = stringResource(mode.chipLabelRes),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
+                        shape = MaterialTheme.shapes.small,
+                        color = if (isSelected) colors.secondaryContainer else colors.surface,
+                        border = if (isSelected) null else BorderStroke(1.dp, colors.outlineVariant),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 36.dp)
+                            .semantics { selected = isSelected }
+                            .testTag("chip_theme_${mode.name.lowercase()}"),
+                    ) {
+                        Text(
+                            text = stringResource(mode.chipLabelRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
+                        )
+                    }
                 }
             }
             SettingSwitchRow(
@@ -668,6 +692,7 @@ private fun SensorCalibrationCard(
                     value = prefs.manualDeclinationDeg.toFloat(),
                     onValueChange = { onUpdateSensors(null, false, it.roundToInt().toDouble(), null) },
                     valueRange = -30f..30f,
+                    modifier = Modifier.testTag("slider_manual_decl"),
                 )
             }
             Text(
@@ -678,6 +703,7 @@ private fun SensorCalibrationCard(
                 value = prefs.arFovDegrees.toFloat(),
                 onValueChange = { onUpdateSensors(null, null, null, it.roundToInt().toDouble()) },
                 valueRange = 30f..110f,
+                modifier = Modifier.testTag("slider_ar_fov"),
             )
         }
     }
@@ -728,7 +754,10 @@ private fun DataAndPrivacyCard(
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onImportJsonClick, modifier = Modifier.weight(1f)) {
+                OutlinedButton(
+                    onClick = onImportJsonClick,
+                    modifier = Modifier.weight(1f).testTag("btn_restore_json"),
+                ) {
                     Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
@@ -806,6 +835,7 @@ private fun DataAndPrivacyLegalRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AboutAndGrowthCard(
     state: SettingsUiState,
@@ -818,6 +848,7 @@ private fun AboutAndGrowthCard(
         stringResource(
             if (state.isFossBuild) R.string.distribution_channel_foss else R.string.distribution_channel_play,
         )
+    val btnPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -825,10 +856,15 @@ private fun AboutAndGrowthCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.titleMedium)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedButton(
                     onClick = onRateApp,
-                    modifier = Modifier.weight(1f).testTag("btn_rate_app"),
+                    contentPadding = btnPadding,
+                    modifier = Modifier.testTag("btn_rate_app"),
                 ) {
                     Icon(Icons.Rounded.StarRate, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -836,7 +872,8 @@ private fun AboutAndGrowthCard(
                 }
                 OutlinedButton(
                     onClick = onShareApp,
-                    modifier = Modifier.weight(1f).testTag("btn_share_app"),
+                    contentPadding = btnPadding,
+                    modifier = Modifier.testTag("btn_share_app"),
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -844,7 +881,8 @@ private fun AboutAndGrowthCard(
                 }
                 OutlinedButton(
                     onClick = onSendFeedback,
-                    modifier = Modifier.weight(1f).testTag("btn_feedback"),
+                    contentPadding = btnPadding,
+                    modifier = Modifier.testTag("btn_feedback"),
                 ) {
                     Icon(Icons.Rounded.Feedback, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))

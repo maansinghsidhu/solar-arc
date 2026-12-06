@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,15 +42,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.R
 import io.appfactory.solararc.data.repository.EphemerisSnapshot
@@ -196,7 +202,7 @@ private fun ObservatoryHeader(
             snapshot?.location?.let { loc ->
                 Text(
                     text = Formatters.formatCoordinatePair(loc.latitudeDeg, loc.longitudeDeg),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -218,6 +224,7 @@ private fun ObservatoryHeader(
             AssistChip(
                 onClick = onOpenDatePicker,
                 label = { Text(Formatters.formatDate(selectedDate), style = MaterialTheme.typography.labelLarge) },
+                modifier = Modifier.testTag("btn_date_picker"),
             )
             IconButton(onClick = onNextDay, modifier = Modifier.testTag("btn_next_day")) {
                 Icon(
@@ -335,35 +342,38 @@ private fun OrbitAndScrubCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OrbitCardHeaderRow(scrubLabel = scrubLabel, isLiveNow = isLiveNow, onJumpNow = onJumpNow)
-            SolarArcOrbitCanvas(
-                solarPath = snapshot.solarDay.hourlyPath,
-                lunarPath = snapshot.lunarDay.hourlyPath,
-                scrubMinuteOfDay = scrubMinuteOfDay,
-                solarElevationDeg = sun.elevationDeg,
-                lunarElevationDeg = moon.elevationDeg,
-            )
-            Slider(
-                value = scrubMinuteOfDay.toFloat(),
-                onValueChange = { raw ->
-                    val min = raw.roundToInt().coerceIn(0, 1439)
-                    val quarter = min / 15
-                    if (quarter != lastHapticQuarter) {
-                        lastHapticQuarter = quarter
-                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                    onScrubMinute(min)
-                },
-                valueRange = 0f..1439f,
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        contentDescription = scrubberCd
-                        stateDescription = scrubLabel
-                    }
-                    .testTag("slider_time_scrub"),
-                colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary),
-            )
+            // Keep the 00..24 chart and scrubber synchronized left-to-right even in RTL locales.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                SolarArcOrbitCanvas(
+                    solarPath = snapshot.solarDay.hourlyPath,
+                    lunarPath = snapshot.lunarDay.hourlyPath,
+                    scrubMinuteOfDay = scrubMinuteOfDay,
+                    solarElevationDeg = sun.elevationDeg,
+                    lunarElevationDeg = moon.elevationDeg,
+                )
+                Slider(
+                    value = scrubMinuteOfDay.toFloat(),
+                    onValueChange = { raw ->
+                        val min = raw.roundToInt().coerceIn(0, 1439)
+                        val quarter = min / 15
+                        if (quarter != lastHapticQuarter) {
+                            lastHapticQuarter = quarter
+                            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                        onScrubMinute(min)
+                    },
+                    valueRange = 0f..1439f,
+                    modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            contentDescription = scrubberCd
+                            stateDescription = scrubLabel
+                        }
+                        .testTag("slider_time_scrub"),
+                    colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary),
+                )
+            }
             OrbitMetricsFooter(
                 sunAzimuthDeg = sun.azimuthDeg,
                 sunElevationDeg = sun.elevationDeg,
@@ -432,12 +442,12 @@ private fun MetricCell(label: String, value: String, tag: String? = null, modifi
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = if (tag != null) Modifier.testTag(tag) else Modifier,
@@ -599,7 +609,7 @@ private fun TimelineRow(label: String, value: String, highlight: Boolean = false
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
             color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
@@ -621,13 +631,14 @@ private fun formatTimeWithAzimuth(time: java.time.ZonedDateTime?, azimuthDeg: Do
         "$tStr$azStr"
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun SolarDatePickerDialog(initialDate: LocalDate, onDateSelected: (LocalDate) -> Unit, onDismiss: () -> Unit) {
     val initialMillis = initialDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     val state = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
     DatePickerDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         confirmButton = {
             TextButton(
                 onClick = {
@@ -635,10 +646,13 @@ private fun SolarDatePickerDialog(initialDate: LocalDate, onDateSelected: (Local
                     val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                     onDateSelected(picked)
                 },
+                modifier = Modifier.testTag("btn_date_confirm"),
             ) { Text(stringResource(R.string.action_select)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_date_cancel")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     ) {
         DatePicker(state = state)
