@@ -144,6 +144,9 @@ private fun LocationSheetBody(
     onOpenCustomDialog: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // Keep synchronous local state so fast IME / automated input never drops keystrokes while
+    // catalog search results stream asynchronously from Dispatchers.Default.
+    var localQuery by rememberSaveable { mutableStateOf(searchQuery) }
     Column(
         modifier =
         Modifier
@@ -158,8 +161,11 @@ private fun LocationSheetBody(
     ) {
         Text(text = stringResource(R.string.loc_sheet_title), style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
-            value = searchQuery,
-            onValueChange = onQueryChange,
+            value = localQuery,
+            onValueChange = { next ->
+                localQuery = next
+                onQueryChange(next)
+            },
             modifier = Modifier.fillMaxWidth().testTag("input_city_search"),
             singleLine = true,
             leadingIcon = {

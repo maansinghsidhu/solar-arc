@@ -12,7 +12,7 @@ appId: io.appfactory.solararc
 - extendedWaitUntil:
     visible: "San Francisco"
     timeout: 15000
-- takeScreenshot: "maestro-artifacts/buttons/01_today_launch"
+- takeScreenshot: "01_today_launch"
 
 - tapOn:
     id: "btn_date_picker"
@@ -20,7 +20,7 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_date_confirm"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/02_today_date_picker"
+- takeScreenshot: "02_today_date_picker"
 - tapOn:
     id: "btn_date_confirm"
 
@@ -32,25 +32,25 @@ appId: io.appfactory.solararc
     direction: DOWN
     timeout: 10000
 - assertVisible: "Jump to Now"
-- takeScreenshot: "maestro-artifacts/buttons/03_today_next_day"
+- takeScreenshot: "03_today_next_day"
 - tapOn:
     id: "btn_jump_now"
 - assertVisible: "LIVE"
-- takeScreenshot: "maestro-artifacts/buttons/04_today_jump_now"
+- takeScreenshot: "04_today_jump_now"
 
 - scrollUntilVisible:
     element:
       text: "Photographic Light & Twilights"
     direction: DOWN
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/05_today_twilights"
+- takeScreenshot: "05_today_twilights"
 
 - scrollUntilVisible:
     element:
       text: "Moonrise"
     direction: DOWN
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/06_today_lunar"
+- takeScreenshot: "06_today_lunar"
 
 - scrollUntilVisible:
     element:
@@ -63,7 +63,7 @@ appId: io.appfactory.solararc
     visible:
       id: "input_city_search"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/07_locations_sheet"
+- takeScreenshot: "07_locations_sheet"
 
 - tapOn:
     id: "btn_add_custom_pin"
@@ -75,13 +75,13 @@ appId: io.appfactory.solararc
     id: "input_pin_name"
 - inputText: "Cascade Peak"
 - hideKeyboard
-- takeScreenshot: "maestro-artifacts/buttons/08_locations_custom_pin_dialog"
+- takeScreenshot: "08_locations_custom_pin_dialog"
 - tapOn:
     id: "btn_save_custom_pin"
 - extendedWaitUntil:
     visible: "Cascade Peak"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/09_locations_custom_pinned"
+- takeScreenshot: "09_locations_custom_pinned"
 
 - tapOn:
     id: "btn_open_locations"
@@ -96,9 +96,9 @@ appId: io.appfactory.solararc
 - extendedWaitUntil:
     visible: "Tokyo, JP"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/10_locations_search_tokyo"
+- takeScreenshot: "10_locations_search_tokyo"
 - tapOn: "Tokyo, JP"
 - extendedWaitUntil:
     visible: "Tokyo"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/11_locations_tokyo_active"
+- takeScreenshot: "11_locations_tokyo_active"

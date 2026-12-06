@@ -49,8 +49,11 @@ else
   sleep 4
 fi
 
-# Collect any screenshots written to cwd or debug dir into maestro-artifacts/buttons if needed
-find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+# Collect button screenshots written by Maestro (from cwd, .maestro, debug-output, or ~/.maestro/tests)
+find . .maestro maestro-artifacts/debug "$HOME/.maestro" -type f -name '[0-9][0-9]_*.png' \
+  ! -path './maestro-artifacts/i18n/*' ! -path './maestro-artifacts/buttons/*' \
+  -exec cp -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+find . -maxdepth 1 -name '*.png' ! -name 'final-screen.png' -exec mv -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -2 screenrecord || true
 wait "$REC_PID" || true
@@ -174,7 +177,14 @@ for loc in locales:
 build_sheet(i18n_imgs, pathlib.Path("maestro-artifacts/i18n_contact_sheet.png"), cols=4)
 PYEOF
 
-echo "Button screenshots count: $(ls -1 maestro-artifacts/buttons/*.png 2>/dev/null | wc -l)"
-echo "i18n screenshots count: $(ls -1 maestro-artifacts/i18n/*.png 2>/dev/null | wc -l)"
+BTN_COUNT=$(ls -1 maestro-artifacts/buttons/*.png 2>/dev/null | wc -l)
+I18N_COUNT=$(ls -1 maestro-artifacts/i18n/*.png 2>/dev/null | wc -l)
+echo "Button screenshots count: $BTN_COUNT"
+echo "i18n screenshots count: $I18N_COUNT"
+if [ "$BTN_COUNT" -eq 0 ]; then
+  echo "ERROR: Expected button screenshots in maestro-artifacts/buttons/, found 0!"
+  find . "$HOME/.maestro" -name '*.png' 2>/dev/null || true
+  MAESTRO_EXIT=1
+fi
 
 exit "$MAESTRO_EXIT"

@@ -15,6 +15,7 @@ import io.appfactory.solararc.data.model.WorldCity
 import io.appfactory.solararc.data.repository.EphemerisSnapshot
 import io.appfactory.solararc.domain.math.CompassReading
 import io.appfactory.solararc.domain.model.GeoCoordinate
+import io.appfactory.solararc.platform.AppTier
 import io.appfactory.solararc.platform.GpsLocationHelper
 import io.appfactory.solararc.platform.ProFeature
 import io.appfactory.solararc.platform.ProFeatureGate
@@ -73,9 +74,9 @@ class ObservatoryViewModel(
             SelectionArgs(activeLoc, date, minute, live)
         }
 
-    private val citySearchFlow =
+    private val citySearchResultsFlow =
         cityQuery
-            .map { q -> q to container.worldCityCatalog.search(q, limit = 25) }
+            .map { q -> container.worldCityCatalog.search(q, limit = 25) }
             .flowOn(Dispatchers.Default)
             .distinctUntilChanged()
 
@@ -84,20 +85,19 @@ class ObservatoryViewModel(
             snapshotState,
             coreSelection,
             container.locationRepository.locations,
-            combine(citySearchFlow, container.compassSensorDataSource.readings, container.entitlementRepository.tier) {
-                    cityPair,
-                    c,
-                    t,
-                ->
-                Triple(cityPair, c, t)
+            combine(cityQuery, citySearchResultsFlow) { query, cities -> query to cities },
+            combine(
+                container.compassSensorDataSource.readings,
+                container.entitlementRepository.tier,
+                container.userPreferences.preferences,
+                statusBanner,
+            ) { compass, tier, prefs, banner ->
+                CompassPrefsBanner(compass, tier, prefs, banner)
             },
-            combine(container.userPreferences.preferences, statusBanner) { prefs, banner -> prefs to banner },
-        ) { snapshot, sel, locations, qct, pb ->
-            val (cityPair, compass, tier) = qct
+        ) { snapshot, sel, locations, cityPair, cpb ->
             val (query, cities) = cityPair
-            val (prefs, banner) = pb
             val hasHardwareCompass = container.compassSensorDataSource.hasHardwareCompass
-            val simActive = compass.isSimulated || prefs.simulatedCompassEnabled || !hasHardwareCompass
+            val simActive = cpb.compass.isSimulated || cpb.preferences.simulatedCompassEnabled || !hasHardwareCompass
             val effectiveMinute =
                 if (sel.live && sel.activeLocation != null) {
                     val nowZdt = ZonedDateTime.now(sel.activeLocation.resolveZoneId())
@@ -113,11 +113,11 @@ class ObservatoryViewModel(
                 locations = locations,
                 citySearchQuery = query,
                 citySearchResults = cities,
-                compassReading = compass,
+                compassReading = cpb.compass,
                 isCompassSimulated = simActive,
-                arOverlayUnlocked = ProFeatureGate.isUnlocked(tier, ProFeature.AR_SKY_OVERLAY),
-                preferences = prefs,
-                statusBanner = banner,
+                arOverlayUnlocked = ProFeatureGate.isUnlocked(cpb.tier, ProFeature.AR_SKY_OVERLAY),
+                preferences = cpb.preferences,
+                statusBanner = cpb.banner,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -272,6 +272,13 @@ class ObservatoryViewModel(
         val date: LocalDate,
         val minute: Int,
         val live: Boolean,
+    )
+
+    private data class CompassPrefsBanner(
+        val compass: CompassReading,
+        val tier: AppTier,
+        val preferences: UserPreferences,
+        val banner: String?,
     )
 
     companion object {

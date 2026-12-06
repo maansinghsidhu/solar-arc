@@ -15,14 +15,14 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_tools_enable_pro"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/17_tools_free_locked"
+- takeScreenshot: "17_tools_free_locked"
 
 - tapOn:
     id: "btn_tools_enable_pro"
 - extendedWaitUntil:
     visible: "Solar-Panel Tilt Optimizer"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/18_tools_shadow_pro_unlocked"
+- takeScreenshot: "18_tools_shadow_pro_unlocked"
 
 - tapOn:
     id: "input_object_height"
@@ -34,7 +34,7 @@ appId: io.appfactory.solararc
       text: "Seasonal Noon Shadow Comparison"
     direction: DOWN
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/19_tools_shadow_10m"
+- takeScreenshot: "19_tools_shadow_10m"
 
 - scrollUntilVisible:
     element:
@@ -62,13 +62,13 @@ appId: io.appfactory.solararc
     visible: "SAVED SHOOT PLANS"
     timeout: 15000
 - assertVisible: "Equinox Bridge"
-- takeScreenshot: "maestro-artifacts/buttons/20_tools_alignment_saved"
+- takeScreenshot: "20_tools_alignment_saved"
 
 - tapOn:
     id: "btn_export_ics"
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: "maestro-artifacts/buttons/21_tools_ics_share_sheet"
+- takeScreenshot: "21_tools_ics_share_sheet"
 - pressKey: back
 - extendedWaitUntil:
     visible:
@@ -95,4 +95,4 @@ appId: io.appfactory.solararc
       text: ".*30m before.*"
     direction: DOWN
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/22_tools_alert_scheduled"
+- takeScreenshot: "22_tools_alert_scheduled"

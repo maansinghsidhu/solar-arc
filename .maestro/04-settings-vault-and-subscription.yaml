@@ -15,7 +15,7 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_open_subscription"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/23_settings_top"
+- takeScreenshot: "23_settings_top"
 
 - tapOn:
     id: "btn_open_subscription"
@@ -23,13 +23,13 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_sub_primary_cta"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/24_subscription_free"
+- takeScreenshot: "24_subscription_free"
 - tapOn:
     id: "btn_sub_primary_cta"
 - extendedWaitUntil:
     visible: ".*PRO PREVIEW ACTIVE.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/25_subscription_pro_active"
+- takeScreenshot: "25_subscription_pro_active"
 - tapOn:
     id: "btn_sub_back"
 
@@ -43,7 +43,7 @@ appId: io.appfactory.solararc
     visible:
       id: "lang_option_es"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/26_settings_language_dialog"
+- takeScreenshot: "26_settings_language_dialog"
 - tapOn:
     id: "btn_lang_cancel"
 
@@ -58,10 +58,10 @@ appId: io.appfactory.solararc
     id: "switch_metric_units"
 - tapOn:
     id: "switch_24h_time"
-- takeScreenshot: "maestro-artifacts/buttons/27_settings_parchment_light"
+- takeScreenshot: "27_settings_parchment_light"
 - tapOn:
     id: "chip_theme_dark"
-- takeScreenshot: "maestro-artifacts/buttons/28_settings_observatory_dark"
+- takeScreenshot: "28_settings_observatory_dark"
 
 - scrollUntilVisible:
     element:
@@ -74,7 +74,7 @@ appId: io.appfactory.solararc
     visible:
       id: "slider_manual_decl"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/29_settings_manual_decl"
+- takeScreenshot: "29_settings_manual_decl"
 - tapOn:
     id: "switch_auto_decl"
 
@@ -87,7 +87,7 @@ appId: io.appfactory.solararc
     id: "btn_export_csv"
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: "maestro-artifacts/buttons/30_settings_csv_share"
+- takeScreenshot: "30_settings_csv_share"
 - pressKey: back
 
 - scrollUntilVisible:
@@ -101,7 +101,7 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_confirm_clear_cache"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/31_settings_clear_cache_dialog"
+- takeScreenshot: "31_settings_clear_cache_dialog"
 - tapOn:
     id: "btn_confirm_clear_cache"
 
@@ -116,7 +116,7 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_legal_close"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/32_settings_privacy_dialog"
+- takeScreenshot: "32_settings_privacy_dialog"
 - tapOn:
     id: "btn_legal_close"
 
@@ -126,7 +126,7 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_legal_close"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/33_settings_terms_dialog"
+- takeScreenshot: "33_settings_terms_dialog"
 - tapOn:
     id: "btn_legal_close"
 
@@ -141,7 +141,7 @@ appId: io.appfactory.solararc
     visible:
       id: "btn_legal_close"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/34_settings_licenses_dialog"
+- takeScreenshot: "34_settings_licenses_dialog"
 - tapOn:
     id: "btn_legal_close"
 
@@ -157,10 +157,10 @@ appId: io.appfactory.solararc
       id: "switch_pro_preview"
     direction: DOWN
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/35_settings_dev_preview"
+- takeScreenshot: "35_settings_dev_preview"
 - tapOn:
     id: "switch_pro_preview"
 - extendedWaitUntil:
     visible: ".*FREE TIER.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/36_settings_reverted_free"
+- takeScreenshot: "36_settings_reverted_free"

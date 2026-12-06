@@ -238,7 +238,10 @@ private fun AppRootScreenHost(
         isFossBuild = settingsState.isFossBuild,
         observatoryState = observatoryState,
         observatoryVm = observatoryVm,
-        onDismissLocationSheet = { showLocationSheet = false },
+        onDismissLocationSheet = {
+            showLocationSheet = false
+            observatoryVm.updateCitySearch("")
+        },
         onDismissLegalDoc = { activeLegalDoc = null },
         onOpenUrlFailed = { msg -> settingsVm.clearTransientState(statusMessage = msg) },
     )

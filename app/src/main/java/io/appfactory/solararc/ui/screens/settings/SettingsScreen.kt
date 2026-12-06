@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,6 @@ import androidx.compose.material.icons.rounded.StarRate
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +64,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.solararc.BuildConfig
@@ -365,12 +368,14 @@ private fun FossOfflineAccountContent(onExportJson: () -> Unit, onImportJsonClic
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = onExportJson,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("btn_foss_local_backup"),
         ) {
             Text(stringResource(R.string.settings_btn_local_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = onImportJsonClick,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("btn_foss_restore_file"),
         ) {
             Text(stringResource(R.string.settings_btn_restore_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -587,19 +592,30 @@ private fun DisplaySettingsCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.settings_theme_units_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val colors = MaterialTheme.colorScheme
                 ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = prefs.themeMode == mode,
+                    val isSelected = prefs.themeMode == mode
+                    Surface(
                         onClick = { onUpdateDisplay(mode, null, null, null, null) },
-                        label = {
-                            Text(
-                                text = stringResource(mode.chipLabelRes),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        modifier = Modifier.weight(1f).testTag("chip_theme_${mode.name.lowercase()}"),
-                    )
+                        shape = MaterialTheme.shapes.small,
+                        color = if (isSelected) colors.secondaryContainer else colors.surface,
+                        border = if (isSelected) null else BorderStroke(1.dp, colors.outlineVariant),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 36.dp)
+                            .semantics { selected = isSelected }
+                            .testTag("chip_theme_${mode.name.lowercase()}"),
+                    ) {
+                        Text(
+                            text = stringResource(mode.chipLabelRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
+                        )
+                    }
                 }
             }
             SettingSwitchRow(
