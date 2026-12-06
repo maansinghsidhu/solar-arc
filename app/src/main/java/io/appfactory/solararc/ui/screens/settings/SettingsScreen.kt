@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -833,6 +835,7 @@ private fun DataAndPrivacyLegalRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AboutAndGrowthCard(
     state: SettingsUiState,
@@ -845,6 +848,7 @@ private fun AboutAndGrowthCard(
         stringResource(
             if (state.isFossBuild) R.string.distribution_channel_foss else R.string.distribution_channel_play,
         )
+    val btnPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -852,10 +856,15 @@ private fun AboutAndGrowthCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.titleMedium)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedButton(
                     onClick = onRateApp,
-                    modifier = Modifier.weight(1f).testTag("btn_rate_app"),
+                    contentPadding = btnPadding,
+                    modifier = Modifier.testTag("btn_rate_app"),
                 ) {
                     Icon(Icons.Rounded.StarRate, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -863,7 +872,8 @@ private fun AboutAndGrowthCard(
                 }
                 OutlinedButton(
                     onClick = onShareApp,
-                    modifier = Modifier.weight(1f).testTag("btn_share_app"),
+                    contentPadding = btnPadding,
+                    modifier = Modifier.testTag("btn_share_app"),
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -871,7 +881,8 @@ private fun AboutAndGrowthCard(
                 }
                 OutlinedButton(
                     onClick = onSendFeedback,
-                    modifier = Modifier.weight(1f).testTag("btn_feedback"),
+                    contentPadding = btnPadding,
+                    modifier = Modifier.testTag("btn_feedback"),
                 ) {
                     Icon(Icons.Rounded.Feedback, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
