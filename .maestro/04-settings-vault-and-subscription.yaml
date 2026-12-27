@@ -2,6 +2,11 @@ appId: io.appfactory.solararc
 ---
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Close app"
 - tapOn:
     text: "Wait"
     optional: true

@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 data class BackupPayload(val json: String, val itemCount: Int)
 
@@ -55,10 +56,16 @@ class BackupRepository(
 
     suspend fun importBackupJson(rawJson: String): Result<Int> = withContext(ioDispatcher) {
         runCatching {
+            require(rawJson.length <= MAX_BACKUP_JSON_CHARS) {
+                "Backup JSON exceeds size limit"
+            }
             val backup = json.decodeFromString<SolarArcBackup>(rawJson)
             require(backup.schemaVersion == SUPPORTED_SCHEMA_VERSION) {
                 "Unsupported backup schemaVersion: ${backup.schemaVersion}"
             }
+            require(backup.locations.size <= MAX_BACKUP_ITEMS) { "Too many locations in backup" }
+            require(backup.shootPlans.size <= MAX_BACKUP_ITEMS) { "Too many shoot plans in backup" }
+            require(backup.notificationRules.size <= MAX_BACKUP_ITEMS) { "Too many rules in backup" }
             val normalizedLocations = validateAndNormalizeLocations(backup.locations)
             val normalizedPlans = validateAndNormalizePlans(backup.shootPlans)
             val normalizedRules = validateAndNormalizeRules(backup.notificationRules)
@@ -90,10 +97,26 @@ class BackupRepository(
         return buildString {
             append("time,azimuth_deg,elevation_deg,phase\n")
             for (pt in summary.hourlyPath) {
-                val az = "%.2f".format(pt.azimuthDeg)
-                val el = "%.2f".format(pt.elevationDeg)
-                append("${timeFmt.format(pt.time)},$az,$el,${pt.phase.name}\n")
+                val timeCell = sanitizeCsvCell(timeFmt.format(pt.time))
+                val az = "%.2f".format(Locale.US, pt.azimuthDeg)
+                val el = "%.2f".format(Locale.US, pt.elevationDeg)
+                val phaseCell = sanitizeCsvCell(pt.phase.name)
+                append("$timeCell,$az,$el,$phaseCell\n")
             }
+        }
+    }
+
+    internal fun sanitizeCsvCell(raw: String): String {
+        val cleaned = raw.replace("\r", " ").replace("\n", " ")
+        val needsFormulaPrefix =
+            cleaned.isNotEmpty() && cleaned[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')
+        val neutralized = if (needsFormulaPrefix) "'$cleaned" else cleaned
+        val needsQuotes =
+            neutralized.contains(',') || neutralized.contains('"') || neutralized != cleaned
+        return if (needsQuotes) {
+            "\"${neutralized.replace("\"", "\"\"")}\""
+        } else {
+            neutralized
         }
     }
 
@@ -101,6 +124,7 @@ class BackupRepository(
         var seenActive = false
         return locations.map { loc ->
             require(loc.id.isNotBlank()) { "SavedLocation id must not be blank" }
+            require(loc.name.isNotBlank()) { "SavedLocation name must not be blank" }
             require(loc.latitudeDeg.isFinite() && loc.latitudeDeg in -90.0..90.0) {
                 "Invalid location latitudeDeg: ${loc.latitudeDeg}"
             }
@@ -117,12 +141,17 @@ class BackupRepository(
                 } else {
                     false
                 }
-            loc.copy(isActive = active)
+            loc.copy(
+                name = loc.name.trim().take(MAX_TEXT_LENGTH),
+                subtitle = loc.subtitle.trim().take(MAX_TEXT_LENGTH),
+                isActive = active,
+            )
         }
     }
 
     private fun validateAndNormalizePlans(plans: List<ShootPlan>): List<ShootPlan> = plans.map { plan ->
         require(plan.id.isNotBlank()) { "ShootPlan id must not be blank" }
+        require(plan.title.isNotBlank()) { "ShootPlan title must not be blank" }
         require(plan.locationId.isNotBlank()) { "ShootPlan locationId must not be blank" }
         require(plan.latitudeDeg.isFinite() && plan.latitudeDeg in -90.0..90.0) {
             "Invalid plan latitudeDeg: ${plan.latitudeDeg}"
@@ -142,7 +171,12 @@ class BackupRepository(
         require(plan.maxElevationDeg.isFinite() && plan.maxElevationDeg in -90.0..90.0) {
             "Invalid plan maxElevationDeg: ${plan.maxElevationDeg}"
         }
+        require(plan.minElevationDeg <= plan.maxElevationDeg) {
+            "ShootPlan minElevationDeg must not exceed maxElevationDeg"
+        }
         plan.copy(
+            title = plan.title.trim().take(MAX_TEXT_LENGTH),
+            locationName = plan.locationName.trim().take(MAX_TEXT_LENGTH),
             daysToSearch = plan.daysToSearch.coerceIn(1, MAX_DAYS_TO_SEARCH),
             minMoonIlluminationPercent = plan.minMoonIlluminationPercent.coerceIn(0, 100),
         )
@@ -157,11 +191,17 @@ class BackupRepository(
         require(rule.longitudeDeg.isFinite() && rule.longitudeDeg in -180.0..180.0) {
             "Invalid rule longitudeDeg: ${rule.longitudeDeg}"
         }
-        rule.copy(leadMinutes = rule.leadMinutes.coerceIn(0, MAX_LEAD_MINUTES))
+        rule.copy(
+            locationName = rule.locationName.trim().take(MAX_TEXT_LENGTH),
+            leadMinutes = rule.leadMinutes.coerceIn(0, MAX_LEAD_MINUTES),
+        )
     }
 
     private companion object {
         const val SUPPORTED_SCHEMA_VERSION = 1
+        const val MAX_BACKUP_JSON_CHARS = 2 * 1024 * 1024
+        const val MAX_BACKUP_ITEMS = 1_000
+        const val MAX_TEXT_LENGTH = 200
         const val MAX_DAYS_TO_SEARCH = 366
         const val MAX_LEAD_MINUTES = 180
     }

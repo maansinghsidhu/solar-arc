@@ -12,6 +12,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.abs
 
 private const val COARSE_STEP_MINUTES = 10L
@@ -244,8 +245,8 @@ object IcsExporter {
 private fun buildEventDescription(match: AlignmentMatch): String = buildString {
     append("SolarArc Shoot Alignment\\n")
     append("Body: ${match.body.name}\\n")
-    val azStr = "%.1f".format(match.azimuthDeg)
-    val elStr = "%.1f".format(match.elevationDeg)
+    val azStr = "%.1f".format(Locale.US, match.azimuthDeg)
+    val elStr = "%.1f".format(Locale.US, match.elevationDeg)
     append("Azimuth: $azStr° | Elevation: $elStr°")
     match.moonIlluminationPercent?.let { append("\\nMoon Illumination: $it%") }
 }

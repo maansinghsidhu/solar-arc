@@ -14,8 +14,8 @@ import io.appfactory.solararc.platform.AndroidCompassSensorDataSource
 import io.appfactory.solararc.platform.CompassSensorDataSource
 import io.appfactory.solararc.platform.EntitlementRepository
 import io.appfactory.solararc.platform.InAppReviewHelper
-import io.appfactory.solararc.platform.LocalPreviewEntitlementRepository
 import io.appfactory.solararc.platform.PlatformAccountAuthRepository
+import io.appfactory.solararc.platform.PlatformEntitlementRepository
 import io.appfactory.solararc.platform.PlatformInAppReviewHelper
 
 class AppContainer(context: Context, private val authRepositoryOverride: AccountAuthRepository? = null) {
@@ -23,7 +23,7 @@ class AppContainer(context: Context, private val authRepositoryOverride: Account
 
     val database: SolarArcDatabase by lazy { SolarArcDatabase.create(appContext) }
     val userPreferences: UserPreferencesDataStore by lazy { UserPreferencesDataStore(appContext) }
-    val entitlementRepository: EntitlementRepository by lazy { LocalPreviewEntitlementRepository(appContext) }
+    val entitlementRepository: EntitlementRepository by lazy { PlatformEntitlementRepository(appContext) }
     val inAppReviewHelper: InAppReviewHelper by lazy { PlatformInAppReviewHelper() }
     val accountAuthRepository: AccountAuthRepository by lazy {
         authRepositoryOverride ?: PlatformAccountAuthRepository(appContext)

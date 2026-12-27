@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +23,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.solararc.AppContainer
@@ -83,6 +89,18 @@ fun AppRoot(
 
     val darkTheme = resolveDarkTheme(settingsState.preferences.themeMode)
     SystemBarThemeEffect(darkTheme = darkTheme)
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, settingsVm) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    settingsVm.refreshEntitlements()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarBannerEffect(
@@ -167,6 +185,7 @@ private fun SnackbarBannerEffect(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun AppRootScreenHost(
     initialTab: SolarArcTab,
@@ -187,48 +206,49 @@ private fun AppRootScreenHost(
     var showSubscriptionScreen by rememberSaveable { mutableStateOf(false) }
     var activeLegalDoc by rememberSaveable { mutableStateOf<LegalDocumentType?>(null) }
 
-    when {
-        showAuthScreen && settingsState.supportsCloudAccount && !settingsState.isFossBuild -> {
-            AuthScreen(
-                state = authState,
-                onGoogleSignIn = { act -> authVm.signInWithGoogle(act) { showAuthScreen = false } },
-                onEmailSignIn = { email, pass -> authVm.signInWithEmail(email, pass) { showAuthScreen = false } },
-                onEmailSignUp = { name, email, pass ->
-                    authVm.signUpWithEmail(name, email, pass) { showAuthScreen = false }
-                },
-                onSendPasswordReset = authVm::sendPasswordReset,
-                onClearError = authVm::clearError,
-                onContinueOffline = { showAuthScreen = false },
-                modifier = modifier,
-            )
-        }
-        showSubscriptionScreen -> {
-            SubscriptionScreen(
-                state = settingsState,
-                onToggleProPreview = settingsVm::toggleProPreview,
-                onRestorePurchases = settingsVm::restorePurchases,
-                onOpenLegalDoc = { activeLegalDoc = it },
-                onBack = { showSubscriptionScreen = false },
-                modifier = modifier,
-            )
-        }
-        else -> {
-            SolarArcMainScaffold(
-                currentTab = currentTab,
-                onSelectTab = { currentTab = it },
-                snackbarHostState = snackbarHostState,
-                observatoryVm = observatoryVm,
-                toolsVm = toolsVm,
-                settingsVm = settingsVm,
-                observatoryState = observatoryState,
-                toolsState = toolsState,
-                settingsState = settingsState,
-                onOpenLocationSheet = { showLocationSheet = true },
-                onOpenAuth = { showAuthScreen = true },
-                onOpenSubscription = { showSubscriptionScreen = true },
-                onOpenLegalDoc = { activeLegalDoc = it },
-                modifier = modifier,
-            )
+    Box(modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+        when {
+            showAuthScreen && settingsState.supportsCloudAccount && !settingsState.isFossBuild -> {
+                AuthScreen(
+                    state = authState,
+                    onGoogleSignIn = { act -> authVm.signInWithGoogle(act) { showAuthScreen = false } },
+                    onEmailSignIn = { email, pass -> authVm.signInWithEmail(email, pass) { showAuthScreen = false } },
+                    onEmailSignUp = { name, email, pass ->
+                        authVm.signUpWithEmail(name, email, pass) { showAuthScreen = false }
+                    },
+                    onSendPasswordReset = authVm::sendPasswordReset,
+                    onClearError = authVm::clearError,
+                    onContinueOffline = { showAuthScreen = false },
+                )
+            }
+            showSubscriptionScreen -> {
+                SubscriptionScreen(
+                    state = settingsState,
+                    onSelectPlan = settingsVm::selectBillingPlan,
+                    onPurchasePlan = settingsVm::purchasePlan,
+                    onToggleProPreview = settingsVm::toggleProPreview,
+                    onRestorePurchases = settingsVm::restorePurchases,
+                    onOpenLegalDoc = { activeLegalDoc = it },
+                    onBack = { showSubscriptionScreen = false },
+                )
+            }
+            else -> {
+                SolarArcMainScaffold(
+                    currentTab = currentTab,
+                    onSelectTab = { currentTab = it },
+                    snackbarHostState = snackbarHostState,
+                    observatoryVm = observatoryVm,
+                    toolsVm = toolsVm,
+                    settingsVm = settingsVm,
+                    observatoryState = observatoryState,
+                    toolsState = toolsState,
+                    settingsState = settingsState,
+                    onOpenLocationSheet = { showLocationSheet = true },
+                    onOpenAuth = { showAuthScreen = true },
+                    onOpenSubscription = { showSubscriptionScreen = true },
+                    onOpenLegalDoc = { activeLegalDoc = it },
+                )
+            }
         }
     }
 

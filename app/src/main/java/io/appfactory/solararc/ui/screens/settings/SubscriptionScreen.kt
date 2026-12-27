@@ -1,23 +1,28 @@
 package io.appfactory.solararc.ui.screens.settings
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -46,30 +51,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.solararc.BuildConfig
 import io.appfactory.solararc.R
 import io.appfactory.solararc.platform.AppTier
+import io.appfactory.solararc.platform.BillingPlanOption
+import io.appfactory.solararc.platform.BillingProductOffer
 import io.appfactory.solararc.platform.ProFeature
 import io.appfactory.solararc.ui.viewmodel.SettingsUiState
-
-private enum class BillingPlanOption(
-    @StringRes val titleRes: Int,
-    @StringRes val priceRes: Int,
-    @StringRes val subtitleRes: Int,
-    @StringRes val badgeRes: Int? = null,
-) {
-    MONTHLY(R.string.sub_monthly_title, R.string.sub_monthly_price, R.string.sub_monthly_sub),
-    YEARLY(
-        R.string.sub_yearly_title,
-        R.string.sub_yearly_price,
-        R.string.sub_yearly_sub,
-        badgeRes = R.string.sub_yearly_badge,
-    ),
-    LIFETIME(R.string.sub_lifetime_title, R.string.sub_lifetime_price, R.string.sub_lifetime_sub),
-}
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -80,10 +74,12 @@ fun SubscriptionScreen(
     onOpenLegalDoc: (LegalDocumentType) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectPlan: (BillingPlanOption) -> Unit = {},
+    onPurchasePlan: (BillingPlanOption, Activity?) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val isPro = state.tier == AppTier.PRO
-    var selectedPlan by rememberSaveable { mutableStateOf(BillingPlanOption.YEARLY) }
+    var selectedPlan by rememberSaveable(state.selectedBillingPlan) { mutableStateOf(state.selectedBillingPlan) }
 
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
@@ -106,7 +102,11 @@ fun SubscriptionScreen(
             if (!state.isFossBuild) {
                 PricingOptionsSection(
                     selectedPlan = selectedPlan,
-                    onSelectPlan = { selectedPlan = it },
+                    offers = state.billingCatalog.offers,
+                    onSelectPlan = { plan ->
+                        selectedPlan = plan
+                        onSelectPlan(plan)
+                    },
                 )
             }
 
@@ -114,7 +114,14 @@ fun SubscriptionScreen(
                 state = state,
                 isPro = isPro,
                 selectedPlan = selectedPlan,
-                onToggleProPreview = onToggleProPreview,
+                selectedOffer = state.billingCatalog.offers[selectedPlan],
+                onPrimaryAction = {
+                    when {
+                        !isPro && state.isBillingLive -> onPurchasePlan(selectedPlan, context.findActivity())
+                        !isPro -> onToggleProPreview(true)
+                        !state.isBillingLive || BuildConfig.DEBUG -> onToggleProPreview(false)
+                    }
+                },
                 onRestorePurchases = onRestorePurchases,
                 onManagePlaySub = { openPlaySubscriptions(context) },
                 onOpenLegalDoc = onOpenLegalDoc,
@@ -141,12 +148,14 @@ private fun SubscriptionTopBar(onBack: () -> Unit) {
         Text(
             text = stringResource(R.string.sub_topbar_title),
             style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
     val statusBadge =
@@ -164,12 +173,12 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
         tonalElevation = 2.dp,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     val iconTint =
                         if (isPro) {
                             MaterialTheme.colorScheme.onPrimaryContainer
@@ -184,8 +193,8 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(if (isPro) R.string.plan_name_pro else R.string.plan_name_free),
-                        style = MaterialTheme.typography.headlineMedium,
-                        maxLines = 1,
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -198,6 +207,7 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
                     )
                 }
             }
@@ -215,8 +225,13 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan: (BillingPlanOption) -> Unit) {
+private fun PricingOptionsSection(
+    selectedPlan: BillingPlanOption,
+    offers: Map<BillingPlanOption, BillingProductOffer>,
+    onSelectPlan: (BillingPlanOption) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.sub_choose_plan),
@@ -225,9 +240,8 @@ private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan:
         )
         BillingPlanOption.entries.forEach { plan ->
             val selected = plan == selectedPlan
+            val priceLabel = offers[plan]?.formattedPrice ?: stringResource(plan.priceRes)
             Surface(
-                onClick = { onSelectPlan(plan) },
-                modifier = Modifier.fillMaxWidth().testTag("plan_card_${plan.name.lowercase()}"),
                 shape = MaterialTheme.shapes.medium,
                 color =
                 if (selected) {
@@ -245,18 +259,29 @@ private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan:
                         MaterialTheme.colorScheme.outlineVariant
                     },
                 ),
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectPlan(plan) })
+                    .testTag(plan.tag),
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text(stringResource(plan.titleRes), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = stringResource(plan.titleRes),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                             plan.badgeRes?.let { badgeRes ->
                                 Surface(
                                     shape = MaterialTheme.shapes.extraSmall,
@@ -267,6 +292,7 @@ private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan:
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        maxLines = 1,
                                     )
                                 }
                             }
@@ -278,9 +304,10 @@ private fun PricingOptionsSection(selectedPlan: BillingPlanOption, onSelectPlan:
                         )
                     }
                     Text(
-                        text = stringResource(plan.priceRes),
+                        text = priceLabel,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.End,
                     )
                 }
             }
@@ -357,16 +384,20 @@ private fun ComparisonItemRow(text: String, active: Boolean) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SubscriptionActionsSection(
     state: SettingsUiState,
     isPro: Boolean,
     selectedPlan: BillingPlanOption,
-    onToggleProPreview: (Boolean) -> Unit,
+    selectedOffer: BillingProductOffer?,
+    onPrimaryAction: () -> Unit,
     onRestorePurchases: () -> Unit,
     onManagePlaySub: () -> Unit,
     onOpenLegalDoc: (LegalDocumentType) -> Unit,
 ) {
+    val showPrimaryButton = !isPro || !state.isBillingLive || BuildConfig.DEBUG
+    val priceSuffix = selectedOffer?.formattedPrice?.let { " · $it" }.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!state.isBillingLive) {
             Text(
@@ -381,36 +412,45 @@ private fun SubscriptionActionsSection(
             )
         }
 
-        Button(
-            onClick = { onToggleProPreview(!isPro) },
-            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("btn_sub_primary_cta"),
-        ) {
-            Text(
-                text =
-                when {
-                    isPro -> stringResource(R.string.sub_cta_switch_free)
-                    state.isBillingLive ->
-                        stringResource(R.string.sub_cta_upgrade, stringResource(selectedPlan.titleRes))
-                    else -> stringResource(R.string.sub_cta_try_preview)
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        if (showPrimaryButton) {
+            Button(
+                onClick = onPrimaryAction,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_sub_primary_cta"),
+            ) {
+                Text(
+                    text =
+                    when {
+                        isPro -> stringResource(R.string.sub_cta_switch_free)
+                        state.isBillingLive ->
+                            stringResource(R.string.sub_cta_upgrade, stringResource(selectedPlan.titleRes) + priceSuffix)
+                        else -> stringResource(R.string.sub_cta_try_preview)
+                    },
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
 
         if (!state.isFossBuild) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onRestorePurchases,
-                    modifier = Modifier.weight(1f).testTag("btn_restore_purchases"),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_restore_purchases"),
                 ) {
                     Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.sub_btn_restore),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(
                     onClick = onManagePlaySub,
-                    modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_manage_subscription"),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.OpenInNew,
@@ -418,26 +458,40 @@ private fun SubscriptionActionsSection(
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.sub_btn_manage_plan), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.sub_btn_manage_plan),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             TextButton(
                 onClick = { onOpenLegalDoc(LegalDocumentType.PRIVACY_POLICY) },
-                modifier = Modifier.testTag("btn_sub_privacy"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_sub_privacy"),
             ) {
-                Text(stringResource(R.string.settings_btn_privacy))
+                Text(stringResource(R.string.settings_btn_privacy), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             TextButton(
                 onClick = { onOpenLegalDoc(LegalDocumentType.TERMS_OF_SERVICE) },
-                modifier = Modifier.testTag("btn_sub_terms"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_sub_terms"),
             ) {
-                Text(stringResource(R.string.settings_btn_terms))
+                Text(stringResource(R.string.settings_btn_terms), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 private fun openPlaySubscriptions(context: Context) {

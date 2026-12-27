@@ -13,6 +13,8 @@ import io.appfactory.solararc.data.model.UserPreferences
 import io.appfactory.solararc.domain.math.SolarEphemerisEngine
 import io.appfactory.solararc.platform.AccountState
 import io.appfactory.solararc.platform.AppTier
+import io.appfactory.solararc.platform.BillingCatalogState
+import io.appfactory.solararc.platform.BillingPlanOption
 import io.appfactory.solararc.platform.DeleteAccountResult
 import io.appfactory.solararc.platform.DistributionInfo
 import io.appfactory.solararc.platform.EntitlementSource
@@ -40,6 +42,8 @@ data class SettingsUiState(
     val tier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
     val isBillingLive: Boolean = false,
+    val selectedBillingPlan: BillingPlanOption = BillingPlanOption.YEARLY,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
     val preferences: UserPreferences = UserPreferences(),
     val accountState: AccountState = AccountState.SignedOut,
     val supportsCloudAccount: Boolean = true,
@@ -53,6 +57,13 @@ data class SettingsUiState(
     val statusMessage: String? = null,
 )
 
+private data class EntitlementSnapshot(
+    val tier: AppTier,
+    val source: EntitlementSource,
+    val selectedPlan: BillingPlanOption,
+    val billingCatalog: BillingCatalogState,
+)
+
 private data class SettingsAsyncFlags(
     val authBusy: Boolean = false,
     val syncBusy: Boolean = false,
@@ -64,18 +75,29 @@ private data class SettingsAsyncFlags(
 class SettingsViewModel(private val container: AppContainer, private val appContext: Context) : ViewModel() {
     private val asyncFlags = MutableStateFlow(SettingsAsyncFlags())
 
-    val uiState: StateFlow<SettingsUiState> =
+    private val entitlementFlow =
         combine(
             container.entitlementRepository.tier,
             container.entitlementRepository.source,
+            container.entitlementRepository.selectedPlan,
+            container.entitlementRepository.billingCatalog,
+        ) { tier, source, selectedPlan, billingCatalog ->
+            EntitlementSnapshot(tier, source, selectedPlan, billingCatalog)
+        }
+
+    val uiState: StateFlow<SettingsUiState> =
+        combine(
+            entitlementFlow,
             container.userPreferences.preferences,
             container.accountAuthRepository.accountState,
             asyncFlags,
-        ) { tier, source, prefs, account, flags ->
+        ) { entitlement, prefs, account, flags ->
             SettingsUiState(
-                tier = tier,
-                entitlementSource = source,
+                tier = entitlement.tier,
+                entitlementSource = entitlement.source,
                 isBillingLive = container.entitlementRepository.isBillingLive,
+                selectedBillingPlan = entitlement.selectedPlan,
+                billingCatalog = entitlement.billingCatalog,
                 preferences = prefs,
                 accountState = account,
                 supportsCloudAccount = container.accountAuthRepository.supportsCloudAccount,
@@ -96,6 +118,38 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
             ),
         )
 
+    fun selectBillingPlan(plan: BillingPlanOption) {
+        viewModelScope.launch {
+            container.entitlementRepository.selectPlan(plan)
+        }
+    }
+
+    fun purchasePlan(plan: BillingPlanOption, activity: Activity?) {
+        viewModelScope.launch {
+            container.entitlementRepository
+                .purchaseOrPreviewUpgrade(plan, activity)
+                .onSuccess { newTier ->
+                    if (newTier == AppTier.PRO) {
+                        asyncFlags.value =
+                            asyncFlags.value.copy(
+                                status = appContext.getString(R.string.status_pro_unlocked_all),
+                            )
+                    }
+                }.onFailure { err ->
+                    asyncFlags.value =
+                        asyncFlags.value.copy(
+                            status = err.message ?: appContext.getString(R.string.status_no_active_purchases),
+                        )
+                }
+        }
+    }
+
+    fun refreshEntitlements() {
+        viewModelScope.launch {
+            container.entitlementRepository.refreshEntitlements()
+        }
+    }
+
     fun toggleProPreview(enabled: Boolean) {
         viewModelScope.launch {
             val nextTier = if (enabled) AppTier.PRO else AppTier.FREE
@@ -112,17 +166,23 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
 
     fun restorePurchases() {
         viewModelScope.launch {
-            container.entitlementRepository.refreshEntitlements()
-            val msgRes =
-                when {
-                    container.entitlementRepository.tier.value == AppTier.PRO ->
-                        R.string.status_pro_restored
-                    container.entitlementRepository.isBillingLive ->
-                        R.string.status_no_active_purchases
-                    else ->
-                        R.string.status_no_prior_purchases
-                }
-            asyncFlags.value = asyncFlags.value.copy(status = appContext.getString(msgRes))
+            val result = container.entitlementRepository.restorePurchases()
+            val statusMsg =
+                result.fold(
+                    onSuccess = { restoredTier ->
+                        val msgRes =
+                            when {
+                                restoredTier == AppTier.PRO -> R.string.status_pro_restored
+                                container.entitlementRepository.isBillingLive -> R.string.status_no_active_purchases
+                                else -> R.string.status_no_prior_purchases
+                            }
+                        appContext.getString(msgRes)
+                    },
+                    onFailure = { err ->
+                        err.message ?: appContext.getString(R.string.status_no_active_purchases)
+                    },
+                )
+            asyncFlags.value = asyncFlags.value.copy(status = statusMsg)
         }
     }
 

@@ -1,5 +1,6 @@
 package io.appfactory.solararc.platform
 
+import android.app.Activity
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -40,11 +41,16 @@ class LocalPreviewEntitlementRepository(
     ) : this(context.applicationContext.entitlementDataStore, scope)
 
     private val tierKey = stringPreferencesKey("preview_tier")
+    private val planKey = stringPreferencesKey("selected_plan")
     private val _tier = MutableStateFlow(AppTier.FREE)
     private val _source = MutableStateFlow(EntitlementSource.DEFAULT_FREE)
+    private val _selectedPlan = MutableStateFlow(BillingPlanOption.YEARLY)
+    private val _billingCatalog = MutableStateFlow(BillingCatalogState())
 
     override val tier: StateFlow<AppTier> = _tier.asStateFlow()
     override val source: StateFlow<EntitlementSource> = _source.asStateFlow()
+    override val selectedPlan: StateFlow<BillingPlanOption> = _selectedPlan.asStateFlow()
+    override val billingCatalog: StateFlow<BillingCatalogState> = _billingCatalog.asStateFlow()
     override val isBillingLive: Boolean = BuildConfig.BILLING_ENABLED
 
     init {
@@ -62,6 +68,12 @@ class LocalPreviewEntitlementRepository(
                         val parsed =
                             runCatching { AppTier.valueOf(saved ?: AppTier.FREE.name) }.getOrDefault(AppTier.FREE)
                         applyTier(parsed)
+                        val savedPlan = prefs[planKey]
+                        if (savedPlan != null) {
+                            _selectedPlan.value =
+                                runCatching { BillingPlanOption.valueOf(savedPlan) }
+                                    .getOrDefault(BillingPlanOption.YEARLY)
+                        }
                     }
             }.onFailure { err ->
                 if (err is CancellationException) throw err
@@ -75,6 +87,24 @@ class LocalPreviewEntitlementRepository(
             prefs[tierKey] = tier.name
         }
         applyTier(tier)
+    }
+
+    override suspend fun selectPlan(plan: BillingPlanOption) {
+        _selectedPlan.value = plan
+        runCatching {
+            dataStore.edit { prefs -> prefs[planKey] = plan.name }
+        }
+    }
+
+    override suspend fun purchaseOrPreviewUpgrade(plan: BillingPlanOption, activity: Activity?): Result<AppTier> {
+        selectPlan(plan)
+        setPreviewTier(AppTier.PRO)
+        return Result.success(AppTier.PRO)
+    }
+
+    override suspend fun restorePurchases(): Result<AppTier> {
+        refreshEntitlements()
+        return Result.success(_tier.value)
     }
 
     override suspend fun refreshEntitlements() {

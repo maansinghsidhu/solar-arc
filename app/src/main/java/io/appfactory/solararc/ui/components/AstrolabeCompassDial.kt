@@ -48,7 +48,7 @@ fun AstrolabeCompassDial(data: CompassDialData, modifier: Modifier = Modifier) {
             .semantics { contentDescription = dialDesc },
     ) {
         val center = Offset(size.width / 2f, size.height / 2f)
-        val outerR = size.minDimension * 0.44f
+        val outerR = size.minDimension * 0.40f
         val innerR = outerR * 0.84f
         val geom = DialGeometry(center, outerR, innerR, data.trueHeadingDeg)
 
@@ -199,7 +199,7 @@ private fun DrawScope.drawCardinalLabels(
     normalColor: Color,
     northColor: Color,
 ) {
-    val labelR = geom.outerR + 13.dp.toPx()
+    val labelR = geom.outerR + 14.dp.toPx()
     val cardinals = listOf("N" to 0.0, "E" to 90.0, "S" to 180.0, "W" to 270.0)
     cardinals.forEach { (label, deg) ->
         val angleRad = MathUtils.degToRad(deg - geom.headingDeg - 90.0)

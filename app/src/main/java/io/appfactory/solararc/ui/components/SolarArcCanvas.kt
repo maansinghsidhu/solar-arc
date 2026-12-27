@@ -29,6 +29,7 @@ import io.appfactory.solararc.domain.model.LunarPathPoint
 import io.appfactory.solararc.domain.model.SolarPathPoint
 import io.appfactory.solararc.ui.theme.LocalSolarArcExtras
 import io.appfactory.solararc.ui.theme.SolarArcExtras
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -64,10 +65,10 @@ fun SolarArcOrbitCanvas(
             .height(196.dp)
             .semantics { contentDescription = chartDesc },
     ) {
-        val leftPad = 30.dp.toPx()
-        val rightPad = 14.dp.toPx()
-        val topPad = 16.dp.toPx()
-        val bottomPad = 24.dp.toPx()
+        val leftPad = 38.dp.toPx()
+        val rightPad = 18.dp.toPx()
+        val topPad = 18.dp.toPx()
+        val bottomPad = 28.dp.toPx()
         val frame =
             OrbitChartFrame(
                 leftPad = leftPad,
@@ -210,7 +211,7 @@ private fun DrawScope.drawAxisLabels(textMeasurer: TextMeasurer, labelColor: Col
         drawText(measured, topLeft = Offset(2.dp.toPx(), frame.elevToY(deg.toDouble()) - measured.size.height / 2f))
     }
     listOf(0, 6, 12, 18, 24).forEach { hr ->
-        val label = "%02d".format(hr)
+        val label = "%02d".format(Locale.US, hr)
         val measured = textMeasurer.measure(label, style)
         val rawX = frame.hourToX(hr.toFloat()) - measured.size.width / 2f
         val x = rawX.coerceIn(frame.leftPad, frame.leftPad + frame.chartW - measured.size.width)

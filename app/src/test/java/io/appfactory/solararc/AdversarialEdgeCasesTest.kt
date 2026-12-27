@@ -257,4 +257,35 @@ class AdversarialEdgeCasesTest {
         assertTrue(Formatters.formatLength(10.0, useMetric = false).endsWith(" ft"))
         assertFalse(Formatters.formatCountdown(3700L).isBlank())
     }
+
+    @Test
+    fun backupCodec_escapesCsvFormulasAndEnforcesJsonBounds() = runTest {
+        val db = newInMemoryDb()
+        try {
+            val repo = newBackupRepo(db)
+            assertEquals("'=CMD()", repo.sanitizeCsvCell("=CMD()"))
+            assertEquals("'+1+1", repo.sanitizeCsvCell("+1+1"))
+            assertEquals("'-2+3", repo.sanitizeCsvCell("-2+3"))
+            assertEquals("'@SUM(A1)", repo.sanitizeCsvCell("@SUM(A1)"))
+            assertEquals("\"a,b\"", repo.sanitizeCsvCell("a,b"))
+
+            val oversized = "x".repeat(2 * 1024 * 1024 + 10)
+            assertTrue(repo.importBackupJson(oversized).isFailure)
+
+            val blankNameLoc = sampleLocation("loc-blank", "   ", isActive = true)
+            val blankJson =
+                Json.encodeToString(
+                    SolarArcBackup(
+                        schemaVersion = 1,
+                        exportedAtEpochMs = 1L,
+                        locations = listOf(blankNameLoc),
+                        shootPlans = emptyList(),
+                        notificationRules = emptyList(),
+                    ),
+                )
+            assertTrue(repo.importBackupJson(blankJson).isFailure)
+        } finally {
+            db.close()
+        }
+    }
 }

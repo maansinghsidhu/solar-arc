@@ -371,16 +371,24 @@ private fun FossOfflineAccountContent(onExportJson: () -> Unit, onImportJsonClic
         OutlinedButton(
             onClick = onExportJson,
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-            modifier = Modifier.weight(1f).testTag("btn_foss_local_backup"),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_foss_local_backup"),
         ) {
-            Text(stringResource(R.string.settings_btn_local_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_btn_local_backup),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         OutlinedButton(
             onClick = onImportJsonClick,
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-            modifier = Modifier.weight(1f).testTag("btn_foss_restore_file"),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_foss_restore_file"),
         ) {
-            Text(stringResource(R.string.settings_btn_restore_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_btn_restore_file),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -568,11 +576,11 @@ private fun PlanSummaryCard(state: SettingsUiState, onOpenSubscription: () -> Un
             )
             Button(
                 onClick = onOpenSubscription,
-                modifier = Modifier.fillMaxWidth().testTag("btn_open_subscription"),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_open_subscription"),
             ) {
                 Text(
                     stringResource(R.string.settings_btn_manage_plan_pricing),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -730,25 +738,27 @@ private fun DataAndPrivacyCard(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onExportCsv,
-                    modifier = Modifier.weight(1f).testTag("btn_export_csv"),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_export_csv"),
                 ) {
                     Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.settings_btn_daily_csv),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 OutlinedButton(
                     onClick = onExportJson,
-                    modifier = Modifier.weight(1f).testTag("btn_export_json"),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_export_json"),
                 ) {
                     Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.settings_btn_json_backup),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -756,25 +766,27 @@ private fun DataAndPrivacyCard(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onImportJsonClick,
-                    modifier = Modifier.weight(1f).testTag("btn_restore_json"),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_restore_json"),
                 ) {
                     Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.settings_btn_restore_json),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 OutlinedButton(
                     onClick = onClearCache,
-                    modifier = Modifier.weight(1f).testTag("btn_clear_cache"),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_clear_cache"),
                 ) {
                     Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stringResource(R.string.settings_btn_clear_cache),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
