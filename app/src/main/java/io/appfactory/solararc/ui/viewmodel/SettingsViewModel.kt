@@ -72,6 +72,8 @@ private data class SettingsAsyncFlags(
     val status: String? = null,
 )
 
+// ViewModel coordinates preferences, account auth, backups, and Play Billing actions.
+@Suppress("TooManyFunctions")
 class SettingsViewModel(private val container: AppContainer, private val appContext: Context) : ViewModel() {
     private val asyncFlags = MutableStateFlow(SettingsAsyncFlags())
 

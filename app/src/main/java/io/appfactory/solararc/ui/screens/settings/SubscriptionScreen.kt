@@ -225,7 +225,6 @@ private fun CurrentPlanStatusCard(isPro: Boolean, isBillingLive: Boolean) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PricingOptionsSection(
     selectedPlan: BillingPlanOption,
@@ -239,78 +238,92 @@ private fun PricingOptionsSection(
             color = MaterialTheme.colorScheme.primary,
         )
         BillingPlanOption.entries.forEach { plan ->
-            val selected = plan == selectedPlan
-            val priceLabel = offers[plan]?.formattedPrice ?: stringResource(plan.priceRes)
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color =
-                if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                } else {
-                    MaterialTheme.colorScheme.surface
-                },
-                border =
-                BorderStroke(
-                    width = if (selected) 2.dp else 1.dp,
-                    color =
-                    if (selected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                ),
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectPlan(plan) })
-                    .testTag(plan.tag),
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+            BillingPlanOptionCard(
+                plan = plan,
+                selected = plan == selectedPlan,
+                priceLabel = offers[plan]?.formattedPrice ?: stringResource(plan.priceRes),
+                onSelect = { onSelectPlan(plan) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BillingPlanOptionCard(
+    plan: BillingPlanOption,
+    selected: Boolean,
+    priceLabel: String,
+    onSelect: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color =
+        if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        border =
+        BorderStroke(
+            width = if (selected) 2.dp else 1.dp,
+            color =
+            if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        ),
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .testTag(plan.tag),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                    Text(
+                        text = stringResource(plan.titleRes),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    plan.badgeRes?.let { badgeRes ->
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Text(
-                                text = stringResource(plan.titleRes),
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
+                                text = stringResource(badgeRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                maxLines = 1,
                             )
-                            plan.badgeRes?.let { badgeRes ->
-                                Surface(
-                                    shape = MaterialTheme.shapes.extraSmall,
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
-                                ) {
-                                    Text(
-                                        text = stringResource(badgeRes),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        maxLines = 1,
-                                    )
-                                }
-                            }
                         }
-                        Text(
-                            text = stringResource(plan.subtitleRes),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
-                    Text(
-                        text = priceLabel,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.End,
-                    )
                 }
+                Text(
+                    text = stringResource(plan.subtitleRes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            Text(
+                text = priceLabel,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+            )
         }
     }
 }
@@ -413,6 +426,7 @@ private fun SubscriptionActionsSection(
         }
 
         if (showPrimaryButton) {
+            val planTitle = stringResource(selectedPlan.titleRes)
             Button(
                 onClick = onPrimaryAction,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_sub_primary_cta"),
@@ -422,7 +436,7 @@ private fun SubscriptionActionsSection(
                     when {
                         isPro -> stringResource(R.string.sub_cta_switch_free)
                         state.isBillingLive ->
-                            stringResource(R.string.sub_cta_upgrade, stringResource(selectedPlan.titleRes) + priceSuffix)
+                            stringResource(R.string.sub_cta_upgrade, planTitle + priceSuffix)
                         else -> stringResource(R.string.sub_cta_try_preview)
                     },
                     textAlign = TextAlign.Center,
@@ -433,38 +447,7 @@ private fun SubscriptionActionsSection(
         }
 
         if (!state.isFossBuild) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onRestorePurchases,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_restore_purchases"),
-                ) {
-                    Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        stringResource(R.string.sub_btn_restore),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                OutlinedButton(
-                    onClick = onManagePlaySub,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_manage_subscription"),
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.OpenInNew,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        stringResource(R.string.sub_btn_manage_plan),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            PlayBillingActionButtons(onRestorePurchases = onRestorePurchases, onManagePlaySub = onManagePlaySub)
         }
 
         FlowRow(
@@ -484,6 +467,42 @@ private fun SubscriptionActionsSection(
             ) {
                 Text(stringResource(R.string.settings_btn_terms), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
+        }
+    }
+}
+
+@Composable
+private fun PlayBillingActionButtons(onRestorePurchases: () -> Unit, onManagePlaySub: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = onRestorePurchases,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_restore_purchases"),
+        ) {
+            Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                stringResource(R.string.sub_btn_restore),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        OutlinedButton(
+            onClick = onManagePlaySub,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_manage_subscription"),
+        ) {
+            Icon(
+                Icons.AutoMirrored.Rounded.OpenInNew,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                stringResource(R.string.sub_btn_manage_plan),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
