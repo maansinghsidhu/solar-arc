@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import io.appfactory.solararc.BuildConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +50,7 @@ class LocalPreviewEntitlementRepository(
     override val source: StateFlow<EntitlementSource> = _source.asStateFlow()
     override val selectedPlan: StateFlow<BillingPlanOption> = _selectedPlan.asStateFlow()
     override val billingCatalog: StateFlow<BillingCatalogState> = _billingCatalog.asStateFlow()
-    override val isBillingLive: Boolean = BuildConfig.BILLING_ENABLED
+    override val isBillingLive: Boolean = false
 
     init {
         scope.launch {

@@ -112,7 +112,7 @@ class BackupRepository(
             cleaned.isNotEmpty() && cleaned[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')
         val neutralized = if (needsFormulaPrefix) "'$cleaned" else cleaned
         val needsQuotes =
-            neutralized.contains(',') || neutralized.contains('"') || neutralized != cleaned
+            neutralized.contains(',') || neutralized.contains('"') || cleaned != raw
         return if (needsQuotes) {
             "\"${neutralized.replace("\"", "\"\"")}\""
         } else {
